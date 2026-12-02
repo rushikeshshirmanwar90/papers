@@ -29,7 +29,7 @@ services:
   #   - MONGODB_URI (required), MONGODB_DB
   #   - JWT_SECRET, JOIN_CODE_SECRET, ADMIN_API_KEY
   #   - SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, MAIL_FROM_NAME
-  #   - PDF_FIGURE_HOSTS
+  #   - PDF_FIGURE_HOSTS (optional; empty = our Cloudinary cloud + legacy CDN)
   #   - AI_LEARNING_OLLAMA_URL, AI_LEARNING_OLLAMA_MODEL
   #
   # Note: MONGODB_URI should point to your external MongoDB server

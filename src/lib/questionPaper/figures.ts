@@ -26,19 +26,47 @@ function remember(url: string, dataUri: string) {
   }
 }
 
-/** Hosts figures may be downloaded from: PDF_FIGURE_HOSTS, comma-separated, or the question bank's CDN. */
-function figureHosts(): Set<string> {
-  const list = process.env.PDF_FIGURE_HOSTS ?? "vedclass-cdn.s3.ap-south-1.amazonaws.com";
-  return new Set(
-    list
-      .split(",")
-      .map((host) => host.trim().toLowerCase())
-      .filter(Boolean)
-  );
+// Question-bank figures live in our Cloudinary account (cloud "rbpepl7c").
+// res.cloudinary.com serves every Cloudinary customer, so it is allowed only
+// under our own cloud's path. One legacy figure still points at the old CDN.
+const DEFAULT_FIGURE_SOURCES = "res.cloudinary.com/rbpepl7c/,vedclass-cdn.s3.ap-south-1.amazonaws.com";
+
+/** One allowed figure source: a host, optionally limited to paths under `pathPrefix`. */
+interface FigureSource {
+  host: string;
+  pathPrefix: string;
 }
 
+/**
+ * Where figures may be downloaded from: PDF_FIGURE_HOSTS, comma-separated
+ * "host" or "host/path/prefix/" entries, or the defaults above when unset or
+ * empty (docker-compose passes an empty value when .env doesn't set it).
+ */
+export function figureSources(): FigureSource[] {
+  const list = process.env.PDF_FIGURE_HOSTS?.trim() || DEFAULT_FIGURE_SOURCES;
+  return list
+    .split(",")
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean)
+    .map((entry) => {
+      const slash = entry.indexOf("/");
+      if (slash === -1) return { host: entry, pathPrefix: "/" };
+      const prefix = entry.slice(slash);
+      return { host: entry.slice(0, slash), pathPrefix: prefix.endsWith("/") ? prefix : `${prefix}/` };
+    });
+}
+
+/** True when `url` is on an allowed host and, if that source names one, under its path prefix. */
+export function isAllowedFigureUrl(url: URL, sources: FigureSource[]): boolean {
+  const host = url.host.toLowerCase();
+  return sources.some((source) => source.host === host && url.pathname.toLowerCase().startsWith(source.pathPrefix));
+}
+
+const hostsOf = (sources: FigureSource[]) => new Set(sources.map((source) => source.host));
+
 /** One figure as a data URI, or null when it isn't allowed or can't be loaded in time. */
-async function loadFigure(url: string, ownHost: string, hosts: Set<string>): Promise<string | null> {
+async function loadFigure(url: string, ownHost: string, sources: FigureSource[]): Promise<string | null> {
+  const hosts = hostsOf(sources);
   let parsed: URL;
   try {
     parsed = new URL(url, `https://${ownHost}`);
@@ -54,7 +82,7 @@ async function loadFigure(url: string, ownHost: string, hosts: Set<string>): Pro
     return file?.contentType.startsWith("image/") ? `data:${file.contentType};base64,${file.data.toString("base64")}` : null;
   }
 
-  if (parsed.protocol !== "https:" || !hosts.has(host)) return null;
+  if (parsed.protocol !== "https:" || !isAllowedFigureUrl(parsed, sources)) return null;
   const res = await fetch(parsed, { signal: AbortSignal.timeout(FIGURE_TIMEOUT_MS), redirect: "error" });
   if (!res.ok) return null;
   const type = res.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
@@ -71,7 +99,7 @@ async function loadFigure(url: string, ownHost: string, hosts: Set<string>): Pro
  */
 export async function embedFigures(urls: string[], ownHost: string, budgetMs = Infinity): Promise<Map<string, string | null>> {
   const stopAt = Date.now() + budgetMs;
-  const hosts = figureHosts();
+  const sources = figureSources();
   const embedded = new Map<string, string | null>();
   const toLoad = urls.filter((url) => {
     const known = cache.get(url);
@@ -86,7 +114,7 @@ export async function embedFigures(urls: string[], ownHost: string, budgetMs = I
         embedded.set(url, null);
         continue;
       }
-      const dataUri = await loadFigure(url, ownHost.toLowerCase(), hosts).catch(() => null);
+      const dataUri = await loadFigure(url, ownHost.toLowerCase(), sources).catch(() => null);
       if (dataUri) remember(url, dataUri);
       embedded.set(url, dataUri);
     }

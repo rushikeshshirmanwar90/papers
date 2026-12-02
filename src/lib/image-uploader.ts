@@ -2,8 +2,10 @@
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const MAX_EDGE_PX = 2560;
 
-const CLOUDINARY_CLOUD_NAME = 'rbpepl7c';
-const CLOUDINARY_UPLOAD_PRESET = 'website';
+// Set NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET=quest once an unsigned "quest" preset
+// exists in this Cloudinary account; until then the existing "website" preset is used.
+const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || 'rbpepl7c';
+const CLOUDINARY_UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'website';
 const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
 
 /** Posts one file to Cloudinary's unsigned upload endpoint and returns its secure URL. */

@@ -2,6 +2,13 @@
 const nextConfig = {
   // The Dockerfile sets NEXT_OUTPUT=standalone to get a self-contained server.js.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
+  // Question diagrams are served from Cloudinary (cloud "rbpepl7c", folder "quest").
+  // Lets next/image load them; plain <img> tags don't need this.
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com", pathname: "/rbpepl7c/**" },
+    ],
+  },
   experimental: {
     // Headless Chrome for question-paper PDFs is loaded at runtime, not bundled.
     serverComponentsExternalPackages: ["pdfjs-dist", "puppeteer-core", "@sparticuz/chromium"],

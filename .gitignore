@@ -51,3 +51,6 @@ next-env.d.ts
 
 # Document backups written by data scripts (e.g. scripts/flag-broken-mcq-options.mjs)
 backups/
+
+# Local copy of the question images (now hosted on Cloudinary, folder "quest"); ~800 MB
+question_images/

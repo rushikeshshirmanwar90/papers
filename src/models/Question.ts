@@ -33,7 +33,11 @@ export interface QuestionDoc extends Document {
    * syllabus), so those never list the same question twice.
    */
   bankCopy?: boolean;
-  /** Broken options found in the data (scripts/flag-broken-mcq-options.mjs); left out of practice and new tests until fixed. */
+  /**
+   * Broken data a person must fix; left out of practice and new tests until fixed. Reasons are the
+   * option problems from scripts/flag-broken-mcq-options.mjs, or "missing-diagram" for a question
+   * whose figure no longer exists anywhere (set by hand, e.g. Vedclass image 210425.jpg).
+   */
   reviewFlags?: { options: string[]; flaggedAt?: Date };
 }
 
