@@ -1,0 +1,47 @@
+{
+ "labelled": 128,
+ "hit@1": 0.961,
+ "hit@3": 0.977,
+ "hit@6": 0.984,
+ "misses": [
+  {
+   "nodeId": "vc:57a8ae9238a70133",
+   "topic": "Gametogenesis",
+   "gold": [
+    "lebo102",
+    "2.3"
+   ],
+   "found": [
+    "lebo102 2.4 44.83",
+    "lebo102 2.2 34.76",
+    "lebo102 2.2 25.3"
+   ]
+  },
+  {
+   "nodeId": "vc:bc01f7a13bade215",
+   "topic": "Inheritance of two gene",
+   "gold": [
+    "lebo104",
+    "4.3"
+   ],
+   "found": [
+    "lebo104 4.2 74.65",
+    "lebo104 4.2 72.75",
+    "lebo104 4.2 69.51"
+   ]
+  },
+  {
+   "nodeId": "vc:67d14ac943e1ece6",
+   "topic": "Mendel's law of inheritance",
+   "gold": [
+    "lebo104",
+    "4.1"
+   ],
+   "found": [
+    "lebo104 4.3 112.72",
+    "lebo104 4.2 88.62",
+    "lebo104 None 86.16"
+   ]
+  }
+ ]
+}

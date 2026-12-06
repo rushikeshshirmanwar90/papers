@@ -51,3 +51,7 @@ next-env.d.ts
 
 # Document backups written by data scripts (e.g. scripts/flag-broken-mcq-options.mjs)
 backups/
+
+# python (scripts/ncert)
+__pycache__/
+*.pyc
