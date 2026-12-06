@@ -1,4 +1,4 @@
-import { hydrateCompletion } from "@/lib/test-completion";
+import { hydrateCompletion, hydrateCompletions, type ReleaseDecisions } from "@/lib/test-completion";
 import { hasManagedAccess, accessOf, batchesOfTest } from '@/lib/test-access';
 import { Types } from "mongoose";
 import type { Session } from "@/lib/auth";
@@ -125,8 +125,9 @@ export function readWhen(value: unknown, label: string, fallback: Date | null): 
   return date;
 }
 
-/** The test, if the user may see it; and whether they may change it (the tuition, or the teacher who set it). */
-export async function testFor(session: Session, id: unknown) {
+/** The test, if the user may see it; and whether they may change it (the tuition, or the teacher who set it).
+ * `decisions` shares the request's release decision with later checks (see ReleaseDecisions). */
+export async function testFor(session: Session, id: unknown, decisions?: ReleaseDecisions) {
   if (!isObjectId(id)) throw notFound("This test");
   const test = (await TestRoom.findOne({ _id: id, tuitionId: session.tuitionId })) as TestRoomDoc | null;
   if (!test) throw notFound("This test");
@@ -137,7 +138,7 @@ export async function testFor(session: Session, id: unknown) {
     if (!visible.some(Boolean) && String(test.teacherId) !== session.userId) throw notFound('This test');
   }
   const canEdit = session.role === "tuition" || (session.role === "teacher" && String(test.teacherId) === session.userId);
-  await hydrateCompletion(test);
+  await hydrateCompletion(test, decisions);
   return { test, canEdit };
 }
 
@@ -148,11 +149,11 @@ export function mustEdit(canEdit: boolean) {
 export const maxScoreOf = (test: Pick<TestRoomDoc, "questions" | "marksPerQuestion">) => Math.round(test.questions.length * test.marksPerQuestion * 100) / 100;
 
 /** Tests as lists show them: when, how long, how many have taken it and the average. */
-export async function testSummaries(tests: TestRoomDoc[]) {
+export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDecisions) {
   const ids = tests.map((t) => t._id);
   // Reconcile first so summaries include the attempts finalized at closing.
   const now = Date.now();
-  await Promise.all(tests.map(hydrateCompletion));
+  await hydrateCompletions(tests, decisions);
   const [batches, teachers, stats, students] = await Promise.all([
     Batch.find({ _id: { $in: tests.flatMap(batchesOfTest) } }).select("name").lean<{ _id: Types.ObjectId; name: string }[]>(),
     User.find({ _id: { $in: tests.map((t) => t.teacherId) } }).select("name").lean<{ _id: Types.ObjectId; name: string }[]>(),

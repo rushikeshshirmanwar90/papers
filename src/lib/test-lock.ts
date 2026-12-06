@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ClientSession } from 'mongoose';
+import type { ClientSession, Types } from 'mongoose';
 import { HttpError } from '@/lib/http';
 import TestRoom, { type TestRoomDoc } from '@/models/TestRoom';
 
@@ -43,11 +43,13 @@ const WAIT_MS = 10_000;  // give up waiting for a busy room after this
 async function withLease<T>(test: LockTarget, run: LockedRun<T>): Promise<T> {
   const token = randomUUID();
   const deadline = Date.now() + WAIT_MS;
-  // The native collection is used so the lease fields bypass the schema.
+  // The native collection is used so the lease fields bypass the schema. It
+  // does not cast ids as the model does, so a string id is cast here first.
+  const { _id } = TestRoom.castObject({ _id: test._id }) as { _id: Types.ObjectId };
   for (;;) {
     const now = new Date();
     const taken = await TestRoom.collection.updateOne(
-      { _id: test._id, $or: [{ lockedUntil: { $exists: false } }, { lockedUntil: { $lte: now } }] },
+      { _id, $or: [{ lockedUntil: { $exists: false } }, { lockedUntil: { $lte: now } }] },
       { $set: { lockedUntil: new Date(now.getTime() + LEASE_MS), lockToken: token } },
     );
     if (taken.matchedCount === 1) break;
@@ -61,6 +63,6 @@ async function withLease<T>(test: LockTarget, run: LockedRun<T>): Promise<T> {
     return await claim(test, run, session);
   } finally {
     await session.endSession();
-    await TestRoom.collection.updateOne({ _id: test._id, lockToken: token }, { $unset: { lockedUntil: '', lockToken: '' } });
+    await TestRoom.collection.updateOne({ _id, lockToken: token }, { $unset: { lockedUntil: '', lockToken: '' } });
   }
 }

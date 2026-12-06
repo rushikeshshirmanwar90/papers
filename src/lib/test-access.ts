@@ -76,8 +76,9 @@ export async function mustBeBankQuestions(scope: BankScope, questions: { sourceI
 export async function rosterStudents(tuitionId: unknown, batchIds: unknown[]) {
   return User.find({ tuitionId, role: 'student', batchId: { $in: batchIds }, active: true, accountStatus: { $ne: 'invited' }, mustChangePassword: { $ne: true } }).select('name batchId active accountStatus mustChangePassword');
 }
-export async function accessOf(test: TestRoomDoc, session: Session) {
-  const attempt = await TestAttempt.exists({ testId: test._id, tuitionId: session.tuitionId, studentId: session.user._id });
+/** `attempted`: whether the student has an attempt at the test, when the caller already loaded it. */
+export async function accessOf(test: TestRoomDoc, session: Session, attempted?: boolean) {
+  const attempt = attempted ?? await TestAttempt.exists({ testId: test._id, tuitionId: session.tuitionId, studentId: session.user._id });
   const inBatch = batchesOfTest(test).some(id => String(id) === String(session.user.batchId));
   const row = test.roster?.find(r => String(r.studentId) === session.userId);
   const allowed = !!attempt || (activated(session.user) && (hasManagedAccess(test) ? !!row?.allowed && inBatch : inBatch));

@@ -22,21 +22,24 @@ type Ctx = { params: { id: string } };
  */
 export const GET = route<Ctx>(async (req, { params }) => {
   const session = await requireUser(req);
-  const { test, canEdit } = await testFor(session, params.id);
+  // One release decision per request. Nothing below can start, extend or resume an attempt; scoring an
+  // expired one only moves the room toward release, so the decision made by testFor stays valid.
+  const decisions = new Map<string, Promise<boolean>>();
+  const { test, canEdit } = await testFor(session, params.id, decisions);
 
   // A student sees the test, their attempt, and the questions: without
   // answers until the test has closed (submitting early doesn't release them).
   if (session.role === "student") {
     const access = await accessOf(test, session);
-    if (!access.allowed || (hasManagedAccess(test) && statusOf(test) === 'scheduled')) return { test: { ...(await testSummaries([test]))[0], averageScore: null, started: 0, submitted: 0, batchStudents: 0 }, access, attempt: null, questions: [], analytics: null };
+    if (!access.allowed || (hasManagedAccess(test) && statusOf(test) === 'scheduled')) return { test: { ...(await testSummaries([test], decisions))[0], averageScore: null, started: 0, submitted: 0, batchStudents: 0 }, access, attempt: null, questions: [], analytics: null };
     if (statusOf(test) === "scheduled") throw new HttpError(404, "This test was not found.");
     const attempt = await currentAttempt(test, session);
     // Closed: answers for everyone; anyone still mid-test was scored by currentAttempt.
-    const reveal = (await resultsReleased(test));
+    const reveal = (await resultsReleased(test, decisions));
     return {
-      test: (await testSummaries([test]))[0],
+      test: (await testSummaries([test], decisions))[0],
       access,
-      attempt: await attemptOut(test, attempt),
+      attempt: await attemptOut(test, attempt, decisions),
       // Before starting, only the summary; the questions come with the attempt.
       questions: attempt || reveal ? questionsFor(test, reveal) : [],
       // Own rank and topic performance: only for a submitted attempt, and only once the test has closed.
@@ -67,10 +70,10 @@ export const GET = route<Ctx>(async (req, { params }) => {
   results.sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity) || a.student.name.localeCompare(b.student.name));
 
   return {
-    test: (await testSummaries([test]))[0],
+    test: (await testSummaries([test], decisions))[0],
     canEdit,
-    questions: statusOf(test) === "scheduled" ? test.questions : questionsFor(test, await resultsReleased(test)),
-    results: (await resultsReleased(test)) ? results : [],
+    questions: statusOf(test) === "scheduled" ? test.questions : questionsFor(test, await resultsReleased(test, decisions)),
+    results: (await resultsReleased(test, decisions)) ? results : [],
   };
 });
 

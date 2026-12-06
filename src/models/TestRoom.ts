@@ -54,6 +54,10 @@ export interface TestRoomDoc extends Document {
   /** Closing the test early ("Close now") sets this to that moment. */
   closesAt: Date;
   manuallyEndedAt?: Date | null;
+  /** Set once, in the locked transaction that decides the results are released
+   * (see test-completion.ts). A release is permanent, so later reads trust it
+   * instead of locking the room again. Absent on rooms decided before it existed. */
+  resultsReleasedAt?: Date | null;
   controlRevision?: number;
   creationRequestId?: string;
   creationFingerprint?: string;
@@ -108,6 +112,8 @@ const TestRoomSchema = new Schema<TestRoomDoc>(
     opensAt: { type: Date, required: true },
     closesAt: { type: Date, required: true },
     manuallyEndedAt: { type: Date, default: null },
+    // No default: unmarked rooms, old or new, simply lack it.
+    resultsReleasedAt: { type: Date },
     controlRevision: { type: Number, default: 0 },
     creationRequestId: String,
     creationFingerprint: String,

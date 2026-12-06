@@ -56,11 +56,12 @@ function add(tally: Tally, bankSubject: string, chapter: string, topic: string, 
 
 /**
  * Each student's accuracy per topic. With testIds, only those tests count
- * (and no practice), e.g. for one test's analysis.
+ * (and no practice), e.g. for one test's analysis. `decisions` shares the
+ * request's release decisions (see releasedOnly).
  */
 export async function topicStatsByStudent(
   studentIds: Types.ObjectId[],
-  { testIds, includePractice = true }: { testIds?: Types.ObjectId[]; includePractice?: boolean } = {}
+  { testIds, includePractice = true, decisions }: { testIds?: Types.ObjectId[]; includePractice?: boolean; decisions?: Map<string, Promise<boolean>> } = {}
 ): Promise<Map<string, TopicStat[]>> {
   const attempts = await TestAttempt.find({
     studentId: { $in: studentIds },
@@ -71,8 +72,8 @@ export async function topicStatsByStudent(
     .lean<{ studentId: Types.ObjectId; testId: Types.ObjectId; answers: { index: number; correct: boolean | null }[] }[]>();
 
   const tests = await releasedOnly(await TestRoom.find({ closesAt: { $lte: new Date() }, _id: { $in: [...new Set(attempts.map((a) => String(a.testId)))] } })
-    .select("questions.subject questions.chapter questions.topic")
-    .lean<{ _id: Types.ObjectId; questions: { subject: string; chapter: string; topic: string }[] }[]>());
+    .select("questions.subject questions.chapter questions.topic resultsReleasedAt")
+    .lean<{ _id: Types.ObjectId; questions: { subject: string; chapter: string; topic: string }[]; resultsReleasedAt?: Date | null }[]>(), decisions);
   const questionsOf = new Map(tests.map((t) => [String(t._id), t.questions]));
 
   const tallies = new Map<string, Tally>();

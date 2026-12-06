@@ -14,7 +14,9 @@ export const dynamic = "force-dynamic";
  */
 export const GET = route<{ params: { id: string } }>(async (req, { params }) => {
   const session = await requireUser(req, "tuition", "teacher");
-  const { test } = await testFor(session, params.id);
-  if (!(await resultsReleased(test))) throw new HttpError(409, "Results are available after the test is completed.");
+  // One release decision for testFor and the check: nothing between them changes an attempt.
+  const decisions = new Map<string, Promise<boolean>>();
+  const { test } = await testFor(session, params.id, decisions);
+  if (!(await resultsReleased(test, decisions))) throw new HttpError(409, "Results are available after the test is completed.");
   return resultsOf(test);
 });
