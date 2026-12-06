@@ -1,4 +1,5 @@
 import { EXAMS } from "@/lib/examBank";
+import { IN_SYLLABUS } from "@/lib/exam-scope";
 import { badRequest, oneOf } from "@/lib/http";
 import {
   PROGRAM_INFO,
@@ -38,6 +39,8 @@ function bankFilter(bank: QuestionBank, bankSubjects: string[]): Record<string, 
     ...NOT_A_BANK_COPY,
     // Broken options: never in practice or self-assessments until fixed.
     ...NOT_FLAGGED,
+    // Never what the exams no longer ask (exam-scope.ts).
+    ...IN_SYLLABUS,
     examCategory: "JEE/NEET",
     subject: { $in: bankSubjects },
     answerType: { $in: ["MCQ", "Numerical"] },
@@ -64,6 +67,7 @@ const ANY_PAST_PAPER = new RegExp(`(${EXAMS.JEE.sources}|${EXAMS.NEET.sources}).
 export function otherFilter(subject: SchoolSubject): Record<string, unknown> {
   return {
     ...NOT_A_BANK_COPY,
+    ...IN_SYLLABUS,
     examCategory: "JEE/NEET",
     subject: { $in: BANK_SUBJECTS[subject] },
     answerType: { $in: ["MCQ", "Numerical"] },

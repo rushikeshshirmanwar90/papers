@@ -48,11 +48,12 @@ test('teacher evidence requires a closed room and no pending attempt, including 
   assert.equal(releasedRoom({ ...room, opensAt: new Date('2026-12-01') }, false, now), false);
 });
 
-test('personal reads bind both tenant and student, use a snapshot and write only the AI cache', async () => {
+for (const [server, hello] of [['a replica set', { setName: 'rs0' }], ['a standalone server', {}]]) test(`personal reads on ${server} bind both tenant and student, ${hello.setName ? 'use a snapshot' : 'need no transaction'} and write only the AI cache`, async () => {
   const calls = [], writes = [];
+  let sessions = 0;
   const connection = {
-    startSession: async () => ({ withTransaction: async (run, options) => { assert.equal(options.readConcern.level, 'snapshot'); await run(); }, endSession: async () => {} }),
-    db: { collection: name => ({
+    startSession: async () => { sessions++; return { withTransaction: async (run, options) => { assert.equal(options.readConcern.level, 'snapshot'); await run(); }, endSession: async () => {} }; },
+    db: { client: {}, admin: () => ({ command: async () => hello }), collection: name => ({
       find(filter, options) {
         calls.push({ name, filter, options });
         if (['selfassessments', 'testattempts', 'practiceanswers'].includes(name)) {
@@ -74,7 +75,8 @@ test('personal reads bind both tenant and student, use a snapshot and write only
   const profile = await personalProfile(connection, account);
   assert.equal(profile.summary.classification, 'not studied');
   assert.deepEqual(writes, ['ai_learning_profiles']);
-  assert(calls.every(c => c.options.session));
+  assert.equal(sessions, hello.setName ? 1 : 0, 'a standalone server is never sent a transaction');
+  assert(calls.every(c => hello.setName ? c.options.session : !c.options.session));
 });
 
 test('textbook metadata preserves parent identities without inventing prose, edition or weightage', () => {

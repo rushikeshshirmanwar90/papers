@@ -1,4 +1,5 @@
 import type { Types } from "mongoose";
+import { IN_SYLLABUS } from "@/lib/exam-scope";
 import { STANDARDS, type SchoolStandard, type SchoolSubject } from "@/lib/school";
 import Question, { NOT_A_BANK_COPY } from "@/models/Question";
 import SyllabusProgress from "@/models/SyllabusProgress";
@@ -55,6 +56,8 @@ async function loadSyllabus(subject: SchoolSubject, wanted: SchoolStandard[]): P
         standard: { $in: wanted },
         subject: { $in: BANK_SUBJECTS[subject] },
         chapter: { $nin: ["", null] },
+        // Chapters and topics the JEE/NEET syllabus dropped are never listed or counted.
+        ...IN_SYLLABUS,
       },
     },
     { $group: { _id: { standard: "$standard", chapter: "$chapter", topic: { $ifNull: ["$topic", ""] } }, n: { $sum: 1 } } },

@@ -4,10 +4,13 @@ import { connectDB } from '@/lib/db';
 import { HttpError } from '@/lib/http';
 import { issueDemoSession, requireDemoSession, requireLocalDemo } from './demo';
 import { personalProfile, syntheticProfile, syntheticStudents } from './profiles.mjs';
-import { buildCompanion } from './companion.mjs';
+import { buildCompanion, examOf, subjectsFor } from './companion.mjs';
 import { learningActivity, diagnosticReadiness } from './activity';
 import { explain, readExplainRequest } from './explain';
-import { retrieveTextbookContext } from './textbook-context';
+import { combineContexts, passageContext, retrieveTextbookContext, type TextbookContext } from './textbook-context';
+import { explanationEvidence, explanationSections, readNodeId, type BankNode } from '@/lib/syllabus-mapping/resolve';
+import { schoolSubject } from '@/lib/syllabus-mapping/build';
+import { outOfSyllabus } from '@/lib/exam-scope';
 
 const views: Record<string, string | null> = {
   profile: null, subjects: 'subjects', topics: 'topics', mastery: 'subtopics', subtopics: 'subtopics',
@@ -46,12 +49,35 @@ export async function learningRequest(req: NextRequest, parts: string[]) {
     if (selectedView === 'explain' || asking) {
       if (!asking || selectedView !== 'explain') return response({ error: 'Method not allowed.' }, 405);
       const { cell, mode } = readExplainRequest(await req.json().catch(() => null));
-      const plan = buildCompanion(profile), area = plan.areas.find((a: { key: string }) => a.key === cell);
-      if (!area) throw new HttpError(404, 'Choose a topic from your current study plan.');
+      const plan = buildCompanion(profile), parsed = readNodeId(cell);
+      // What the exams no longer ask is not part of anyone's syllabus (exam-scope.ts).
+      if (parsed.status === 'ok' && outOfSyllabus(`${parsed.node.standard}th`, parsed.node.chapter, parsed.node.topic)) throw new HttpError(404, 'Choose a topic from your syllabus.');
+      // A topic of the student's own syllabus can be explained before they have
+      // practised it (the Syllabus learning page); it has no level yet.
+      const area = plan.areas.find((a: { key: string }) => a.key === cell) ?? (parsed.status === 'ok' ? syllabusArea(cell, parsed.node, profile.student) : null);
+      if (!area) throw new HttpError(404, 'Choose a topic from your syllabus.');
       const identity = [...profile.subtopics, ...(profile.foundationAreas || [])].find((a: { key: string }) => a.key === cell);
-      const context = await retrieveTextbookContext({ exam: plan.exam || '', standard: area.standard, subject: area.subject,
-        chapter: area.chapter, topic: area.topic, subtopic: identity?.subtopic || undefined }, database);
-      return response(await explain(`${root}:${profile.student.studentId}`, { ...area, exam: plan.exam }, mode, context));
+      // Topic evidence first: the NCERT passages that teach the topic, taken straight from the PDFs and
+      // found by search whatever heading they sit under (a topic spread over several sections gets them all).
+      const found = parsed.status === 'ok' && database ? await explanationEvidence(database, parsed.node) : null;
+      const evidence = found ? passageContext(found.passages, found.facts) : null;
+      if (evidence) return response(await explain(`${root}:${profile.student.studentId}`, { ...area, exam: plan.exam }, mode, evidence, fetch, database));
+      // Otherwise bank labels are not NCERT names ("1 Motion in a Plane: Vectors"). A
+      // verified syllabus mapping names the NCERT section(s) by number instead:
+      // the crosswalk gives a primary section and, when it also matches, a second one.
+      const mapped = parsed.status === 'ok' && database ? await explanationSections(database, parsed.node) : [];
+      // NCERT books are per school subject: Botany and Zoology topics read the Biology book, exactly as
+      // their mapping identities are built (schoolSubject in build.ts).
+      const book = { exam: plan.exam || '', standard: area.standard, subject: schoolSubject(area.subject) };
+      // No reliable textbook section (422): a general explanation, labelled as one,
+      // rather than none. An unconfirmed section is never used as its source.
+      const unreliable = (error: unknown) => { if (error instanceof HttpError && error.status === 422) return null; throw error; };
+      // Each mapped section is retrieved and validated on its own; one that fails is left out.
+      const context = mapped.length
+        ? combineContexts((await Promise.all(mapped.map(m => retrieveTextbookContext({ ...book, chapter: { number: m.chapterNumber }, topic: { number: m.sectionNumber } }, database).catch(unreliable))))
+          .filter((c): c is TextbookContext => !!c))
+        : await retrieveTextbookContext({ ...book, chapter: area.chapter, topic: area.topic, subtopic: identity?.subtopic || undefined }, database).catch(unreliable);
+      return response(await explain(`${root}:${profile.student.studentId}`, { ...area, exam: plan.exam }, mode, context, fetch, database));
     }
     if (selectedView === 'diagnostic') return response(await diagnosticReadiness(profile));
     if (selectedView === 'activity') return response(await learningActivity(database, profile, req.nextUrl.searchParams.get('cell')));
@@ -66,6 +92,12 @@ export async function learningRequest(req: NextRequest, parts: string[]) {
     console.error('[ai-learning]', error instanceof Error ? error.name : 'UnknownError');
     return response({ error: 'Learning evidence is temporarily unavailable. Try again.' }, 503);
   }
+}
+
+/** A study area for a syllabus node outside the plan: only the student's own exam version and subjects. */
+export function syllabusArea(key: string, node: BankNode, student: { examVersion: string }) {
+  if (node.version !== student.examVersion || !subjectsFor(examOf(student)).includes(schoolSubject(node.subject))) return null;
+  return { key, title: node.topic || node.chapter, subject: node.subject, chapter: node.chapter, topic: node.topic, standard: node.standard, understanding: null };
 }
 
 // Browser development uses Metro and Next on different loopback ports. Only
