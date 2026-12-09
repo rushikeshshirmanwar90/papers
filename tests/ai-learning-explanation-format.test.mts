@@ -7,7 +7,8 @@ test('the format asks for headed Markdown, LaTeX maths and \\ce chemistry, and n
   assert.match(FORMAT, /\$\\ce\{H2SO4\}\$/);
   assert.match(FORMAT, /<=> for an equilibrium/);
   assert.match(FORMAT, /Never use Unicode subscripts/);
-  assert.match(TEMPLATE.simpler, /## In one line[^]*## Key points\n- <point>[^]*## Remember/);
+  assert.match(FORMAT, /most important words in \*\*bold\*\*[^]*Never bold a whole sentence/);
+  assert.match(TEMPLATE.simpler, /## In one line[^]*## Key points\n- <point, its key word in \*\*bold\*\*>[^]*## Remember/);
   assert.match(TEMPLATE.example, /## Problem[^]*## Given[^]*## Solution\n1\. [^]*## Answer/);
   assert.match(TEMPLATE.detailed, /## Key terms\n- \*\*<term>\*\*[^]*## Common mistakes[^]*## Exam tip/);
 });
@@ -73,11 +74,25 @@ test('a truncated reply drops what was being written: a cut equation, point, ste
   assert.deepEqual(parseExplanation('## The idea\nNo full stop', false)[0].blocks, [{ type: 'text', text: 'No full stop' }]);
 });
 
-test('emphasis and code marks are removed and an unpaired dollar never shows', () => {
-  assert.equal(inline('**Bold** and *italic* and `code`'), 'Bold and italic and code');
+test('bold key words are kept; italics, code marks and stray symbols are not', () => {
+  assert.equal(inline('**Bold** and *italic* and `code`'), '**Bold** and italic and code');
+  assert.equal(inline('The __solubility product__ is **fixed** here.'), 'The **solubility product** is **fixed** here.');
+  assert.equal(inline('Bold maths **$F = ma$** is just maths.'), 'Bold maths $F = ma$ is just maths.');
+  assert.equal(inline('An unpaired **mark and ** ** empty pair.'), 'An unpaired **mark and** empty pair.');
+  assert.equal(inline('Cut **off here'), 'Cut off here');
+  assert.equal(inline('Spaces ** inside ** are tidied.'), 'Spaces **inside** are tidied.');
   assert.equal(inline('Speed is $v = d/t and more'), 'Speed is v = d/t and more');
   assert.equal(inline('Both $a$ and $b$ stay'), 'Both $a$ and $b$ stay');
   assert.equal(inline('Escaped \\$5 stays'), 'Escaped \\$5 stays');
+});
+
+test('bold survives in paragraphs, points and steps, but labels and the plain version carry no marks', () => {
+  const sections = parseExplanation('## The idea\nA **catalyst** speeds it up.\n## Key terms\n- **Catalyst**: speeds a **reaction**.\n## How it works\n1. **Lower** the energy barrier.\n## Remember\nA **catalyst is not used up. And the', true);
+  assert.deepEqual(sections[0].blocks, [{ type: 'text', text: 'A **catalyst** speeds it up.' }]);
+  assert.deepEqual(sections[1].blocks, [{ type: 'bullets', items: [{ label: 'Catalyst', text: 'speeds a **reaction**.' }] }]);
+  assert.deepEqual(sections[2].blocks, [{ type: 'steps', items: ['**Lower** the energy barrier.'] }]);
+  assert.deepEqual(sections[3].blocks, [{ type: 'text', text: 'A catalyst is not used up.' }], 'a cut leaves no unpaired mark');
+  assert.doesNotMatch(plainVersion(sections), /\*\*/);
 });
 
 test('the plain-text version keeps headings, bullets, steps and equations readable', () => {

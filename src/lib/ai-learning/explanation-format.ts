@@ -20,6 +20,7 @@ export const FORMAT = [
   '- Start each section with "## " and its heading exactly as in the template. Write nothing before the first heading.',
   '- Bullet points start with "- " and are one short line (at most 20 words). Numbered steps start with "1. ", "2. ".',
   '- A term or symbol with its meaning is written "- **Term**: meaning" or "- $v$: meaning".',
+  '- In every sentence, point and step, put the one or two most important words in **bold**, e.g. "The **solubility product** stays constant at a fixed **temperature**." Never bold a whole sentence, and never put maths inside bold.',
   '- Maths: every formula, symbol and value with a unit is LaTeX, inline as $v = u + at$; a main equation goes alone on its own line as $$v^2 = u^2 + 2as$$. Write units with \\text{}, e.g. $9.8\\,\\text{m/s}^2$.',
   '- Chemistry: every chemical formula, ion and reaction is in \\ce{} inside dollars, e.g. $\\ce{H2SO4}$, $\\ce{SO4^2-}$, $$\\ce{N2 + 3H2 <=> 2NH3}$$. Use -> for a reaction and <=> for an equilibrium.',
   '- Never use Unicode subscripts or superscripts (such as ₂ or ²), tables, images, links or code blocks.',
@@ -29,11 +30,11 @@ export const FORMAT = [
 export const TEMPLATE: Record<ExplainMode, string> = {
   simpler: [
     'Fill in this template:',
-    '## In one line', '<one sentence saying what this is>',
-    '## The idea', '<2 or 3 short sentences explaining it simply>',
+    '## In one line', '<one sentence saying what this is, its key term in **bold**>',
+    '## The idea', '<2 or 3 short sentences explaining it simply, key words in **bold**>',
     '## Real-life example', '<one or two sentences linking it to everyday life>',
     '## Key formula', '$$<the main formula or reaction>$$', '- $<symbol>$: <what it means, with its unit>',
-    '## Key points', '- <point>', '- <point>', '- <point>',
+    '## Key points', '- <point, its key word in **bold**>', '- <point>', '- <point>',
     '## Remember', '<one short line to remember>',
     'Leave out "Key formula" if this topic has no formula or reaction. Write 3 to 5 key points.',
   ].join('\n'),
@@ -48,7 +49,7 @@ export const TEMPLATE: Record<ExplainMode, string> = {
   ].join('\n'),
   detailed: [
     'Fill in this template:',
-    '## Core idea', '<2 or 3 sentences: the key idea and why it is true>',
+    '## Core idea', '<2 or 3 sentences: the key idea and why it is true, key words in **bold**>',
     '## Key terms', '- **<term>**: <meaning in plain words>',
     '## Key formula', '$$<the main formula or reaction>$$', '- $<symbol>$: <what it means, with its unit>',
     '## How it works', '1. <step>', '2. <step>', '3. <step>',
@@ -93,11 +94,21 @@ function headingOf(line: string): string | null {
   return KINDS[headingKey(bare)] && !/[.!]$/.test(bare.trim()) ? bare.trim() : null;
 }
 
-/** Inline clean-up: no Markdown emphasis or code marks, and never a stray unpaired $. */
+const OPEN = '\u0001', CLOSE = '\u0002';
+/**
+ * Inline clean-up: **bold** key words are kept (the app shows them bold), other emphasis and code
+ * marks are removed, bold never wraps maths, and no unpaired ** or $ is left to show as symbols.
+ */
 export function inline(text: string) {
   let s = text
-    .replace(/\*\*([^*\n]+)\*\*/g, '$1').replace(/__([^_\n]+)__/g, '$1')
+    .replace(/__([^_\n]+)__/g, '**$1**')
+    // Bold pairs are set aside while single-* italics are removed.
+    .replace(/\*\*([^*\n]+?)\*\*/g, `${OPEN}$1${CLOSE}`)
     .replace(/(^|[\s(])\*(\S[^*\n]*?)\*(?=[\s.,;:!?)]|$)/g, '$1$2')
+    .replace(/\*\*/g, '')
+    .replace(new RegExp(`${OPEN}\\s*(\\$[^$]+\\$)\\s*${CLOSE}`, 'g'), '$1') // **$F$** is just $F$
+    .replace(new RegExp(`${OPEN}\\s*${CLOSE}`, 'g'), '')
+    .replace(new RegExp(`${OPEN}\\s*`, 'g'), '**').replace(new RegExp(`\\s*${CLOSE}`, 'g'), '**')
     .replace(/`([^`\n]+)`/g, '$1')
     .replace(/\s+/g, ' ').trim();
   // A single $ left unpaired (by the model or a cut reply) would show as a dollar sign.
@@ -105,19 +116,21 @@ export function inline(text: string) {
   if (singles.length % 2) s = (s.slice(0, singles.at(-1)) + s.slice((singles.at(-1) as number) + 1)).trim();
   return s;
 }
+/** Text without bold marks: labels are bold already, and older app builds show the marks as typed. */
+export const unbold = (s: string) => s.replace(/\*\*/g, '');
 function bullet(raw: string): BulletItem {
   const bold = raw.match(/^\*\*(.+?)\*\*\s*[:\-–—]\s*(.+)$/) ?? raw.match(/^\*\*(.+?):\*\*\s*(.+)$/);
   // "Term: meaning", or "$v$: meaning", when the term is short and not a sentence.
   const plain = bold ? null : raw.match(/^([^:.]{1,40}?):\s+(.+)$/);
   const m = bold ?? plain;
   if (m) {
-    const label = inline(m[1]);
+    const label = unbold(inline(m[1]));
     const ok = label && label.split(' ').length <= 6 && !((label.match(/\$/g)?.length ?? 0) % 2);
     if (ok) return { label, text: inline(m[2]) };
   }
   return { text: inline(raw) };
 }
-const ended = (s: string) => /[.!?)\]}$]$/.test(s.trim());
+const ended = (s: string) => /[.!?)\]}$]$/.test(unbold(s).trim());
 
 /**
  * Parses the model's Markdown into sections. Tolerant of drift (other heading styles, * or •
@@ -197,7 +210,8 @@ function cutUnfinished(sections: Section[]) {
   if (block.type === 'text') {
     const stops = [...block.text.matchAll(/[.!?](?=\s|$)/g)].map(m => m.index as number);
     const end = stops.at(-1) ?? -1;
-    block.text = !ended(block.text) && end > block.text.length * 0.4 ? block.text.slice(0, end + 1) : ended(block.text) ? block.text : '';
+    // Cutting can split a **bold** pair; inline drops the unpaired mark.
+    block.text = !ended(block.text) && end > block.text.length * 0.4 ? inline(block.text.slice(0, end + 1)) : ended(block.text) ? block.text : '';
   } else if (block.type === 'bullets') {
     const item = block.items.at(-1) as BulletItem;
     if (!ended(item.text)) block.items.pop();
@@ -206,14 +220,14 @@ function cutUnfinished(sections: Section[]) {
   }
 }
 
-/** A readable plain-text version, for app builds that show text only. */
+/** A readable plain-text version, for app builds that show text only (so without bold marks). */
 export function plainVersion(sections: Section[]) {
-  return sections.map(s => [
+  return unbold(sections.map(s => [
     ...(s.title ? [s.title] : []),
     ...s.blocks.map(b =>
       b.type === 'text' ? b.text
       : b.type === 'formula' ? `$$${b.tex}$$`
       : b.type === 'bullets' ? b.items.map(i => `• ${i.label ? `${i.label}: ` : ''}${i.text}`).join('\n')
       : b.items.map((t, i) => `${i + 1}. ${t}`).join('\n')),
-  ].join('\n')).join('\n\n');
+  ].join('\n')).join('\n\n'));
 }

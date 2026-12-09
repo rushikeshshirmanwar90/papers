@@ -19,7 +19,7 @@ const LIMIT = 6, WINDOW_MS = 60_000, MAX_CHARS = 4000;
 // within the generation timeout even after a long prompt. Markdown sections, LaTeX and the
 // symbols under each formula need more room than plain prose; Go deeper has the most sections.
 const TOKENS: Record<ExplainMode, number> = { simpler: 460, example: 420, detailed: 560 };
-export const PROMPT_VERSION = 11; // grounding and source changes invalidate old replies (11: structured Markdown sections)
+export const PROMPT_VERSION = 12; // grounding and source changes invalidate old replies (11: structured Markdown sections, 12: bold key words)
 // On a CPU-only machine reading the prompt alone can take two minutes or more, and
 // its speed varies with load: the limit catches a stuck model, not a slow one.
 const GENERATION_TIMEOUT_MS = 300_000, CACHE_MS = 30 * 60_000, CACHE_MAX = 200;
