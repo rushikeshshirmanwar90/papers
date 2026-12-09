@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/unused'; // module-load check only; nothing connects
-const { buildPrompt: groundedPrompt, explain: groundedExplain, cleanOutput, readExplainRequest, resetExplainLimits, EXPLAIN_NOTICE, GENERAL_NOTICE } = await import('../src/lib/ai-learning/explain');
+const { buildPrompt: groundedPrompt, explain: groundedExplain, cleanOutput, isPrivateHost, readExplainRequest, resetExplainLimits, EXPLAIN_NOTICE, GENERAL_NOTICE } = await import('../src/lib/ai-learning/explain');
 
 const context = { passages: 'Dimensional analysis compares the dimensions of physical quantities to check consistent equations.', fingerprint: 'fixture-source-v1', source: { standard: '11th', subject: 'Physics', chapter: 'Units and Measurements', chapterNumber: '1', topic: 'Dimensional Analysis', topicNumber: '1.1', field: 'content' as const }, quality: { flags: [] }, selectedChars: 98 };
 const buildPrompt = (area: Parameters<typeof groundedPrompt>[0], mode: Parameters<typeof groundedPrompt>[1]) => groundedPrompt(area, mode, context);
@@ -48,9 +48,20 @@ test('a generated answer carries the grounded AI notice and uses the configured 
   assert.match(seen.url!, /^http:\/\/127\.0\.0\.1:11434\/api\/generate$/);
 }));
 
-test('non-loopback endpoints, empty output and model errors never return invented text', env({ AI_LEARNING_OLLAMA_MODEL: 'm' }, async () => {
+test('the model may run on our own private network (LAN or Tailscale), never on a public host', env({ AI_LEARNING_OLLAMA_MODEL: 'm' }, async () => {
+  for (const host of ['127.0.0.1', 'localhost', '10.0.0.5', '172.20.1.1', '192.168.1.9', '100.101.240.2', '[fd7a:115c:a1e0::1]']) assert.equal(isPrivateHost(host), true, host);
+  for (const host of ['example.com', '8.8.8.8', '100.128.0.1', '172.32.0.1', '11.0.0.1', '10.0.0.256', '[2001:db8::1]', '100.101.240.2.example.com']) assert.equal(isPrivateHost(host), false, host);
+  const seen: { url?: string } = {};
+  process.env.AI_LEARNING_OLLAMA_URL = 'http://100.101.240.2:11434';
+  await explain('me:vps', area, 'simpler', ok('From the server.', seen));
+  assert.equal(seen.url, 'http://100.101.240.2:11434/api/generate');
+}));
+
+test('public endpoints, empty output and model errors never return invented text', env({ AI_LEARNING_OLLAMA_MODEL: 'm' }, async () => {
   process.env.AI_LEARNING_OLLAMA_URL = 'http://example.com:11434';
   await assert.rejects(explain('me:a', area, 'simpler', ok('x')), (e: { status?: number }) => e.status === 503);
+  process.env.AI_LEARNING_OLLAMA_URL = 'http://8.8.8.8:11434';
+  await assert.rejects(explain('me:a2', area, 'simpler', ok('x')), (e: { status?: number }) => e.status === 503);
   delete process.env.AI_LEARNING_OLLAMA_URL;
   await assert.rejects(explain('me:b', area, 'simpler', ok('   ')), (e: { status?: number }) => e.status === 503);
   await assert.rejects(explain('me:c', area, 'simpler', (async () => { throw new Error('down'); }) as typeof fetch), (e: { status?: number }) => e.status === 503);

@@ -153,7 +153,7 @@ No student data is stored.
 | `src/lib/ai-learning/explanation-store.ts` | `explanationId()`, `findExplanation()`, `saveExplanation()` |
 | `src/lib/ai-learning/handler.ts` | `POST /api/ai-learning/me/explain` tries evidence first, then crosswalk/bank sections, then a labelled general explanation. Every path passes the database, so the store applies to all of them. |
 
-**Settings** (`.env.local`): `AI_LEARNING_OLLAMA_MODEL` (the installed model, e.g. `qwen3.5:4b-q4_K_M`) and `AI_LEARNING_OLLAMA_URL` (loopback only, e.g. `http://127.0.0.1:11434`). Generation is off when the model is not set.
+**Settings** (`.env.local`): `AI_LEARNING_OLLAMA_MODEL` (the installed model, e.g. `qwen3.5:4b-q4_K_M`) and `AI_LEARNING_OLLAMA_URL` (this machine or a private-network address such as a LAN or Tailscale IP, e.g. `http://127.0.0.1:11434` or `http://100.101.240.2:11434`; public hosts are refused). Generation is off when the model is not set.
 
 **Speed.** On a CPU-only laptop, one explanation takes about 110–150 seconds. The mobile client waits up to 330 seconds. A stored explanation is served in under 100 ms.
 

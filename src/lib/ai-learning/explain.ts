@@ -91,9 +91,20 @@ export function buildPrompt(area: Topic, mode: ExplainMode, context: TextbookCon
   ].join('\n');
 }
 
+// The model may run on this machine or on our own server over a private network (LAN or a Tailscale
+// 100.64.0.0/10 address), never on a public host, so prompts stay inside infrastructure we control.
+export function isPrivateHost(hostname: string) {
+  if (LOOPBACK.has(hostname)) return true;
+  const v4 = hostname.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)?.slice(1).map(Number);
+  if (v4) {
+    const [a, b] = v4;
+    return v4.every(n => n <= 255) && (a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127));
+  }
+  return /^\[f[cd][0-9a-f]{0,2}:/i.test(hostname); // IPv6 unique local (fc00::/7), Tailscale's included
+}
 function endpoint() {
   const url = new URL(process.env.AI_LEARNING_OLLAMA_URL || 'http://127.0.0.1:11434');
-  if (!LOOPBACK.has(url.hostname) || url.protocol !== 'http:') throw new HttpError(503, 'Study explanations are not available right now.');
+  if (!isPrivateHost(url.hostname) || !['http:', 'https:'].includes(url.protocol)) throw new HttpError(503, 'Study explanations are not available right now.');
   return url;
 }
 function throttle(key: string, now = Date.now()) {
@@ -157,7 +168,7 @@ export async function explain(studentKey: string, area: Topic, mode: ExplainMode
   const model = process.env.AI_LEARNING_OLLAMA_MODEL;
   const unavailable = new HttpError(503, 'Study explanations are not available right now. Use your class notes or ask your teacher.');
   if (!model) throw unavailable;
-  endpoint(); // reject a non-loopback endpoint before anything else
+  endpoint(); // reject a public endpoint before anything else
   const key = JSON.stringify([PROMPT_VERSION, model, context?.fingerprint ?? 'general', area.key ?? area.title, area.exam ?? null, area.standard, area.subject, area.chapter, area.topic, area.understanding?.name ?? null, mode]);
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value; // no inference, no throttle
