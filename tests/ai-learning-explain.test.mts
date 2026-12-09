@@ -81,17 +81,17 @@ test('thinking is disabled, never returned, and output is bounded per mode', env
   const fetchImpl = (async (_u: unknown, init?: RequestInit) => { seen.body = String(init?.body); return new Response(JSON.stringify({ response: 'Answer.', thinking: 'secret reasoning' })); }) as typeof fetch;
   const out = await explain('me:t', area, 'detailed', fetchImpl);
   assert.equal(JSON.parse(seen.body!).think, false);
-  assert(JSON.parse(seen.body!).options.num_predict <= 400);
+  assert(JSON.parse(seen.body!).options.num_predict <= 600);
   assert(!JSON.stringify(out).includes('secret reasoning'));
 }));
 
-test('inline reasoning tags are removed and truncated output ends on a full sentence', () => {
-  assert.equal(cleanOutput('<think>hidden</think>Visible text.', false), 'Visible text.');
-  assert.equal(cleanOutput('<think>never closed', false), '');
-  assert.equal(cleanOutput('One idea here. Another idea here. A third that was cut o', true), 'One idea here. Another idea here.');
-  // A heading the token budget ran out under is dropped with its cut text.
-  assert.equal(cleanOutput('5. Important points\nBright lines are equally spaced. Energy is not lost.\n\n6. Remember th', true), '5. Important points\nBright lines are equally spaced. Energy is not lost.');
-  assert.equal(cleanOutput('5. Important points\nBright lines are equally spaced. Energy is not lost.\n\n6.', true), '5. Important points\nBright lines are equally spaced. Energy is not lost.');
+test('inline reasoning tags are removed and a truncated reply ends on a full sentence', () => {
+  assert.equal(cleanOutput('<think>hidden</think>Visible text.', false).text, 'Visible text.');
+  assert.equal(cleanOutput('<think>never closed', false).text, '');
+  assert.equal(cleanOutput('One idea here. Another idea here. A third that was cut o', true).text, 'One idea here. Another idea here.');
+  // A heading the token budget ran out under, or a half-written point, is dropped.
+  const cut = cleanOutput('## Key points\n- Bright lines are equally spaced.\n- Energy is not lost.\n## Remember\nThe sp', true);
+  assert.deepEqual(cut.sections, [{ title: 'Key points', kind: 'points', blocks: [{ type: 'bullets', items: [{ text: 'Bright lines are equally spaced.' }, { text: 'Energy is not lost.' }] }] }]);
 });
 
 test('identical requests are cached and concurrent ones share one generation', env({ AI_LEARNING_OLLAMA_MODEL: 'm' }, async () => {
@@ -107,11 +107,11 @@ test('identical requests are cached and concurrent ones share one generation', e
   assert.equal(calls, 3);
 }));
 
-test('Markdown emphasis is removed while maths and numbering survive', () => {
-  const out = cleanOutput('**Worked Example:**\n1.  **Identify**: use $F = m \\times a$.\n    *Reason: break it down.*\n* bullet', false);
-  assert.equal(out, 'Worked Example:\n1. Identify: use $F = m \\times a$.\n    Reason: break it down.\n• bullet');
+test('the reply comes back as headed sections, with a plain-text version for older app builds', () => {
+  const out = cleanOutput('## In one line\nForce is a **push or pull**.\n## Key formula\n$$F = ma$$\n- $F$: force in newtons\n## Key points\n- It changes motion.\n- It is a vector.', false);
+  assert.deepEqual(out.sections.map(s => s.kind), ['summary', 'formula', 'points']);
+  assert.equal(out.text, 'In one line\nForce is a push or pull.\n\nKey formula\n$$F = ma$$\n• $F$: force in newtons\n\nKey points\n• It changes motion.\n• It is a vector.');
 });
-
 
 test('every style and level shares one prompt prefix through the passage, so a style switch reuses the model\'s prompt cache', () => {
   const prompts = [buildPrompt(area, 'simpler'), buildPrompt(area, 'example'), buildPrompt({ ...area, understanding: null }, 'detailed')];
@@ -134,7 +134,8 @@ test('with no textbook passage the prompt asks for a general explanation from st
   assert.match(prompt, /Exam: JEE\. Subject: Physics\. Chapter: Units and Measurements\. Topic: Measurement foundations/);
   assert.match(prompt, /Class: 11\./);
   assert.match(prompt, /Foundation level/);
-  assert.match(prompt, /Start directly with a short problem/);
+  assert.match(prompt, /start directly with the problem/);
+  assert.match(prompt, /## Problem[^]*## Solution[^]*## Answer/);
   assert.doesNotMatch(prompt, /TEXTBOOK_DATA_JSON|secret-cell-key/);
 });
 

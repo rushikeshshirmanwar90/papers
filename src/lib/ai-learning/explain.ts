@@ -2,6 +2,7 @@ import type { Db } from 'mongodb';
 import { HttpError } from '@/lib/http';
 import { explanationId, findExplanation, saveExplanation } from './explanation-store';
 import { SOURCE_UNAVAILABLE, type TextbookContext, type TextbookSource } from './textbook-context';
+import { FORMAT, TEMPLATE, parseExplanation, plainVersion, type Section } from './explanation-format';
 
 // On-demand study help from a local Ollama model. The mobile app only calls the
 // authenticated backend. No model is downloaded or guessed: generation stays off
@@ -13,12 +14,12 @@ export const EXPLAIN_NOTICE = 'AI-generated explanation based on the textbook se
 export const GENERAL_NOTICE = 'AI-generated general explanation. This topic is not linked to a textbook section yet, so it is not based on your NCERT book and may contain mistakes. Check it with your textbook or teacher.';
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
-const LIMIT = 6, WINDOW_MS = 60_000, MAX_CHARS = 3000;
+const LIMIT = 6, WINDOW_MS = 60_000, MAX_CHARS = 4000;
 // A 4B model on CPU produces only a few tokens a second, so replies stay short enough to finish
-// within the generation timeout even after a long prompt (the headed layout needs a little more room).
-// Fact-sheet formulas, each with its symbols explained, need a little more room than plain prose.
-const TOKENS: Record<ExplainMode, number> = { simpler: 400, example: 340, detailed: 400 };
-export const PROMPT_VERSION = 10; // grounding and source changes invalidate old replies (10: evidence passages and fact sheets)
+// within the generation timeout even after a long prompt. Markdown sections, LaTeX and the
+// symbols under each formula need more room than plain prose; Go deeper has the most sections.
+const TOKENS: Record<ExplainMode, number> = { simpler: 460, example: 420, detailed: 560 };
+export const PROMPT_VERSION = 11; // grounding and source changes invalidate old replies (11: structured Markdown sections)
 // On a CPU-only machine reading the prompt alone can take two minutes or more, and
 // its speed varies with load: the limit catches a stuck model, not a slow one.
 const GENERATION_TIMEOUT_MS = 300_000, CACHE_MS = 30 * 60_000, CACHE_MAX = 200;
@@ -30,15 +31,15 @@ const cache = new Map<string, { at: number; value: Generated }>();
 const inflight = new Map<string, Promise<Generated>>();
 let queue: Promise<unknown> = Promise.resolve(); // one generation at a time
 
-// Quest AI's layout: six short headed parts, so a struggling student can follow the idea in order.
-const HEADINGS = 'Use exactly these headings, in order: "1. What does it mean?", "2. Understand it simply", "3. Real-life example", "4. Step-by-step explanation", "5. Important points", "6. Remember this".';
+// Each mode fills its own template of headed sections (explanation-format.ts), so the app can show
+// headings, bullet points, numbered steps and equations instead of one block of text.
 const GUIDE: Record<ExplainMode, string> = {
-  simpler: `${HEADINGS} Under each, write one or two short lines in very simple everyday words. Use a formula only if it is essential.`,
-  example: 'Start directly with a short problem; no introduction or analogy. Then solve it in at most 4 numbered steps, each one or two lines with the reason, and end with "Remember this:" and one line on what to notice.',
-  detailed: `${HEADINGS} Under each, write two or three short lines: the key idea, the main rule or formula, why it works, a common mistake, and how to check an answer.`,
+  simpler: `Explain it simply, in everyday words. Use a formula only if the topic needs one.\n${TEMPLATE.simpler}`,
+  example: `Teach it through one worked example: start directly with the problem, with no introduction or analogy.\n${TEMPLATE.example}`,
+  detailed: `Explain it in depth: the key idea, its terms, the main rule or formula, why it works, and the traps.\n${TEMPLATE.detailed}`,
 };
 // Shared by every mode and kept after the passage, so switching mode re-reads little of the prompt.
-const STYLE = 'Write for a student who finds this topic hard: very simple English, short sentences, and every technical term explained in plain words. For each formula, say what each symbol means and why the formula is used. Write plain text; do not use # or ** symbols.';
+const STYLE = `Write for a JEE/NEET student: simple English, short sentences, and every technical term explained in plain words. For each formula, say what each symbol means, with its unit, and when the formula is used.\n${FORMAT}`;
 // Levels change conceptual depth, not only length.
 const LEVEL: Record<string, string> = {
   Foundation: 'The student is at the Foundation level: assume little prior knowledge, define every term, keep any analogy to one short sentence, and avoid shortcuts.',
@@ -54,8 +55,11 @@ export function readExplainRequest(body: unknown): { cell: string; mode: Explain
   return { cell, mode: mode as ExplainMode };
 }
 
-/** grounded: built on a validated textbook passage (source names it); otherwise a general explanation. */
-type Generated = { mode: ExplainMode; text: string; notice: string; generated: true; grounded: boolean; source?: TextbookSource; related?: TextbookSource[] };
+/**
+ * grounded: built on a validated textbook passage (source names it); otherwise a general explanation.
+ * sections: the explanation's headed parts, for the app to lay out; text: the same as plain text.
+ */
+type Generated = { mode: ExplainMode; text: string; sections: Section[]; notice: string; generated: true; grounded: boolean; source?: TextbookSource; related?: TextbookSource[] };
 type Topic = { key?: string; exam?: string | null; standard?: string; title: string; subject: string; chapter: string; topic: string; understanding: { name: string } | null };
 // Only curriculum names, level and validated passages enter the prompt; no student evidence or IDs.
 // With no passage (null) the explanation is general, from standard knowledge only.
@@ -114,28 +118,12 @@ function throttle(key: string, now = Date.now()) {
 }
 export const resetExplainLimits = () => { recent.clear(); cache.clear(); inflight.clear(); };
 
-// Students see plain text with LaTeX maths, so Markdown emphasis and headings are removed.
-function plainText(text: string) {
-  return text
-    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
-    .replace(/(^|\s)\*(\S[^*\n]*?)\*(?=[\s.,;:!?]|$)/g, '$1$2')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/^\s*[*-]\s+/gm, '• ')
-    .replace(/^(\s*)(\d+)\.\s{2,}/gm, '$1$2. ');
-}
 // Models may return reasoning in a separate field or inline tags; students only ever see the answer.
+// truncated: the reply ran out of tokens, so its unfinished last part is cut (see parseExplanation).
 export function cleanOutput(raw: unknown, truncated: boolean) {
-  let text = typeof raw === 'string' ? raw : '';
-  text = text.replace(/<think>[^]*?<\/think>/gi, '').replace(/<think>[^]*$/i, '').trim().slice(0, MAX_CHARS);
-  text = plainText(text);
-  if (truncated) { // cut at the last full sentence rather than mid-word
-    const stops = [...text.matchAll(/[.!?](?=\s|$)/g)].map(m => m.index as number);
-    const end = stops.at(-1) ?? -1;
-    if (end > text.length * 0.4) text = text.slice(0, end + 1);
-    // A heading the budget ran out under ("6." or "6. Remember this") has no text: drop it.
-    text = text.replace(/\n+\s*\d+\.(?:\s+[^\n.!?]{0,40})?\s*$/, '').trim();
-  }
-  return text;
+  const text = (typeof raw === 'string' ? raw : '').replace(/<think>[^]*?<\/think>/gi, '').replace(/<think>[^]*$/i, '').trim().slice(0, MAX_CHARS);
+  const sections = parseExplanation(text, truncated);
+  return { text: plainVersion(sections), sections };
 }
 
 async function generate(model: string, area: Topic, mode: ExplainMode, context: TextbookContext | null, fetchImpl: typeof fetch, unavailable: HttpError): Promise<Generated> {
@@ -147,11 +135,11 @@ async function generate(model: string, area: Topic, mode: ExplainMode, context: 
     });
     if (!res.ok) throw unavailable;
     const data = await res.json() as { response?: unknown; done_reason?: unknown };
-    const text = cleanOutput(data.response, data.done_reason === 'length');
+    const { text, sections } = cleanOutput(data.response, data.done_reason === 'length');
     if (!text) throw unavailable;
     return context
-      ? { mode, text, notice: EXPLAIN_NOTICE, generated: true, grounded: true, source: context.source, ...(context.related?.length ? { related: context.related } : {}) }
-      : { mode, text, notice: GENERAL_NOTICE, generated: true, grounded: false };
+      ? { mode, text, sections, notice: EXPLAIN_NOTICE, generated: true, grounded: true, source: context.source, ...(context.related?.length ? { related: context.related } : {}) }
+      : { mode, text, sections, notice: GENERAL_NOTICE, generated: true, grounded: false };
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw unavailable;

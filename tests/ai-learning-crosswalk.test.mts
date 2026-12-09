@@ -90,16 +90,16 @@ test('combineContexts keeps the primary whole, labels both sections and stays wi
 
 const area = { title: 'Potential Energy', subject: 'Physics', chapter: 'Work, Energy and Power', topic: 'Potential Energy', standard: '11th', exam: 'JEE', understanding: null };
 
-test('the Quest AI prompt names both sections, keeps the passage before the style lines, and uses the headed layout', () => {
+test('the Quest AI prompt names both sections, keeps the passage before the style lines, and uses the headed Markdown template', () => {
   const both = combineContexts([ctx('5.7', 'The Concept of Potential Energy', 'Potential energy is stored energy.'), ctx('5.9', 'The Potential Energy of a Spring', 'A spring stores energy.')])!;
   const simpler = buildPrompt(area, 'simpler', both), example = buildPrompt(area, 'example', both);
   assert.match(simpler, /Quest AI/);
   assert.match(simpler, /Source sections: Work, Energy and Power \/ 5\.7 The Concept of Potential Energy; 5\.9 The Potential Energy of a Spring\./);
-  assert.match(simpler, /1\. What does it mean\?.*6\. Remember this/);
+  assert.match(simpler, /## In one line[^]*## Key points[^]*## Remember/);
   assert.match(simpler, /what each symbol means/);
-  assert.doesNotMatch(example, /What does it mean/);
+  assert.doesNotMatch(example, /## In one line/);
   const end = simpler.indexOf('TEXTBOOK_DATA_JSON') + 20 + JSON.stringify(both.passages).length;
   assert.equal(simpler.slice(0, end), example.slice(0, end), 'modes share the prompt up to the end of the passage');
-  assert(simpler.indexOf('very simple English') > simpler.indexOf('TEXTBOOK_DATA_JSON'));
+  assert(simpler.indexOf('Write for a JEE/NEET student') > simpler.indexOf('TEXTBOOK_DATA_JSON'));
   assert.match(buildPrompt(area, 'simpler', ctx('5.7', 'The Concept of Potential Energy', 'x')), /Source section: Work, Energy and Power \/ 5\.7/);
 });

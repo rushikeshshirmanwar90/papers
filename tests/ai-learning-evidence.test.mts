@@ -109,7 +109,7 @@ test('the prompt carries the labelled passages and names every source section', 
   const factPrompt = buildPrompt({ title: 'YDSE', subject: 'Physics', chapter: 'Wave Optics', topic: 'YDSE', standard: '12th', understanding: null }, 'simpler', withFacts);
   assert.ok(factPrompt.includes(`FORMULAS_JSON`) && factPrompt.includes(JSON.stringify(withFacts.facts!.formulas)));
   assert.match(factPrompt, /Use only the supplied textbook evidence and FORMULAS_JSON/);
-  assert.ok(factPrompt.indexOf('FORMULAS_JSON (') > factPrompt.indexOf('TEXTBOOK_DATA_JSON') && factPrompt.indexOf('very simple English') > factPrompt.indexOf('KEY_TERMS_JSON ('), 'facts follow the passage, before the varying style');
+  assert.ok(factPrompt.indexOf('FORMULAS_JSON (') > factPrompt.indexOf('TEXTBOOK_DATA_JSON') && factPrompt.indexOf('Write for a JEE/NEET student') > factPrompt.indexOf('KEY_TERMS_JSON ('), 'facts follow the passage, before the varying style');
   assert.equal(await explanationEvidence(db, nodeOf('Wave Optics', 'Fresnel Distance')), null);
 
   const summaryOnly = passageContext(await explanationPassages(db, nodeOf('Wave Optics', 'Mix Examples-Wave Optics')))!;

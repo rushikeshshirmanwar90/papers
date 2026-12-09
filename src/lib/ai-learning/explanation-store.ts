@@ -12,7 +12,7 @@ export const EXPLANATIONS = 'ai_topic_explanations';
 export const EXPLANATION_BUILDER = 'quest-explanations-v1';
 
 export type StoreArea = { subject: string; standard?: string; chapter: string; topic: string; title: string };
-export type StoredValue = { mode: string; text: string; notice: string; generated: true; grounded: boolean; source?: unknown; related?: unknown[] };
+export type StoredValue = { mode: string; text: string; sections?: unknown[]; notice: string; generated: true; grounded: boolean; source?: unknown; related?: unknown[] };
 
 export function explanationId(promptVersion: number, model: string, mode: string, level: string | null, fingerprint: string | null, area: StoreArea) {
   // A grounded explanation depends on its passages, not on which topic label asked for them; a general one on the topic.
