@@ -78,7 +78,9 @@ export default function SupportPage() {
             {users.map((u) => (
               <tr key={u.id}>
                 <Td>
-                  <p className="font-semibold">{u.name}</p>
+                  <Link href={`/admin/people/${u.id}`} className="font-semibold hover:text-omr-pink">
+                    {u.name}
+                  </Link>
                   <p className="text-xs text-omr-lead">
                     {u.email}
                     {u.phone ? `, ${u.phone}` : ""}

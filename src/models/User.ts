@@ -36,6 +36,8 @@ export interface UserDoc extends Document {
   joinCodeFailures: number;
   joinCodeLockedUntil: Date | null;
   lastLoginAt: Date | null;
+  /** A tuition's own account asked (in the app) for its tuition to be deleted; the admin console completes it. */
+  deletionRequestedAt: Date | null;
   /** Expo push tokens of the phones the user is logged in on. */
   pushTokens: { token: string; platform: string; updatedAt: Date }[];
 
@@ -83,6 +85,7 @@ const UserSchema = new Schema<UserDoc>(
     joinCodeFailures: { type: Number, default: 0, select: false },
     joinCodeLockedUntil: { type: Date, default: null, select: false },
     lastLoginAt: { type: Date, default: null },
+    deletionRequestedAt: { type: Date, default: null },
     pushTokens: { type: [PushTokenSchema], default: [], select: false },
 
     subjects: { type: [{ type: String, enum: SUBJECTS }], default: [] },

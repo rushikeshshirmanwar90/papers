@@ -1,50 +1,31 @@
-import { Types } from "mongoose";
 import { requireAdmin } from "@/lib/admin";
+import { PEOPLE_FIELDS, peopleFilter, peopleRows, type PersonDoc } from "@/lib/admin-people";
 import { route } from "@/lib/http";
-import { ROLES } from "@/lib/school";
-import Tuition from "@/models/Tuition";
 import User from "@/models/User";
 
 export const dynamic = "force-dynamic";
 
-const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
 /**
- * Finds anyone across all tuitions, for support: ?q= (name, email or phone),
- * ?role=. At most 50, recently active first.
+ * Finds anyone across all tuitions: ?q= (name, email, phone or parent's phone),
+ * ?role=, ?tuitionId=, ?batchId=, ?status= (active | off | locked | invited),
+ * ?page= (from 1), ?limit= (default 50, at most 100). Recently active first;
+ * `total` counts every match. The same filters download as CSV from ./export.
  */
 export const GET = route(async (req) => {
   await requireAdmin(req);
   const params = req.nextUrl.searchParams;
-  const q = params.get("q")?.trim().slice(0, 60) ?? "";
-  const role = params.get("role");
-  const filter: Record<string, unknown> = {};
-  if (q) {
-    const re = new RegExp(escape(q), "i");
-    filter.$or = [{ name: re }, { email: re }, { phone: re }];
-  }
-  if (role && (ROLES as readonly string[]).includes(role)) filter.role = role;
-  if (role === "none") filter.role = null;
-  const users = await User.find(filter)
-    .select("name email phone role active lastLoginAt tuitionId createdAt +lockedUntil")
-    .sort({ lastLoginAt: -1, createdAt: -1 })
-    .limit(50)
-    .lean<{ _id: Types.ObjectId; name: string; email: string; phone: string; role: string | null; active: boolean; lastLoginAt: Date | null; tuitionId: Types.ObjectId | null; createdAt: Date; lockedUntil?: Date | null }[]>();
-  const tuitions = await Tuition.find({ _id: { $in: users.map((u) => u.tuitionId).filter(Boolean) } }).select("name active").lean<{ _id: Types.ObjectId; name: string; active: boolean }[]>();
-  return {
-    users: users.map((u) => {
-      const t = tuitions.find((x) => String(x._id) === String(u.tuitionId));
-      return {
-        id: String(u._id),
-        name: u.name,
-        email: u.email,
-        phone: u.phone,
-        role: u.role ?? null,
-        active: u.active,
-        locked: !!u.lockedUntil && u.lockedUntil > new Date(),
-        lastLoginAt: u.lastLoginAt,
-        tuition: u.tuitionId ? { id: String(u.tuitionId), name: t?.name ?? "", active: t?.active ?? false } : null,
-      };
-    }),
-  };
+  const limit = Math.min(Math.max(Number(params.get("limit")) || 50, 1), 100);
+  const page = Math.max(Number(params.get("page")) || 1, 1);
+  const filter = peopleFilter(params);
+
+  const [total, users] = await Promise.all([
+    User.countDocuments(filter),
+    User.find(filter)
+      .select(PEOPLE_FIELDS)
+      .sort({ lastLoginAt: -1, createdAt: -1, _id: 1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean<PersonDoc[]>(),
+  ]);
+  return { total, page, pages: Math.max(1, Math.ceil(total / limit)), users: await peopleRows(users) };
 });

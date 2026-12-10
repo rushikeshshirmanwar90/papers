@@ -22,20 +22,12 @@ export const dynamic = "force-dynamic";
  *   All roles  — User document, JoinRequests
  *   student    — Attempt, TestAttempt, SelfAssessment, PracticeAnswer,
  *                DailyActivity, StudentEngagement, XpEvent
- *   tuition    — blocked (a tuition's data belongs to its members;
- *                use the admin console to delete the whole tuition)
+ *   tuition    — a request: its batches, tests and members' records go
+ *                with it, so the admin console completes it (within 7
+ *                days) with "Delete tuition permanently". Returns { requested: true }.
  */
 export const DELETE = route(async (req) => {
   const { user, userId } = await requireAccount(req);
-
-  // Tuition-owner accounts manage other people's data — they cannot
-  // self-delete here. The admin console's delete-tuition flow handles that.
-  if (user.role === "tuition") {
-    throw new HttpError(
-      403,
-      "Tuition accounts cannot be deleted from here. Contact the platform admin to remove the whole tuition."
-    );
-  }
 
   // Require password confirmation so a hijacked session cannot silently wipe an account.
   const body = await readJson(req);
@@ -51,6 +43,11 @@ export const DELETE = route(async (req) => {
   if (!correct) throw new HttpError(400, "Wrong password.");
 
   const uid = userWithHash._id;
+
+  if (user.role === "tuition") {
+    await User.updateOne({ _id: uid }, { deletionRequestedAt: new Date() });
+    return { ok: true, requested: true };
+  }
 
   // Delete all user-owned data in parallel, then the account itself.
   await Promise.all([

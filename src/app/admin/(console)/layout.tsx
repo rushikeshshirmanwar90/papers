@@ -8,6 +8,8 @@ import { Bubble, adminFetch } from "../ui";
 const NAV = [
   { href: "/admin", label: "Dashboard", match: (p: string) => p === "/admin" },
   { href: "/admin/tuitions", label: "Tuitions", match: (p: string) => p.startsWith("/admin/tuitions") },
+  { href: "/admin/teachers", label: "Teachers", match: (p: string) => p.startsWith("/admin/teachers") },
+  { href: "/admin/students", label: "Students", match: (p: string) => p.startsWith("/admin/students") },
   { href: "/admin/support", label: "Support", match: (p: string) => p.startsWith("/admin/support") },
 ];
 

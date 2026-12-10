@@ -13,11 +13,18 @@ export class AdminError extends Error {
   }
 }
 
-/** Calls /api/admin…; an expired session goes back to the login page. */
-export async function adminFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+/**
+ * Calls the API with the admin session; an expired session goes back to the
+ * login page. With `tuitionId`, the call runs as that tuition's owner, so the
+ * owner routes (/api/tuition/…, /api/announcements…) work from the console.
+ */
+export async function adminFetch<T>(path: string, init: { method?: string; body?: unknown; tuitionId?: string } = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (init.body !== undefined) headers["Content-Type"] = "application/json";
+  if (init.tuitionId) headers["x-admin-tuition"] = init.tuitionId;
   const res = await fetch(path, {
     method: init.method ?? "GET",
-    headers: init.body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers,
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     credentials: "same-origin",
     cache: "no-store",
@@ -30,8 +37,8 @@ export async function adminFetch<T>(path: string, init: { method?: string; body?
   return data as T;
 }
 
-/** Loads data on mount and when `key` changes; reload() fetches again. */
-export function useAdminData<T>(path: string | null) {
+/** Loads data on mount and when `path` changes; reload() fetches again. With `tuitionId`, as that tuition's owner. */
+export function useAdminData<T>(path: string | null, tuitionId?: string) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [round, setRound] = useState(0);
@@ -41,7 +48,7 @@ export function useAdminData<T>(path: string | null) {
   useEffect(() => {
     if (!path || !key) return;
     let cancelled = false;
-    adminFetch<T>(path).then(
+    adminFetch<T>(path, { tuitionId }).then(
       (d) => {
         if (cancelled) return;
         setData(d);
@@ -57,7 +64,7 @@ export function useAdminData<T>(path: string | null) {
     return () => {
       cancelled = true;
     };
-  }, [path, key]);
+  }, [path, key, tuitionId]);
 
   return { data, error, loading: loadedFor !== key, reload: useCallback(() => setRound((n) => n + 1), []) };
 }
@@ -433,5 +440,240 @@ export function ResetPasswordDialog({ open, name, email, onClose, endpoint }: { 
         </>
       )}
     </Dialog>
+  );
+}
+
+
+// ─── More controls ─────────────────────────────────────────────────────────
+
+export const LINK_BUTTON =
+  "inline-flex items-center rounded-lg bg-omr-pink px-4 py-2 text-sm font-semibold text-white hover:bg-omr-pink-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-omr-pink";
+
+export function Select<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+  hint,
+  hideLabel = false,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string; disabled?: boolean }[];
+  hint?: string;
+  hideLabel?: boolean;
+}) {
+  return (
+    <label className="block">
+      <span className={hideLabel ? "sr-only" : "text-sm font-medium text-omr-ink"}>{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+        className={`${hideLabel ? "" : "mt-1.5"} w-full rounded-lg border border-omr-rule bg-omr-sheet px-3 py-2 text-[15px] text-omr-ink ${FOCUS}`}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value} disabled={o.disabled}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      {hint ? <span className="mt-1 block text-xs text-omr-lead">{hint}</span> : null}
+    </label>
+  );
+}
+
+export function TextArea({ label, value, onChange, rows = 4, placeholder, hint }: { label: string; value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; hint?: string }) {
+  return (
+    <label className="block">
+      <span className="text-sm font-medium text-omr-ink">{label}</span>
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        rows={rows}
+        placeholder={placeholder}
+        className={`mt-1.5 w-full rounded-lg border border-omr-rule bg-omr-sheet px-3 py-2 text-[15px] text-omr-ink placeholder:text-omr-lead/70 ${FOCUS}`}
+      />
+      {hint ? <span className="mt-1 block text-xs text-omr-lead">{hint}</span> : null}
+    </label>
+  );
+}
+
+/** Several of a few options, as answer bubbles you can fill. */
+export function Checkboxes<T extends string>({ label, options, value, onChange, hint }: { label: string; options: { value: T; label: string }[]; value: T[]; onChange: (v: T[]) => void; hint?: string }) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium text-omr-ink">{label}</legend>
+      <div className="mt-1.5 flex flex-wrap gap-2">
+        {options.map((o) => {
+          const on = value.includes(o.value);
+          return (
+            <button
+              key={o.value}
+              type="button"
+              role="checkbox"
+              aria-checked={on}
+              onClick={() => onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])}
+              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm ${on ? "border-omr-pink/50 bg-omr-paper font-semibold" : "border-omr-rule text-omr-lead hover:text-omr-ink"} ${FOCUS}`}
+            >
+              <Bubble on={on} tone="pink" size={10} />
+              {o.label}
+            </button>
+          );
+        })}
+        {!options.length ? <span className="text-sm text-omr-lead">Nothing to pick yet.</span> : null}
+      </div>
+      {hint ? <span className="mt-1 block text-xs text-omr-lead">{hint}</span> : null}
+    </fieldset>
+  );
+}
+
+export function Badge({ children, tone = "plain" }: { children: ReactNode; tone?: "plain" | "pink" | "fail" }) {
+  const look = { plain: "bg-omr-paper text-omr-lead", pink: "bg-omr-pink-soft text-omr-pink-dark", fail: "bg-omr-fail-soft text-omr-fail" }[tone];
+  return <span className={`inline-flex items-center whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-medium ${look}`}>{children}</span>;
+}
+
+/** Asks before something that can't be undone from here. */
+export function ConfirmDialog({
+  open,
+  title,
+  children,
+  confirmLabel,
+  onConfirm,
+  onClose,
+  danger = true,
+}: {
+  open: boolean;
+  title: string;
+  children: ReactNode;
+  confirmLabel: string;
+  onConfirm: () => Promise<void>;
+  onClose: () => void;
+  danger?: boolean;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [openedFor, setOpenedFor] = useState(false);
+  if (open !== openedFor) {
+    setOpenedFor(open);
+    if (open) setError(null);
+  }
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't do that.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog
+      open={open}
+      title={title}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button variant={danger ? "danger" : "primary"} onClick={go} busy={busy}>{confirmLabel}</Button>
+        </>
+      }
+    >
+      <div className="text-[15px]">{children}</div>
+      <ErrorNote message={error} />
+    </Dialog>
+  );
+}
+
+/** Login details shown once after creating someone, with a copy button. */
+export function Credentials({ email, password, title }: { email: string; password: string; title: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="space-y-2">
+      <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 rounded-lg bg-omr-paper px-4 py-3 text-[15px]">
+        <dt className="text-omr-lead">Email</dt>
+        <dd className="font-medium">{email}</dd>
+        <dt className="text-omr-lead">Password</dt>
+        <dd className="font-medium">{password}</dd>
+      </dl>
+      <Button
+        variant="secondary"
+        onClick={async () => {
+          await navigator.clipboard?.writeText(`${title}\nEmail: ${email}\nPassword: ${password}`).catch(() => {});
+          setCopied(true);
+        }}
+      >
+        {copied ? "Copied" : "Copy login details"}
+      </Button>
+    </div>
+  );
+}
+
+export function Pager({ page, pages, total, onPage }: { page: number; pages: number; total: number; onPage: (p: number) => void }) {
+  if (pages <= 1) return <p className="text-sm text-omr-lead">{formatNumber(total)} in all</p>;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-omr-lead">
+      <span>
+        {formatNumber(total)} in all · page {page} of {pages}
+      </span>
+      <div className="flex gap-2">
+        <Button variant="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</Button>
+        <Button variant="secondary" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</Button>
+      </div>
+    </div>
+  );
+}
+
+/** The text, trimmed and settled `ms` after the last change (for search boxes). */
+export function useDebounced(value: string, ms = 300) {
+  const [settled, setSettled] = useState(value.trim());
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(value.trim()), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return settled;
+}
+
+/** Small row of text actions (Edit · Reset password · …) at the end of a table row. */
+export function RowActions({ children }: { children: ReactNode }) {
+  return <div className="flex flex-wrap justify-end gap-x-3 gap-y-1 whitespace-nowrap">{children}</div>;
+}
+
+/** Digits for a WhatsApp link: a 10-digit Indian number gets +91. */
+function whatsappNumber(phone: string) {
+  const digits = phone.replace(/\D/g, "").replace(/^0+/, "");
+  return digits.length === 10 ? `91${digits}` : digits;
+}
+
+/** A phone number with Call and WhatsApp links, or "Not given". */
+export function PhoneLinks({ phone }: { phone: string | null | undefined }) {
+  if (!phone) return <span className="text-omr-lead">Not given</span>;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="font-medium">{phone}</span>
+      <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="text-sm font-semibold text-omr-pink hover:text-omr-pink-dark">Call</a>
+      <a href={`https://wa.me/${whatsappNumber(phone)}`} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-omr-pink hover:text-omr-pink-dark">
+        WhatsApp
+      </a>
+    </span>
+  );
+}
+
+/** Downloads a CSV export of the admin API (the session cookie goes with it). */
+export function DownloadButton({ href, label = "Download CSV" }: { href: string; label?: string }) {
+  return (
+    <a
+      href={href}
+      download
+      className={`inline-flex items-center justify-center gap-2 rounded-lg border border-omr-rule bg-omr-sheet px-4 py-2 text-sm font-semibold text-omr-ink hover:border-omr-lead/50 ${FOCUS}`}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" />
+      </svg>
+      {label}
+    </a>
   );
 }

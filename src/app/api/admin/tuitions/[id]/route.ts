@@ -1,9 +1,11 @@
 import { Types } from "mongoose";
 import { requireAdmin } from "@/lib/admin";
-import { isObjectId, notFound, readJson, route, text } from "@/lib/http";
+import { deleteTuition } from "@/lib/delete-tuition";
+import { badRequest, isObjectId, notFound, readJson, route, text } from "@/lib/http";
 import { PROGRAM_INFO, programOf, type Program, type Track } from "@/lib/school";
 import { weeklyMinutes } from "@/lib/tuition";
 import Batch, { type BatchDoc } from "@/models/Batch";
+import JoinRequest from "@/models/JoinRequest";
 import TestAttempt from "@/models/TestAttempt";
 import TestRoom from "@/models/TestRoom";
 import Tuition, { type TuitionDoc } from "@/models/Tuition";
@@ -26,13 +28,17 @@ export const GET = route<Ctx>(async (req, { params }) => {
   const tuition = await find(params.id);
   const tid = tuition._id as Types.ObjectId;
   const [owner, people, batches, tests] = await Promise.all([
-    User.findOne({ tuitionId: tid, role: "tuition" }).select("name email lastLoginAt").lean<{ _id: Types.ObjectId; name: string; email: string; lastLoginAt: Date | null }>(),
+    User.findOne({ tuitionId: tid, role: "tuition" }).select("name email lastLoginAt deletionRequestedAt").lean<{ _id: Types.ObjectId; name: string; email: string; lastLoginAt: Date | null; deletionRequestedAt?: Date | null }>(),
     User.find({ tuitionId: tid, role: { $in: ["teacher", "student"] } })
       .select("name email phone role active lastLoginAt program track standard batchId subjects createdAt")
       .sort({ name: 1 })
       .lean<{ _id: Types.ObjectId; name: string; email: string; phone: string; role: string; active: boolean; lastLoginAt: Date | null; program?: Program; track?: Track; standard?: string; batchId?: Types.ObjectId | null; subjects: string[]; createdAt: Date }[]>(),
     Batch.find({ tuitionId: tid }).sort({ name: 1 }) as Promise<BatchDoc[]>,
     TestRoom.find({ tuitionId: tid }).select("title batchId questions opensAt closesAt createdAt").sort({ createdAt: -1 }).limit(50).lean<{ _id: Types.ObjectId; title: string; batchId: Types.ObjectId; questions: unknown[]; opensAt: Date; closesAt: Date | null; createdAt: Date }[]>(),
+  ]);
+  const [pendingTeachers, pendingStudents] = await Promise.all([
+    JoinRequest.countDocuments({ tuitionId: tid, status: "pending", role: "teacher" }),
+    JoinRequest.countDocuments({ tuitionId: tid, status: "pending", role: "student" }),
   ]);
   const submitted = await TestAttempt.aggregate<{ _id: Types.ObjectId; n: number }>([
     { $match: { testId: { $in: tests.map((t) => t._id) }, submittedAt: { $ne: null } } },
@@ -47,7 +53,8 @@ export const GET = route<Ctx>(async (req, { params }) => {
 
   return {
     tuition: { id: String(tid), name: tuition.name, address: tuition.address, phone: tuition.phone, email: tuition.email, active: tuition.active, createdAt: tuition.createdAt },
-    login: owner ? { userId: String(owner._id), name: owner.name, email: owner.email, lastLoginAt: owner.lastLoginAt } : null,
+    pending: { teachers: pendingTeachers, students: pendingStudents },
+    login: owner ? { userId: String(owner._id), name: owner.name, email: owner.email, lastLoginAt: owner.lastLoginAt, deletionRequestedAt: owner.deletionRequestedAt ?? null } : null,
     batches: batches.map((b) => ({
       id: String(b._id),
       name: b.name,
@@ -94,4 +101,20 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
     await User.updateOne({ tuitionId: tuition._id, role: "tuition" }, { name: text(body, "adminName", { required: true, max: 100, label: "the admin's name" })! });
   }
   return { tuition: { id: String(tuition._id), name: tuition.name, address: tuition.address, phone: tuition.phone, email: tuition.email, active: tuition.active } };
+});
+
+/**
+ * Permanently deletes the tuition and everything in it: { confirmName } must
+ * match its name. Its teachers and students keep their accounts, without a tuition.
+ * This is how an owner's in-app deletion request is completed.
+ */
+export const DELETE = route<Ctx>(async (req, { params }) => {
+  await requireAdmin(req);
+  const tuition = await find(params.id);
+  const body = await readJson(req);
+  if (typeof body.confirmName !== "string" || body.confirmName.trim().toLowerCase() !== tuition.name.trim().toLowerCase()) {
+    throw badRequest("Type the tuition's name exactly to confirm.");
+  }
+  const result = await deleteTuition(tuition._id as Types.ObjectId);
+  return { ok: true, ...result };
 });

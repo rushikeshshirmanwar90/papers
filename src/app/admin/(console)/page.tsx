@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { Bubble, Empty, ErrorNote, Loading, PageHeader, Panel, Status, Table, Td, formatNumber, useAdminData } from "../ui";
+import { Bubble, Empty, ErrorNote, Loading, PageHeader, Panel, Status, Table, Td, formatDate, formatNumber, useAdminData } from "../ui";
 
 interface Overview {
   totals: { tuitions: number; activeTuitions: number; teachers: number; students: number; batches: number; tests: number; submittedTests: number; practiceAnswers: number };
   week: { testsSet: number; testsTaken: number; activeUsers: number };
   signups: { day: string; students: number; teachers: number }[];
   biggest: { id: string; name: string; active: boolean; students: number }[];
+  attention: {
+    deletionRequests: { id: string; name: string; requestedAt: string }[];
+    pendingRequests: number;
+    pendingByTuition: { id: string; name: string; requests: number }[];
+    lockedUsers: number;
+    invitedStudents: number;
+    turnedOff: { count: number; tuitions: { id: string; name: string }[] };
+  };
+  recent: { id: string; name: string; active: boolean; createdAt: string }[];
 }
 
 const LINK_BUTTON =
@@ -33,6 +42,26 @@ export default function AdminDashboard() {
       ) : data ? (
         <>
           <Totals totals={data.totals} />
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+            <Attention attention={data.attention} />
+            <Panel title="Recently added" actions={<Link href="/admin/tuitions" className="text-sm font-semibold text-omr-pink hover:text-omr-pink-dark">All tuitions</Link>}>
+              <Table head={["Tuition", "Status", "Added"]} empty={data.recent.length ? null : <Empty title="No tuitions yet" />}>
+                {data.recent.map((t) => (
+                  <tr key={t.id}>
+                    <Td>
+                      <Link href={`/admin/tuitions/${t.id}`} className="font-medium hover:text-omr-pink">
+                        {t.name}
+                      </Link>
+                    </Td>
+                    <Td>
+                      <Status active={t.active} />
+                    </Td>
+                    <Td className="whitespace-nowrap text-omr-lead">{formatDate(t.createdAt)}</Td>
+                  </tr>
+                ))}
+              </Table>
+            </Panel>
+          </div>
           <SignupChart days={data.signups} />
           <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
             <Panel title="Last 7 days">
@@ -83,6 +112,36 @@ export default function AdminDashboard() {
         </Panel>
       ) : null}
     </>
+  );
+}
+
+/** What an admin should look at today, each linking to where it's dealt with. */
+function Attention({ attention }: { attention: Overview["attention"] }) {
+  const items: { text: string; href: string }[] = [
+    ...attention.deletionRequests.map((t) => ({ text: `${t.name} asked to delete its account (${formatDate(t.requestedAt)}): complete within 7 days`, href: `/admin/tuitions/${t.id}?tab=settings` })),
+    ...attention.pendingByTuition.map((t) => ({ text: `${t.name}: ${t.requests} join request${t.requests === 1 ? "" : "s"} waiting`, href: `/admin/tuitions/${t.id}?tab=requests` })),
+    ...(attention.lockedUsers ? [{ text: `${attention.lockedUsers} login${attention.lockedUsers === 1 ? " is" : "s are"} locked after wrong passwords`, href: "/admin/students" }] : []),
+    ...(attention.invitedStudents ? [{ text: `${attention.invitedStudents} student${attention.invitedStudents === 1 ? " hasn't" : "s haven't"} activated their account`, href: "/admin/students" }] : []),
+    ...attention.turnedOff.tuitions.map((t) => ({ text: `${t.name} is turned off`, href: `/admin/tuitions/${t.id}?tab=settings` })),
+  ];
+  return (
+    <Panel title="Needs attention" description={attention.pendingRequests ? `${formatNumber(attention.pendingRequests)} join requests waiting across the network` : undefined}>
+      {items.length ? (
+        <ul className="divide-y divide-omr-rule">
+          {items.map((i) => (
+            <li key={i.text}>
+              <Link href={i.href} className="flex items-center gap-3 px-5 py-3 text-[15px] hover:bg-omr-paper/60">
+                <Bubble on tone="pink" size={10} />
+                <span className="flex-1">{i.text}</span>
+                <span className="text-sm text-omr-pink">Open</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Empty title="All clear">No requests waiting, nobody locked out.</Empty>
+      )}
+    </Panel>
   );
 }
 

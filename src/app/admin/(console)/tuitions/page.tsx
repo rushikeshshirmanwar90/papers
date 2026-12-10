@@ -12,6 +12,7 @@ import {
   Loading,
   PageHeader,
   Panel,
+  PhoneLinks,
   SearchBox,
   Status,
   Table,
@@ -31,6 +32,8 @@ interface TuitionRow {
   email: string;
   active: boolean;
   loginEmail: string | null;
+  adminName: string | null;
+  ownerPhone: string;
   teachers: number;
   students: number;
   batches: number;
@@ -67,7 +70,7 @@ function TuitionsPage() {
           <Loading />
         ) : (
           <Table
-            head={["Tuition", "Status", "Login", "Teachers", "Students", "Batches", "Joined"]}
+            head={["Tuition", "Owner", "Status", "Teachers", "Students", "Batches", "Joined"]}
             empty={
               list.length ? null : query ? (
                 <Empty title={`No tuition matches "${query}"`}>Check the spelling, or search a shorter part of the name.</Empty>
@@ -85,9 +88,17 @@ function TuitionsPage() {
                   {t.address ? <p className="mt-0.5 max-w-[28ch] truncate text-xs text-omr-lead">{t.address}</p> : null}
                 </Td>
                 <Td>
+                  <p className="font-medium">{t.adminName ?? <span className="text-omr-lead">No login</span>}</p>
+                  {t.loginEmail ? <p className="text-xs text-omr-lead">{t.loginEmail}</p> : null}
+                  {t.ownerPhone || t.phone ? (
+                    <div className="mt-0.5 whitespace-nowrap text-sm">
+                      <PhoneLinks phone={t.ownerPhone || t.phone} />
+                    </div>
+                  ) : null}
+                </Td>
+                <Td>
                   <Status active={t.active} />
                 </Td>
-                <Td className="text-omr-lead">{t.loginEmail ?? "None"}</Td>
                 <Td className="text-right">{formatNumber(t.teachers)}</Td>
                 <Td className="text-right">{formatNumber(t.students)}</Td>
                 <Td className="text-right">{formatNumber(t.batches)}</Td>

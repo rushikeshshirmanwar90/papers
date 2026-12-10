@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import type { NextRequest } from "next/server";
+import { requireAdmin } from "@/lib/admin";
 import { HttpError, isObjectId } from "@/lib/http";
 import { programOf, type Role } from "@/lib/school";
 import Tuition from "@/models/Tuition";
@@ -123,6 +124,26 @@ export async function requireAccount(req: NextRequest): Promise<AccountSession> 
   return { user, userId: String(user._id), role: user.role ?? null, tuitionId: user.tuitionId ? String(user.tuitionId) : null };
 }
 
+/** Header the admin console sends to manage one tuition as its owner would. */
+export const ADMIN_TUITION_HEADER = "x-admin-tuition";
+
+/**
+ * The admin console managing a tuition: with a valid admin session (cookie,
+ * same-origin for changes) and the tuition's id in ADMIN_TUITION_HEADER, the
+ * request runs as that tuition's owner account, so every owner route (students,
+ * teachers, batches, requests, announcements) works from the console with the
+ * same checks. Never applies to app requests: those carry a Bearer token.
+ */
+async function adminAsTuition(req: NextRequest): Promise<Session | null> {
+  const tuitionId = req.headers.get(ADMIN_TUITION_HEADER);
+  if (tuitionId === null || req.headers.has("authorization")) return null;
+  await requireAdmin(req);
+  if (!isObjectId(tuitionId)) throw new HttpError(404, "This tuition was not found.");
+  const user = (await User.findOne({ tuitionId, role: "tuition" })) as UserDoc | null;
+  if (!user) throw new HttpError(404, "This tuition has no owner login to act as.");
+  return { user, userId: String(user._id), role: "tuition", tuitionId };
+}
+
 /** Header the app sends to say which workspace a request is made from. */
 export const WORKSPACE_HEADER = "x-workspace";
 
@@ -138,6 +159,11 @@ export const workspacesOf = (role: Role | null): Role[] => (role === "tuition" ?
  * header can only narrow what the account may do; for every other role it is ignored.
  */
 export async function requireUser(req: NextRequest, ...roles: Role[]): Promise<Session> {
+  const bridged = await adminAsTuition(req);
+  if (bridged) {
+    if (roles.length && !roles.includes("tuition")) throw new HttpError(403, "Your account can't do this.");
+    return bridged;
+  }
   const account = await requireAccount(req);
   if (!account.role || !account.tuitionId) throw new HttpError(403, "Join a tuition first.");
   if (account.role === "tuition" && req.headers.get(WORKSPACE_HEADER) === "teacher") account.role = "teacher";

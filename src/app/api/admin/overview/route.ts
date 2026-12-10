@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin";
 import { route } from "@/lib/http";
 import Batch from "@/models/Batch";
+import JoinRequest from "@/models/JoinRequest";
 import PracticeAnswer from "@/models/PracticeAnswer";
 import TestAttempt from "@/models/TestAttempt";
 import TestRoom from "@/models/TestRoom";
@@ -42,8 +43,21 @@ export const GET = route(async (req) => {
       { $limit: 5 },
     ]),
   ]);
+  const [pending, locked, invited, offTuitions, recent, deletions] = await Promise.all([
+    JoinRequest.aggregate<{ _id: unknown; n: number }>([
+      { $match: { status: "pending" } },
+      { $group: { _id: "$tuitionId", n: { $sum: 1 } } },
+      { $sort: { n: -1 } },
+    ]),
+    User.countDocuments({ lockedUntil: { $gt: new Date() } }),
+    User.countDocuments({ role: "student", accountStatus: "invited" }),
+    Tuition.find({ active: false }).select("name").sort({ updatedAt: -1 }).limit(5).lean<{ _id: unknown; name: string }[]>(),
+    Tuition.find().select("name active createdAt").sort({ createdAt: -1 }).limit(5).lean<{ _id: unknown; name: string; active: boolean; createdAt: Date }[]>(),
+    User.find({ role: "tuition", deletionRequestedAt: { $ne: null } }).select("tuitionId deletionRequestedAt").sort({ deletionRequestedAt: 1 }).lean<{ tuitionId: unknown; deletionRequestedAt: Date }[]>(),
+  ]);
+  const deletionNames = await Tuition.find({ _id: { $in: deletions.map((d) => d.tuitionId) } }).select("name").lean<{ _id: unknown; name: string }[]>();
   const roleCount = (r: string) => roles.find((x) => x._id === r)?.n ?? 0;
-  const names = await Tuition.find({ _id: { $in: biggest.map((b) => b._id) } }).select("name active").lean<{ _id: unknown; name: string; active: boolean }[]>();
+  const names = await Tuition.find({ _id: { $in: [...biggest.map((b) => b._id), ...pending.map((p) => p._id)] } }).select("name active").lean<{ _id: unknown; name: string; active: boolean }[]>();
 
   // One entry per day, oldest first, including days with no sign-ups.
   const days = Array.from({ length: 30 }, (_, i) => {
@@ -65,6 +79,19 @@ export const GET = route(async (req) => {
     },
     week: { testsSet: testsWeek, testsTaken: attemptsWeek, activeUsers: activeUsersWeek },
     signups: days,
+    attention: {
+      deletionRequests: deletions.map((d) => ({
+        id: String(d.tuitionId),
+        name: deletionNames.find((n) => String(n._id) === String(d.tuitionId))?.name ?? "Removed tuition",
+        requestedAt: d.deletionRequestedAt,
+      })),
+      pendingRequests: pending.reduce((n, p) => n + p.n, 0),
+      pendingByTuition: pending.slice(0, 5).map((p) => ({ id: String(p._id), name: names.find((n) => String(n._id) === String(p._id))?.name ?? "Removed tuition", requests: p.n })),
+      lockedUsers: locked,
+      invitedStudents: invited,
+      turnedOff: { count: tuitions - activeTuitions, tuitions: offTuitions.map((t) => ({ id: String(t._id), name: t.name })) },
+    },
+    recent: recent.map((t) => ({ id: String(t._id), name: t.name, active: t.active, createdAt: t.createdAt })),
     biggest: biggest.map((b) => {
       const t = names.find((n) => String(n._id) === String(b._id));
       return { id: String(b._id), name: t?.name ?? "Removed tuition", active: t?.active ?? false, students: b.students };

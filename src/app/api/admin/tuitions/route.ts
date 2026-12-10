@@ -22,7 +22,7 @@ export const GET = route(async (req) => {
     { $match: { tuitionId: { $in: tuitionIds }, role: { $in: ["teacher", "student"] } } },
     { $group: { _id: { t: "$tuitionId", r: "$role" }, n: { $sum: 1 } } },
   ]);
-  const owners = await User.find({ role: "tuition", tuitionId: { $in: tuitionIds } }).select("tuitionId email name").lean();
+  const owners = await User.find({ role: "tuition", tuitionId: { $in: tuitionIds } }).select("tuitionId email name phone").lean();
   const batchCounts = await Batch.aggregate<{ _id: mongoose.Types.ObjectId; n: number }>([
     { $match: { tuitionId: { $in: tuitionIds } } },
     { $group: { _id: "$tuitionId", n: { $sum: 1 } } },
@@ -39,6 +39,7 @@ export const GET = route(async (req) => {
         active: t.active,
         loginEmail: owners.find((o) => String(o.tuitionId) === String(t._id))?.email ?? null,
         adminName: owners.find((o) => String(o.tuitionId) === String(t._id))?.name ?? null,
+        ownerPhone: owners.find((o) => String(o.tuitionId) === String(t._id))?.phone ?? "",
         teachers: count("teacher"),
         students: count("student"),
         batches: batchCounts.find((b) => String(b._id) === String(t._id))?.n ?? 0,
