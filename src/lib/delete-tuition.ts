@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { forgetSession, forgetTuition } from "@/lib/session-cache";
 import Announcement from "@/models/Announcement";
 import Batch from "@/models/Batch";
 import BatchInvite from "@/models/BatchInvite";
@@ -26,6 +27,8 @@ import XpEvent from "@/models/XpEvent";
  */
 export async function deleteTuition(tuitionId: Types.ObjectId) {
   const scoped = { tuitionId };
+  // Everyone whose cached session (session-cache.ts) this changes: members leave, the owner is deleted.
+  const affected = await User.find(scoped).select("_id").lean<{ _id: Types.ObjectId }[]>();
   const [members] = await Promise.all([
     User.updateMany(
       { tuitionId, role: { $in: ["teacher", "student"] } },
@@ -49,5 +52,6 @@ export async function deleteTuition(tuitionId: Types.ObjectId) {
     StudentEngagement.deleteMany(scoped),
   ]);
   await Tuition.deleteOne({ _id: tuitionId });
+  await Promise.all([forgetTuition(tuitionId), forgetSession(...affected.map((u) => u._id))]);
   return { membersReleased: members.modifiedCount };
 }
