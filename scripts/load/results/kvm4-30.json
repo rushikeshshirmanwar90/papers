@@ -1,0 +1,153 @@
+{
+  "at": "2026-12-11T17:10:06.855Z",
+  "server": "http://127.0.0.1:3090",
+  "students": 30,
+  "seconds": 129.75,
+  "testBytes": 130894,
+  "options": {
+    "WRITING_MS": 120000,
+    "RAMP_MS": 10000,
+    "HEARTBEAT_MS": 2000,
+    "STATUS_MS": 5000,
+    "ANSWER_MS": 20000,
+    "QUESTIONS": 60
+  },
+  "outcomes": {
+    "submitted": 30
+  },
+  "endpoints": [
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "GET /tests (Tests tab)",
+      "requests": 30,
+      "perSecond": 0.2,
+      "ok": 30,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 34.740499999999884,
+      "p95": 120.13999999999942,
+      "p99": 260.2992000000004,
+      "max": 260.2992000000004,
+      "serverP50": 29.9,
+      "serverP95": 76.1,
+      "dbPerRequest": 10,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "POST start",
+      "requests": 30,
+      "perSecond": 0.2,
+      "ok": 30,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 62.50810000000001,
+      "p95": 207.29449999999997,
+      "p99": 272.3236999999999,
+      "max": 272.3236999999999,
+      "serverP50": 53.7,
+      "serverP95": 200.3,
+      "dbPerRequest": 13.6,
+      "lockTriesPerRequest": 0.3,
+      "lockWaitP95": 82
+    },
+    {
+      "409": 0,
+      "503": 18,
+      "endpoint": "POST visibility (heartbeat)",
+      "requests": 1484,
+      "perSecond": 11.4,
+      "ok": 1466,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 112.24020000000019,
+      "p95": 2803.865300000005,
+      "p99": 10074.097399999999,
+      "max": 10563.390800000008,
+      "serverP50": 105.2,
+      "serverP95": 2768,
+      "dbPerRequest": 19.4,
+      "lockTriesPerRequest": 3.27,
+      "lockWaitP95": 1563
+    },
+    {
+      "409": 0,
+      "503": 13,
+      "endpoint": "GET status",
+      "requests": 638,
+      "perSecond": 4.9,
+      "ok": 625,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 116.49819999999818,
+      "p95": 5905.079599999997,
+      "p99": 10217.489100000006,
+      "max": 10517.703499999989,
+      "serverP50": 105.1,
+      "serverP95": 5979.6,
+      "dbPerRequest": 24.1,
+      "lockTriesPerRequest": 5.01,
+      "lockWaitP95": 4445
+    },
+    {
+      "409": 0,
+      "503": 5,
+      "endpoint": "PUT answers",
+      "requests": 144,
+      "perSecond": 1.1,
+      "ok": 139,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 238.33430000000226,
+      "p95": 10248.12049999999,
+      "p99": 15906.457900000009,
+      "max": 15979.049200000009,
+      "serverP50": 223.6,
+      "serverP95": 10362.9,
+      "dbPerRequest": 43.2,
+      "lockTriesPerRequest": 11.07,
+      "lockWaitP95": 9004
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "POST submit",
+      "requests": 30,
+      "perSecond": 0.2,
+      "ok": 30,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 2442.965299999996,
+      "p95": 7924.409400000004,
+      "p99": 8272.2552,
+      "max": 8272.2552,
+      "serverP50": 2421.8,
+      "serverP95": 7927,
+      "dbPerRequest": 71.4,
+      "lockTriesPerRequest": 23.7,
+      "lockWaitP95": 7440
+    }
+  ],
+  "errors": {
+    "POST visibility (heartbeat) 503: This test is busy. Please try again.": 18,
+    "GET status 503: This test is busy. Please try again.": 13,
+    "PUT answers 503: This test is busy. Please try again.": 5
+  },
+  "machines": [
+    {
+      "name": "quest-load-web-1",
+      "cpuAvg": 81,
+      "cpuMax": 117.4,
+      "memMaxMiB": 205
+    },
+    {
+      "name": "quest-load-mongo-1",
+      "cpuAvg": 51,
+      "cpuMax": 158.37,
+      "memMaxMiB": 405
+    }
+  ]
+}

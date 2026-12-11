@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
+import { measured, perfOn, serverTiming } from "@/lib/perf";
 
 // Helpers shared by the JSON API routes of the tuition app (logins, batches,
 // teachers, students…): one error type, one way to read a body and one
@@ -62,7 +63,21 @@ type Handler<C> =(req: NextRequest, context: C) => Promise<unknown>;
  * and answered with a plain 500, so internals never reach the client.
  */
 export function route<C = unknown>(handler: Handler<C>) {
+  const answer = answerWith(handler);
+  if (!perfOn) return answer;
   return async (req: NextRequest, context: C) => {
+    const run = await measured(() => answer(req, context));
+    try {
+      run.result.headers.set("server-timing", serverTiming(run));
+    } catch {
+      // A response with immutable headers (a proxied fetch) goes out unmeasured.
+    }
+    return run.result;
+  };
+}
+
+function answerWith<C>(handler: Handler<C>) {
+  return async (req: NextRequest, context: C): Promise<Response> => {
     try {
       await connectDB();
       const result = await handler(req, context);

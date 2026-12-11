@@ -1,0 +1,49 @@
+# Phase 0 of the Redis plan: the production image and a throwaway MongoDB,
+# pinned to the CPUs of the server being emulated, for scripts/load/exam-sim.mts.
+# Nothing here touches the live database: MongoDB is empty and new, and its
+# data goes away with `down -v`.
+#
+#   docker compose -f scripts/load/compose.yml up -d --build
+#   npx tsx scripts/load/exam-sim.mts --students 300
+#   docker compose -f scripts/load/compose.yml down -v
+#
+# Emulating another server (both containers share the CPUs, as on the VPS):
+#   KVM 4 (default)  LOAD_CPUS=0-3
+#   KVM 1            LOAD_CPUS=0 LOAD_MONGO_CACHE_GB=1 LOAD_MONGO_MEM=1536m LOAD_WEB_MEM=1536m
+# With Ollama generating on the same box, start one in parallel (its CPU
+# priority is the lowest, as in docker-compose.yml) and compare.
+#
+# Like production today: no Redis, so queued work (XP, mail) runs inline.
+name: quest-load
+
+x-cpus: &cpus
+  cpuset: "${LOAD_CPUS:-0-3}"
+
+services:
+  mongo:
+    image: mongo:${MONGO_VERSION:-7.0}
+    command: ["--wiredTigerCacheSizeGB", "${LOAD_MONGO_CACHE_GB:-2.5}"]
+    <<: *cpus
+    mem_limit: ${LOAD_MONGO_MEM:-4g}
+    ports: ["127.0.0.1:27028:27017"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      retries: 12
+
+  web:
+    build: ../..
+    depends_on:
+      mongo: { condition: service_healthy }
+    <<: *cpus
+    mem_limit: ${LOAD_WEB_MEM:-2g}
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB: pcmb_load
+      # A secret for this stack only; the simulator signs its tokens with it.
+      JWT_SECRET: ${LOAD_JWT_SECRET:-load-test-only-secret-0123456789abcdef}
+      QUEST_PERF: "1"
+      # Email off: a port nothing listens on.
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: "1"
+    ports: ["127.0.0.1:3090:3000"]

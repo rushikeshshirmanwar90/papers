@@ -1,0 +1,17 @@
+# The load stack with MongoDB as a single-node replica set instead of
+# standalone: the room lock then uses transactions instead of the lease.
+# For the "standalone vs replica set" row of the plan's baseline (§5).
+#
+#   docker compose -f scripts/load/compose.yml -f scripts/load/compose.replset.yml up -d
+#   npx tsx scripts/load/exam-sim.mts --mongo "mongodb://127.0.0.1:27028/?directConnection=true" --students 100
+services:
+  mongo:
+    command: ["--replSet", "rs0", "--bind_ip_all", "--wiredTigerCacheSizeGB", "${LOAD_MONGO_CACHE_GB:-2.5}"]
+    healthcheck:
+      # Starts the replica set on the first check; healthy once it has a primary.
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().myState === 1 } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }); false }"]
+      interval: 3s
+      retries: 20
+  web:
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0

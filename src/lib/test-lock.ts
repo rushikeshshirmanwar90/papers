@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { ClientSession, Types } from 'mongoose';
 import { HttpError } from '@/lib/http';
+import { lockWaited } from '@/lib/perf';
 import TestRoom, { type TestRoomDoc } from '@/models/TestRoom';
 
 type LockTarget = Pick<TestRoomDoc, '_id'> & Partial<Pick<TestRoomDoc, 'tuitionId'>>;
@@ -46,13 +47,17 @@ async function withLease<T>(test: LockTarget, run: LockedRun<T>): Promise<T> {
   // The native collection is used so the lease fields bypass the schema. It
   // does not cast ids as the model does, so a string id is cast here first.
   const { _id } = TestRoom.castObject({ _id: test._id }) as { _id: Types.ObjectId };
-  for (;;) {
+  const asked = Date.now();
+  for (let tries = 0; ; tries++) {
     const now = new Date();
     const taken = await TestRoom.collection.updateOne(
       { _id, $or: [{ lockedUntil: { $exists: false } }, { lockedUntil: { $lte: now } }] },
       { $set: { lockedUntil: new Date(now.getTime() + LEASE_MS), lockToken: token } },
     );
-    if (taken.matchedCount === 1) break;
+    if (taken.matchedCount === 1) {
+      if (tries) lockWaited(tries, Date.now() - asked);
+      break;
+    }
     if (!(await TestRoom.exists({ _id: test._id }))) throw new HttpError(404, 'Test not found.');
     if (Date.now() > deadline) throw new HttpError(503, 'This test is busy. Please try again.');
     await new Promise(resolve => setTimeout(resolve, 25 + Math.random() * 50));
