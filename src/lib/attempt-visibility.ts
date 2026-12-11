@@ -1,7 +1,7 @@
 import type { ClientSession } from 'mongoose';
 import { HttpError } from '@/lib/http';
 import { deadlineOf, finalizeLocked } from '@/lib/attempts';
-import { withTestLock } from '@/lib/test-lock';
+import { withStudentLock } from '@/lib/test-lock';
 import TestAttempt, { type TestAttemptDoc } from '@/models/TestAttempt';
 import type { TestRoomDoc } from '@/models/TestRoom';
 
@@ -82,7 +82,7 @@ export async function reportVisibility(test: TestRoomDoc, studentId: unknown, bo
     const seen = await stillVisible(test, studentId, body);
     if (seen) return seen;
   }
-  return withTestLock(test, async (fresh, session) => {
+  return withStudentLock(test, studentId, async (fresh, session) => {
     let attempt = await TestAttempt.findOne({ testId: fresh._id, tuitionId: fresh.tuitionId, studentId }).session(session) as TestAttemptDoc | null;
     if (!attempt) throw new HttpError(400, 'Start the test first.');
     const now = new Date();

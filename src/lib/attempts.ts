@@ -2,7 +2,7 @@ import { reconcileVisibilityLocked } from "@/lib/attempt-visibility";
 import { examFastPath, VISIBILITY_GRACE_MS } from "@/lib/exam-visibility-policy";
 import { claimStart, requireTestAccess } from '@/lib/test-access';
 import type { ClientSession } from "mongoose";
-import { withTestLock } from "@/lib/test-lock";
+import { withStudentLock } from "@/lib/test-lock";
 import { releaseDecision, type ReleaseDecisions } from "@/lib/test-completion";
 import { testEngagementLater } from "@/lib/engagement/rules";
 import type { Session } from "@/lib/auth";
@@ -57,7 +57,7 @@ export async function finalizeLocked(test: TestRoomDoc, current: TestAttemptDoc,
 }
 
 export async function finalize(test: TestRoomDoc, attempt: TestAttemptDoc, now = new Date(), expiryOnly = false, expectedResumeVersion = attempt.resumeVersion ?? 0): Promise<TestAttemptDoc> {
-  const done = await withTestLock(test, async (fresh, session) => {
+  const done = await withStudentLock(test, attempt.studentId, async (fresh, session) => {
     const read = await TestAttempt.findById(attempt._id).session(session) as TestAttemptDoc;
     const current = await reconcileVisibilityLocked(fresh, read, session, now);
     if (!expiryOnly && (current.resumeVersion ?? 0) !== expectedResumeVersion) return current;
@@ -109,7 +109,7 @@ export async function startAttempt(test: TestRoomDoc, session: Session, visibili
   const existing = await currentAttempt(test, session);
   if (existing) {
     if (versionedAnswers && !existing.versionedAnswers && !existing.submittedAt) {
-      return withTestLock(test, async (_fresh, dbSession) => await TestAttempt.findByIdAndUpdate(existing._id,
+      return withStudentLock(test, session.user._id, async (_fresh, dbSession) => await TestAttempt.findByIdAndUpdate(existing._id,
         { $set: { versionedAnswers: true }, $inc: { rev: 1 } }, { returnDocument: 'after', session: dbSession }) as TestAttemptDoc);
     }
     return existing;
@@ -120,7 +120,8 @@ export async function startAttempt(test: TestRoomDoc, session: Session, visibili
   // Starting late would cut the time limit short, so the last start is closing time minus the time limit.
   const lastStart = lastStartOf(test);
   if (test.accessVersion !== 1 && lastStart && Date.now() > lastStart.getTime()) throw new HttpError(400, "It's too late to start this test: there isn't enough time left for the full time limit.");
-  return withTestLock(test, async (fresh, dbSession) => {
+  // The roster: requireTestAccess and claimStart below need it.
+  return withStudentLock(test, session.user._id, async (fresh, dbSession) => {
     const previous = await TestAttempt.findOne({ testId: fresh._id, studentId: session.user._id }).session(dbSession) as TestAttemptDoc | null;
     if (previous) {
       if (versionedAnswers && !previous.versionedAnswers && !previous.submittedAt) {
@@ -141,7 +142,7 @@ export async function startAttempt(test: TestRoomDoc, session: Session, visibili
       ...(visibility ? { visibility: { clientId: `initial_${Date.now()}_${String(session.user._id)}`, sequence: 0, lastSeenAt: new Date(), retiredClients: [] } } : {}), maxScore: fresh.questions.length * fresh.marksPerQuestion,
     }], { session: dbSession });
     return created as TestAttemptDoc;
-  });
+  }, { roster: true });
 }
 
 /** The answers in a request, checked: each must name a question of the test and hold a valid answer (or be blank to clear it). */
@@ -190,7 +191,7 @@ async function saveLocked(test: TestRoomDoc, attempt: TestAttemptDoc, raw: unkno
 }
 
 export async function saveAnswers(test: TestRoomDoc, attempt: TestAttemptDoc, raw: unknown, resumeVersion?: unknown) {
-  const result = await withTestLock(test, async (fresh, session) => {
+  const result = await withStudentLock(test, attempt.studentId, async (fresh, session) => {
     const read = await TestAttempt.findById(attempt._id).session(session) as TestAttemptDoc;
     const current = await reconcileVisibilityLocked(fresh, read, session);
     // Commit a newly detected suspension before returning the refusal.
@@ -206,7 +207,7 @@ export async function saveAnswers(test: TestRoomDoc, attempt: TestAttemptDoc, ra
 /** Save final answers and score in one transaction, serialized with autosave,
  * expiry and teacher controls. An older in-flight save cannot land between them. */
 export async function submitAnswers(test: TestRoomDoc, attempt: TestAttemptDoc, body: Record<string, unknown>) {
-  const result = await withTestLock(test, async (fresh, session) => {
+  const result = await withStudentLock(test, attempt.studentId, async (fresh, session) => {
     const read = await TestAttempt.findById(attempt._id).session(session) as TestAttemptDoc;
     let current = await reconcileVisibilityLocked(fresh, read, session);
     if (current.submittedAt) return current;
@@ -235,7 +236,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export async function recordEvent(test: TestRoomDoc, attempt: TestAttemptDoc, body: Record<string, unknown>): Promise<TestAttemptDoc> {
   const awayMs = body.awayMs;
   if (body.type !== "away" || typeof awayMs !== "number" || !Number.isFinite(awayMs) || awayMs < 0) throw new HttpError(400, "That isn't a valid event.");
-  const out = await withTestLock(test, async (fresh, session) => {
+  const out = await withStudentLock(test, attempt.studentId, async (fresh, session) => {
     const read = await TestAttempt.findById(attempt._id).session(session) as TestAttemptDoc;
     let current = await reconcileVisibilityLocked(fresh, read, session);
     if (current.submittedAt || current.suspendedAt) return current;

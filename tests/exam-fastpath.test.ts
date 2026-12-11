@@ -2,7 +2,9 @@
 // nothing skip the room lock (EXAM_FASTPATH), and requests for one room in
 // one process queue in memory instead of polling MongoDB for the lease.
 // Standalone MongoDB, as in production, so the lock is the lease. The room's
-// controlRevision goes up once per lock taken, which is how "no lock" is seen.
+// controlRevision goes up once per lock taken, which is how "no lock" is seen;
+// so these run on the room lock (EXAM_STUDENT_LOCKS off). The student hold,
+// which leaves controlRevision alone, is raced in exam-student-locks.test.ts.
 import assert from "node:assert/strict";
 import { after, afterEach, before, describe, test } from "node:test";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -54,6 +56,7 @@ before(async () => {
   mongod = await MongoMemoryServer.create();
   process.env.MONGODB_URI = mongod.getUri();
   process.env.MONGODB_DB = "exam_fastpath_test";
+  delete process.env.EXAM_STUDENT_LOCKS;
   m = await load();
   await (await import("@/lib/db")).connectDB();
 });
