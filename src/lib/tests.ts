@@ -5,7 +5,7 @@ import type { Session } from "@/lib/auth";
 import { HttpError, badRequest, isObjectId, notFound } from "@/lib/http";
 import { batchFor } from "@/lib/teaching";
 import Batch from "@/models/Batch";
-import TestAttempt from "@/models/TestAttempt";
+import TestAttempt, { type TestAttemptDoc } from "@/models/TestAttempt";
 import TestRoom, { type TestQuestion, type TestRoomDoc } from "@/models/TestRoom";
 import User from "@/models/User";
 
@@ -128,23 +128,42 @@ export function readWhen(value: unknown, label: string, fallback: Date | null): 
 /** The test, if the user may see it; and whether they may change it (the tuition, or the teacher who set it).
  * `decisions` shares the request's release decision with later checks (see ReleaseDecisions).
  * A student's `access` comes back too, so the route need not work it out again.
- * `questions: false` leaves out the questions and solutions, most of the document:
- * for the calls a running exam makes every few seconds (see withQuestions). */
-export async function testFor(session: Session, id: unknown, decisions?: ReleaseDecisions, { questions = true } = {}) {
+ * `exam: true` is for the calls a running exam makes every few seconds (status,
+ * heartbeat, answers), with as little work as their answers need:
+ * - the test without its questions and solutions, most of the document (see withQuestions);
+ * - the student's attempt, looked up once for the access check and the route (`attempt`;
+ *   `withAttempt: false` when the route doesn't use it: a cheaper "has one?" check then);
+ * - while the test is live, no completion check: it only feeds statusOf, which these
+ *   calls don't use. A closed test still gets it (it may release the results). */
+export async function testFor(session: Session, id: unknown, decisions?: ReleaseDecisions, { exam = false, withAttempt = exam }: { exam?: boolean; withAttempt?: boolean } = {}) {
   if (!isObjectId(id)) throw notFound("This test");
-  const test = (await TestRoom.findOne({ _id: id, tuitionId: session.tuitionId }, questions ? undefined : { questions: 0 })) as TestRoomDoc | null;
+  const test = (await TestRoom.findOne({ _id: id, tuitionId: session.tuitionId }, exam ? { questions: 0 } : undefined)) as TestRoomDoc | null;
   if (!test) throw notFound("This test");
   let access: Awaited<ReturnType<typeof accessOf>> | null = null;
+  let attempt: TestAttemptDoc | null | undefined;
   if (session.role === 'student') {
-    access = await accessOf(test, session);
+    if (withAttempt) attempt = (await TestAttempt.findOne({ testId: test._id, tuitionId: session.tuitionId, studentId: session.user._id })) as TestAttemptDoc | null;
+    access = await accessOf(test, session, attempt === undefined ? undefined : !!attempt);
     if (!access.visible) throw notFound('This test');
   } else if (session.role === 'teacher') {
     const visible = await Promise.all(batchesOfTest(test).map(id => batchFor(session, id).then(() => true, () => false)));
     if (!visible.some(Boolean) && String(test.teacherId) !== session.userId) throw notFound('This test');
   }
   const canEdit = session.role === "tuition" || (session.role === "teacher" && String(test.teacherId) === session.userId);
-  await hydrateCompletion(test, decisions);
-  return { test, canEdit, access };
+  const live = !test.manuallyEndedAt && test.closesAt.getTime() > Date.now();
+  if (!(exam && live)) await hydrateCompletion(test, decisions);
+  return { test, canEdit, access, attempt };
+}
+
+/** How many questions each test has, counted in MongoDB: lists load tests
+ * without their questions, which are most of each document. */
+export async function questionCountsOf(tests: Pick<TestRoomDoc, "_id">[]): Promise<Map<string, number>> {
+  if (!tests.length) return new Map();
+  const rows = await TestRoom.aggregate<{ _id: Types.ObjectId; n: number }>([
+    { $match: { _id: { $in: tests.map((t) => t._id) } } },
+    { $project: { n: { $size: { $ifNull: ["$questions", []] } } } },
+  ]);
+  return new Map(rows.map((r) => [String(r._id), r.n]));
 }
 
 /** The test with its questions, loading them if testFor left them out. */
@@ -165,10 +184,12 @@ export function mustEdit(canEdit: boolean) {
   if (!canEdit) throw new HttpError(403, "Only the teacher who set this test (or the tuition) can change it.");
 }
 
-export const maxScoreOf = (test: Pick<TestRoomDoc, "questions" | "marksPerQuestion">) => Math.round(test.questions.length * test.marksPerQuestion * 100) / 100;
+export const maxScoreFor = (questionCount: number, marksPerQuestion: number) => Math.round(questionCount * marksPerQuestion * 100) / 100;
+export const maxScoreOf = (test: Pick<TestRoomDoc, "questions" | "marksPerQuestion">) => maxScoreFor(test.questions.length, test.marksPerQuestion);
 
 /** Tests as lists show them: when, how long, how many have taken it and the average. */
-export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDecisions) {
+/** `questionCounts`: for tests loaded without their questions (see questionCountsOf). */
+export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDecisions, questionCounts?: Map<string, number>) {
   const ids = tests.map((t) => t._id);
   // Reconcile first so summaries include the attempts finalized at closing.
   const now = Date.now();
@@ -194,6 +215,7 @@ export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDec
   // loading aggregates cannot release a stale average ahead of an extension.
   return tests.map((t) => {
     const s = stats.find((x) => String(x._id) === String(t._id));
+    const questionCount = questionCounts?.get(String(t._id)) ?? t.questions?.length ?? 0;
     return {
       id: String(t._id),
       accessVersion: hasManagedAccess(t) ? 1 : undefined,
@@ -204,10 +226,10 @@ export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDec
       teacher: { id: String(t.teacherId), name: teachers.find((u) => String(u._id) === String(t.teacherId))?.name ?? "" },
       subject: t.subject,
       standard: t.standard,
-      questionCount: t.questions.length,
+      questionCount,
       marksPerQuestion: t.marksPerQuestion,
       negativeMarks: t.negativeMarks,
-      maxScore: maxScoreOf(t),
+      maxScore: maxScoreFor(questionCount, t.marksPerQuestion),
       durationMinutes: t.durationMinutes,
       opensAt: t.opensAt,
       closesAt: t.closesAt,

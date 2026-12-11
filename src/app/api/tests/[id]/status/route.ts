@@ -10,9 +10,9 @@ export const GET = route<{ params: { id: string } }>(async (req, { params }) => 
   const actor = await requireUser(req, 'student');
   const decisions: ReleaseDecisions = new Map();
   // Polled every few seconds by every student: the room without its questions.
-  const { test, access } = await testFor(actor, params.id, decisions, { questions: false });
+  const { test, access, attempt: known } = await testFor(actor, params.id, decisions, { exam: true });
   mustBeAllowed(access);
-  const attempt = await currentAttempt(test, actor);
+  const attempt = await currentAttempt(test, actor, known);
   // currentAttempt may have just scored this attempt, so a "not yet" from testFor is decided again;
   // a release is permanent and is reused. The two checks below then share one decision.
   await forgetUnreleased(decisions);

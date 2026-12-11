@@ -7,7 +7,7 @@ import { pushToUsers } from "@/lib/push";
 import { scheduleTest } from "@/lib/test-jobs";
 import { batchForTest } from "@/lib/teaching";
 import { SUBJECTS, programOf, questionBankOf, type SchoolSubject } from "@/lib/school";
-import { readDuration, readMarking, readQuestions, readWhen, resolveSchedule, testSummaries } from "@/lib/tests";
+import { questionCountsOf, readDuration, readMarking, readQuestions, readWhen, resolveSchedule, testSummaries } from "@/lib/tests";
 import { Types } from "mongoose";
 import { createHash } from 'node:crypto';
 import TestAttempt from "@/models/TestAttempt";
@@ -38,8 +38,9 @@ export const GET = route(async (req) => {
   if (isObjectId(only)) filter.$and = [ids === 'all' || ids.some(id => String(id) === only) ? { $or: [{ batchId: only }, { batchIds: only }] } : { _id: { $in: [] } }];
   const upcoming = req.nextUrl.searchParams.get("upcoming") === "1";
   if (session.role === "student" && !upcoming) filter.opensAt = { $lte: new Date() };
-  const tests = (await TestRoom.find(filter).select("-questions.explanation").sort({ opensAt: -1 }).limit(200)) as TestRoomDoc[];
-  const summaries = await testSummaries(tests);
+  // Without the questions (most of each document): their count comes from MongoDB.
+  const tests = (await TestRoom.find(filter).select("-questions").sort({ opensAt: -1 }).limit(200)) as TestRoomDoc[];
+  const summaries = await testSummaries(tests, undefined, await questionCountsOf(tests));
   if (session.role !== "student") return { tests: summaries };
 
   // A student also sees where they are with each test. The same attempts answer accessOf's "has an attempt" check.

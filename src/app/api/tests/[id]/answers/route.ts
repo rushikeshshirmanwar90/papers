@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 export const PUT = route<{ params: { id: string } }>(async (req, { params }) => {
   const session = await requireUser(req, "student");
   // Answers are checked against the room's questions under the lock; this copy needs none.
-  const { test, access } = await testFor(session, params.id, undefined, { questions: false });
+  const { test, access, attempt: known } = await testFor(session, params.id, undefined, { exam: true });
   mustBeAllowed(access);
-  const attempt = await currentAttempt(test, session);
+  const attempt = await currentAttempt(test, session, known);
   if (!attempt) throw new HttpError(400, "Start the test first.");
   const body = await readJson(req);
   return saveAnswers(test, attempt, body.answers, body.resumeVersion);

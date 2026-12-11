@@ -72,8 +72,9 @@ export async function finalize(test: TestRoomDoc, attempt: TestAttemptDoc, now =
 }
 
 /** The student's attempt at the test, finished first if its time ran out while they were away. */
-export async function currentAttempt(test: TestRoomDoc, session: Session): Promise<TestAttemptDoc | null> {
-  const attempt = (await TestAttempt.findOne({ testId: test._id, studentId: session.user._id })) as TestAttemptDoc | null;
+export async function currentAttempt(test: TestRoomDoc, session: Session, known?: TestAttemptDoc | null): Promise<TestAttemptDoc | null> {
+  // `known`: the attempt testFor already looked up in this request.
+  const attempt = known !== undefined ? known : (await TestAttempt.findOne({ testId: test._id, studentId: session.user._id })) as TestAttemptDoc | null;
   if (attempt && !attempt.submittedAt && (examFastPath() ? dueNow(test, attempt) : attempt.visibility || expired(test, attempt))) return finalize(test, attempt, new Date(), true);
   return attempt;
 }

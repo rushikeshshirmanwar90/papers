@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export const POST = route<{ params: { id: string } }>(async (req, { params }) => {
   const actor = await requireUser(req, 'student');
   // Every student, every few seconds: the room without its questions.
-  const { test, access } = await testFor(actor, params.id, undefined, { questions: false });
+  const { test, access } = await testFor(actor, params.id, undefined, { exam: true, withAttempt: false });
   mustBeAllowed(access);
   const attempt = await reportVisibility(test, actor.user._id, await readJson(req));
   // A report after the student's time ran out finishes the attempt: participation XP after the lock (idempotent, never throws).
