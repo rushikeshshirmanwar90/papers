@@ -4,7 +4,7 @@ import { claimStart, requireTestAccess } from '@/lib/test-access';
 import type { ClientSession } from "mongoose";
 import { withTestLock } from "@/lib/test-lock";
 import { releaseDecision, type ReleaseDecisions } from "@/lib/test-completion";
-import { testEngagement } from "@/lib/engagement/rules";
+import { testEngagementLater } from "@/lib/engagement/rules";
 import type { Session } from "@/lib/auth";
 import { HttpError } from "@/lib/http";
 import { cleanAnswer, scoreAnswers } from "@/lib/marking";
@@ -67,7 +67,7 @@ export async function finalize(test: TestRoomDoc, attempt: TestAttemptDoc, now =
     return finalizeLocked(fresh, current, session, now, !!fresh.manuallyEndedAt);
   });
   // Participation XP once the lock is released and the attempt is saved (idempotent, never throws).
-  if (done.submittedAt && !attempt.submittedAt) await testEngagement(done);
+  if (done.submittedAt && !attempt.submittedAt) await testEngagementLater(done);
   return done;
 }
 
@@ -247,7 +247,7 @@ export async function recordEvent(test: TestRoomDoc, attempt: TestAttemptDoc, bo
     }, { returnDocument: 'after', session }) as TestAttemptDoc;
   });
   // An away report can finish the attempt (time up): XP after the lock (idempotent, never throws).
-  if (out?.submittedAt && !attempt.submittedAt) await testEngagement(out);
+  if (out?.submittedAt && !attempt.submittedAt) await testEngagementLater(out);
   return out;
 }
 

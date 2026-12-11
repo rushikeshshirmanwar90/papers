@@ -1,4 +1,5 @@
-import { safeAward, engagementSnapshot, type AwardStudent, type EngagementField } from "@/lib/engagement/award";
+import { engine, safeAward, engagementSnapshot, type AwardInput, type AwardStudent, type EngagementField } from "@/lib/engagement/award";
+import { enqueueManyOr, type JobData } from "@/lib/infra/queues";
 import { ENGAGEMENT, difficultyOf } from "@/lib/engagement/config";
 import { istDate } from "@/lib/engagement/time";
 import PracticeAnswer from "@/models/PracticeAnswer";
@@ -98,15 +99,57 @@ export interface FinishedAttempt {
 export function testEngagement(attempt: FinishedAttempt, at = new Date()) {
   return safely(async () => {
     if (!attempt.submittedAt) return null;
-    const student: AwardStudent = { _id: String(attempt.studentId), tuitionId: String(attempt.tuitionId), batchId: attempt.batchId ? String(attempt.batchId) : null };
-    return safeAward({
-      student, kind: "test.submitted", key: `test:${String(attempt.studentId)}:${String(attempt.testId)}`, xp: ENGAGEMENT.xp.testSubmitted, at,
-      streakDate: istDate(attempt.startedAt), meta: { testId: String(attempt.testId) },
-    });
+    return safeAward(testAward(attempt, at));
   });
 }
 
-/** testEngagement for many finished attempts (End Test, results release). Never throws. */
-export async function testEngagements(attempts: FinishedAttempt[]) {
-  for (const attempt of attempts) await testEngagement(attempt);
+function testAward(attempt: FinishedAttempt, at: Date): AwardInput {
+  const student: AwardStudent = { _id: String(attempt.studentId), tuitionId: String(attempt.tuitionId), batchId: attempt.batchId ? String(attempt.batchId) : null };
+  return {
+    student, kind: "test.submitted", key: `test:${String(attempt.studentId)}:${String(attempt.testId)}`, xp: ENGAGEMENT.xp.testSubmitted, at,
+    streakDate: istDate(attempt.startedAt), meta: { testId: String(attempt.testId) },
+  };
 }
+
+// The XP queue: where nobody reads the award (a test scored by its deadline,
+// End Test, a results release), it is given in the worker instead of keeping
+// the request (and, for 1,000 students, the teacher) waiting. One job per
+// attempt, its id the XP key, so a job added twice awards once; the award
+// itself is idempotent on the same key. `at` is kept, so the streak day is
+// judged as it would have been in the request.
+
+const xpJob = (attempt: FinishedAttempt, at: Date) => ({
+  data: {
+    attempt: {
+      testId: String(attempt.testId), studentId: String(attempt.studentId), tuitionId: String(attempt.tuitionId),
+      batchId: attempt.batchId ? String(attempt.batchId) : null, startedAt: attempt.startedAt.toISOString(), submittedAt: attempt.submittedAt!.toISOString(),
+    },
+    at: at.toISOString(),
+  },
+  opts: { jobId: `xp-test-${String(attempt.studentId)}-${String(attempt.testId)}` },
+});
+
+/** testEngagement for many finished attempts (End Test, results release), through the XP queue when it runs. Never throws. */
+export async function testEngagements(attempts: FinishedAttempt[]) {
+  const finished = attempts.filter((a) => a.submittedAt);
+  const at = new Date();
+  try {
+    await enqueueManyOr("xp", "test", finished.map((a) => xpJob(a, at)), async () => {
+      for (const attempt of finished) await testEngagement(attempt, at);
+    });
+  } catch (error) {
+    console.error("[engagement] test XP failed", error);
+  }
+}
+
+/** testEngagement where the response doesn't show it: queued when possible. Never throws. */
+export const testEngagementLater = (attempt: FinishedAttempt) => testEngagements([attempt]);
+
+export const XP_HANDLERS = {
+  test: async ({ attempt, at }: JobData["xp"]["test"]) => {
+    const finished = { ...attempt, startedAt: new Date(attempt.startedAt), submittedAt: new Date(attempt.submittedAt) };
+    // engine.award, not safeAward: a failure throws, and the job is tried again.
+    const out = await engine.award(testAward(finished, new Date(at)));
+    return out.enabled ? { xp: out.xpAwarded, duplicate: out.duplicate } : { enabled: false };
+  },
+};

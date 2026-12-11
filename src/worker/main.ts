@@ -5,7 +5,8 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { infra, type QueueName } from "@/lib/infra/config";
 import { presenceKey, PRESENCE_TTL_SECONDS, type WorkerPresence } from "@/lib/infra/presence";
-import { queuePrefix } from "@/lib/infra/queues";
+import { queuePrefix, repeatEvery } from "@/lib/infra/queues";
+import { SWEEP_EVERY_MS } from "@/lib/test-jobs";
 import { logRedisError } from "@/lib/infra/redis";
 import { startLiveGuard } from "./guard";
 import { hasHandlers, processorFor } from "./registry";
@@ -52,6 +53,13 @@ async function main() {
     // While Redis is down this fires on every reconnect attempt: one line a minute is enough.
     worker.on("error", (error) => logRedisError(`worker ${name}`, error));
     workers.set(name, worker);
+  }
+
+  // The tests sweep: schedules any test job that is missing (lib/test-jobs.ts).
+  if (workers.has("tests")) {
+    await repeatEvery("tests", "tests-sweep", SWEEP_EVERY_MS, "sweep", {}).catch((error) =>
+      console.warn("[worker] couldn't set the tests sweep:", error instanceof Error ? error.message : error)
+    );
   }
 
   const guard = startLiveGuard(workers);

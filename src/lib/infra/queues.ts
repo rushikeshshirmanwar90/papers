@@ -40,8 +40,21 @@ export interface JobData {
     /** Reads Expo's receipts ~15 min later and forgets phones the app was removed from. [ticket id, token] pairs. */
     receipts: { tickets: [string, string][] };
   };
-  xp: Record<never, never>;
-  tests: Record<never, never>;
+  xp: {
+    /** Participation XP for one finished test attempt (lib/engagement/rules.ts). `at` is when it was earned. */
+    test: { attempt: { testId: string; studentId: string; tuitionId: string; batchId: string | null; startedAt: string; submittedAt: string }; at: string };
+  };
+  /** Things that happen at a test's times instead of on the next request (lib/test-jobs.ts). */
+  tests: {
+    /** At closesAt: scores what is left and releases the results. */
+    close: { testId: string };
+    /** At an attempt's deadline: submits it if its time is still up. */
+    deadline: { testId: string; attemptId: string };
+    /** 10 minutes before opensAt: tells the students (TEST_REMINDERS=true). */
+    remind: { testId: string };
+    /** Every few minutes: schedules whatever the jobs above missed (Redis lost, a deploy, tests from before). */
+    sweep: Record<string, never>;
+  };
   ai: Record<never, never>;
   pdf: Record<never, never>;
 }
@@ -63,6 +76,10 @@ const QUEUE_JOB_OPTIONS: Partial<Record<QueueName, JobsOptions>> = {
   // email's job is removed at once (it is sealed, but needn't stay).
   mail: { attempts: 5, backoff: { type: "exponential", delay: 30_000 }, removeOnComplete: true, removeOnFail: { age: DAY, count: 1000 } },
   push: { attempts: 4, backoff: { type: "exponential", delay: 15_000 } },
+  xp: { attempts: 5, backoff: { type: "exponential", delay: 5000 }, removeOnComplete: { age: HOUR, count: 2000 } },
+  // A finished job is removed at once so its id is free: the same test can be
+  // scheduled again (the sweep re-adds any that is still needed).
+  tests: { attempts: 5, backoff: { type: "exponential", delay: 5000 }, removeOnComplete: true, removeOnFail: { age: DAY, count: 1000 } },
 };
 
 /** Where every queue's keys live in Redis; the worker uses the same. */
@@ -147,6 +164,71 @@ export async function enqueueOr<Q extends QueueName, N extends JobName<Q>, R>(
       : await enqueue(queue, name, typeof data === "function" ? (data as () => JobData[Q][N])() : data, opts);
   if (added.queued) return added;
   return { queued: false, result: await inline() };
+}
+
+/**
+ * enqueueOr for many jobs of one name, added in one round trip (1,000 XP awards
+ * at a results release). When they can't all be queued, `inline` runs for all
+ * of them instead; the jobs must be idempotent (a jobId) for that to be safe.
+ */
+export async function enqueueManyOr<Q extends QueueName, N extends JobName<Q>>(
+  queue: Q,
+  name: N,
+  jobs: { data: JobData[Q][N]; opts?: JobsOptions }[],
+  inline: () => Promise<unknown>
+): Promise<{ queued: boolean }> {
+  if (!jobs.length) return { queued: true };
+  const target = infra.queues.enabled && (await hasWorkerFor(queueRedis(), queue)) ? await queueOf(queue) : null;
+  if (target) {
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      await Promise.race([
+        target.addBulk(jobs.map((j) => ({ name, data: j.data, opts: j.opts }))),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`adding ${jobs.length} jobs to ${queue} took too long`)), infra.queues.addTimeoutMs * 2);
+        }),
+      ]);
+      return { queued: true };
+    } catch (error) {
+      logRedisError("queue", error);
+      dropQueue(queue);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  await inline();
+  return { queued: false };
+}
+
+/**
+ * A job that runs at `at` (at once if that has passed), under a fixed id.
+ * replace: drop a waiting job with that id first, so a changed time wins
+ * (a job already running can't be dropped; it re-reads the database anyway).
+ * Without replace, an existing job with the id is kept. Never throws: with
+ * Redis down nothing is scheduled, and the next request does the work, as it
+ * did before queues.
+ */
+export async function schedule<Q extends QueueName, N extends JobName<Q>>(queue: Q, name: N, data: JobData[Q][N], at: Date, jobId: string, replace = false): Promise<Enqueued> {
+  if (!infra.queues.enabled) return { queued: false, reason: "queues are off" };
+  if (replace) await unschedule(queue, jobId);
+  return enqueue(queue, name, data, { jobId, delay: Math.max(0, at.getTime() - Date.now()) });
+}
+
+/**
+ * A job that repeats every `everyMs`, the first time now. Kept in Redis under
+ * `id`, so every worker that calls this on start shares one schedule.
+ */
+export async function repeatEvery<Q extends QueueName, N extends JobName<Q>>(queue: Q, id: string, everyMs: number, name: N, data: JobData[Q][N]) {
+  const target = await queueOf(queue);
+  if (!target) return false;
+  await target.upsertJobScheduler(id, { every: everyMs }, { name, data });
+  return true;
+}
+
+/** Removes a job that hasn't started, by id. Never throws. */
+export async function unschedule(queue: QueueName, jobId: string) {
+  const target = infra.queues.enabled ? await queueOf(queue) : null;
+  await target?.remove(jobId).catch(() => 0);
 }
 
 export type JobOutcome = { state: string; result?: unknown; failedReason?: string };
