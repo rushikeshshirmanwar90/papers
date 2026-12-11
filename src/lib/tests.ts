@@ -126,20 +126,39 @@ export function readWhen(value: unknown, label: string, fallback: Date | null): 
 }
 
 /** The test, if the user may see it; and whether they may change it (the tuition, or the teacher who set it).
- * `decisions` shares the request's release decision with later checks (see ReleaseDecisions). */
-export async function testFor(session: Session, id: unknown, decisions?: ReleaseDecisions) {
+ * `decisions` shares the request's release decision with later checks (see ReleaseDecisions).
+ * A student's `access` comes back too, so the route need not work it out again.
+ * `questions: false` leaves out the questions and solutions, most of the document:
+ * for the calls a running exam makes every few seconds (see withQuestions). */
+export async function testFor(session: Session, id: unknown, decisions?: ReleaseDecisions, { questions = true } = {}) {
   if (!isObjectId(id)) throw notFound("This test");
-  const test = (await TestRoom.findOne({ _id: id, tuitionId: session.tuitionId })) as TestRoomDoc | null;
+  const test = (await TestRoom.findOne({ _id: id, tuitionId: session.tuitionId }, questions ? undefined : { questions: 0 })) as TestRoomDoc | null;
   if (!test) throw notFound("This test");
+  let access: Awaited<ReturnType<typeof accessOf>> | null = null;
   if (session.role === 'student') {
-    if (!(await accessOf(test, session)).visible) throw notFound('This test');
+    access = await accessOf(test, session);
+    if (!access.visible) throw notFound('This test');
   } else if (session.role === 'teacher') {
     const visible = await Promise.all(batchesOfTest(test).map(id => batchFor(session, id).then(() => true, () => false)));
     if (!visible.some(Boolean) && String(test.teacherId) !== session.userId) throw notFound('This test');
   }
   const canEdit = session.role === "tuition" || (session.role === "teacher" && String(test.teacherId) === session.userId);
   await hydrateCompletion(test, decisions);
-  return { test, canEdit };
+  return { test, canEdit, access };
+}
+
+/** The test with its questions, loading them if testFor left them out. */
+export async function withQuestions(test: TestRoomDoc): Promise<TestRoomDoc> {
+  if (test.questions) return test;
+  const full = (await TestRoom.findById(test._id)) as TestRoomDoc | null;
+  if (!full) throw notFound("This test");
+  full.pendingResolution = test.pendingResolution;
+  return full;
+}
+
+/** requireTestAccess with the access testFor already worked out. */
+export function mustBeAllowed(access: { allowed: boolean } | null) {
+  if (!access?.allowed) throw new HttpError(403, 'Approval Required');
 }
 
 export function mustEdit(canEdit: boolean) {

@@ -5,7 +5,7 @@ import { withTestLock } from '@/lib/test-lock';
 import TestAttempt, { type TestAttemptDoc } from '@/models/TestAttempt';
 import type { TestRoomDoc } from '@/models/TestRoom';
 
-import { VISIBILITY_GRACE_MS } from '@/lib/exam-visibility-policy';
+import { examFastPath, VISIBILITY_GRACE_MS } from '@/lib/exam-visibility-policy';
 export { VISIBILITY_GRACE_MS } from '@/lib/exam-visibility-policy';
 const REASONS = ['app-background', 'app-inactive', 'focus-loss', 'screen-focus-loss', 'split-screen', 'visibility-unconfirmed'];
 type Interruption = { id: string; reason: string; startedAt: Date; returnedAt: Date | null };
@@ -48,9 +48,40 @@ function dateOf(value: unknown, now: Date) {
   return new Date(Math.min(at.getTime(), now.getTime()));
 }
 
+/**
+ * The common heartbeat, "still visible, nothing new", without the room lock:
+ * the same client's next report, visible, no interruptions, nothing hidden
+ * before it, the attempt running and inside its time. One conditional update
+ * records it; anything else (no match) returns null and takes the locked path.
+ * `rev` is left alone: nothing the student sees changes, and locked writers
+ * that read the attempt just before still save.
+ */
+async function stillVisible(test: TestRoomDoc, studentId: unknown, body: Record<string, unknown>) {
+  if (body.visible !== true || (body.interruptions as unknown[]).length || test.manuallyEndedAt) return null;
+  const now = new Date();
+  const observedAt = dateOf(body.observedAt, now);
+  const resumeVersion = Number(body.resumeVersion);
+  // Inside its time (deadlineOf, as a filter): its own deadline if a teacher
+  // set one, else the time limit and the test's closing. Past it, the locked
+  // path scores the attempt.
+  const inTime: Record<string, unknown>[] = [{ individualDeadline: { $gt: now } }];
+  if (!test.closesAt || test.closesAt > now) inTime.push({ individualDeadline: null, startedAt: { $gt: new Date(now.getTime() - test.durationMinutes * 60_000) } });
+  return await TestAttempt.findOneAndUpdate({
+    testId: test._id, tuitionId: test.tuitionId, studentId, submittedAt: null, suspendedAt: null,
+    resumeVersion: resumeVersion === 0 ? { $in: [0, null] } : resumeVersion,
+    'visibility.clientId': body.clientId, 'visibility.sequence': { $lt: body.sequence },
+    'visibility.interruption': null, 'visibility.lastSeenAt': { $lte: observedAt },
+    startedAt: { $lte: observedAt }, $or: inTime,
+  }, { $set: { 'visibility.sequence': body.sequence, 'visibility.lastSeenAt': observedAt } }, { returnDocument: 'after' }) as TestAttemptDoc | null;
+}
+
 export async function reportVisibility(test: TestRoomDoc, studentId: unknown, body: Record<string, unknown>) {
   if (!validId(body.clientId) || !Number.isSafeInteger(body.sequence) || Number(body.sequence) < 1 || typeof body.visible !== 'boolean' || !Number.isSafeInteger(body.resumeVersion) || !Array.isArray(body.interruptions) || body.interruptions.length > 32)
     throw new HttpError(400, 'Invalid visibility report.');
+  if (examFastPath()) {
+    const seen = await stillVisible(test, studentId, body);
+    if (seen) return seen;
+  }
   return withTestLock(test, async (fresh, session) => {
     let attempt = await TestAttempt.findOne({ testId: fresh._id, tuitionId: fresh.tuitionId, studentId }).session(session) as TestAttemptDoc | null;
     if (!attempt) throw new HttpError(400, 'Start the test first.');

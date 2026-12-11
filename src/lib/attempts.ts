@@ -1,5 +1,5 @@
 import { reconcileVisibilityLocked } from "@/lib/attempt-visibility";
-import { VISIBILITY_GRACE_MS } from "@/lib/exam-visibility-policy";
+import { examFastPath, VISIBILITY_GRACE_MS } from "@/lib/exam-visibility-policy";
 import { claimStart, requireTestAccess } from '@/lib/test-access';
 import type { ClientSession } from "mongoose";
 import { withTestLock } from "@/lib/test-lock";
@@ -74,8 +74,19 @@ export async function finalize(test: TestRoomDoc, attempt: TestAttemptDoc, now =
 /** The student's attempt at the test, finished first if its time ran out while they were away. */
 export async function currentAttempt(test: TestRoomDoc, session: Session): Promise<TestAttemptDoc | null> {
   const attempt = (await TestAttempt.findOne({ testId: test._id, studentId: session.user._id })) as TestAttemptDoc | null;
-  if (attempt && !attempt.submittedAt && (attempt.visibility || expired(test, attempt))) return finalize(test, attempt, new Date(), true);
+  if (attempt && !attempt.submittedAt && (examFastPath() ? dueNow(test, attempt) : attempt.visibility || expired(test, attempt))) return finalize(test, attempt, new Date(), true);
   return attempt;
+}
+
+/** Whether finalize(…, expiryOnly) would change the attempt now: its time is
+ * up, or a background interruption outlasted the grace (a pause). Otherwise
+ * the lock would only be taken to find nothing to do. A change that lands
+ * just after this read is seen by the student's next request, as it would be
+ * had this one come a moment earlier. */
+function dueNow(test: TestRoomDoc, attempt: TestAttemptDoc, now = Date.now()) {
+  if (expired(test, attempt, now)) return true;
+  const hidden = attempt.visibility?.interruption;
+  return !attempt.suspendedAt && hidden?.reason === "app-background" && now - hidden.startedAt.getTime() > VISIBILITY_GRACE_MS;
 }
 
 /**
