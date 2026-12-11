@@ -1,0 +1,6794 @@
+{
+ "generatedAt": "2026-12-06T06:19:40.726357+00:00",
+ "chapters": [
+  {
+   "code": "keph101",
+   "book": "keph1",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 1,
+   "title": "Units and Measurements",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 12,
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.2",
+     "title": "THE INTERNATIONAL SYSTEM OF UNITS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.3",
+     "title": "SIGNIFICANT FIGURES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.4",
+     "title": "DIMENSIONS OF PHYSICAL QUANTITIES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.5",
+     "title": "DIMENSIONAL FORMULAE AND DIMENSIONAL EQUATIONS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.6",
+     "title": "DIMENSIONAL ANALYSIS AND ITS APPLICATIONS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 27,
+    "example": 5,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 32,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.002,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph102",
+   "book": "keph1",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 2,
+   "title": "Motion in a Straight Line",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 14,
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.2",
+     "title": "INSTANTANEOUS VELOCITY AND SPEED",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.3",
+     "title": "ACCELERATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.4",
+     "title": "KINEMATIC E QUATIONS FOR UNIFORMLY ACCELERATED MOTION",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 15,
+    "example": 7,
+    "summary": 2,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 19,
+   "equations": 15,
+   "equationsGarbleRisk": 10,
+   "coverage": 1.005,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph103",
+   "book": "keph1",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 3,
+   "title": "Motion in a Plane",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 22,
+   "sections": [
+    {
+     "number": "3.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.2",
+     "title": "SCALARS AND VECTORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.3",
+     "title": "MULTIPLICATION OF VECTORS BY REAL NUMBERS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.4",
+     "title": "ADDITION AND SUBTRACTION OF VECTORS — GRAPHICAL METHOD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.5",
+     "title": "RESOLUTION OF VECTORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.6",
+     "title": "VECTOR ADDITION – ANALYTICAL METHOD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.7",
+     "title": "MOTION IN A PLANE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.8",
+     "title": "MOTION IN A PLANE WITH CONSTANT ACCELERATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.9",
+     "title": "PROJECTILE MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.10",
+     "title": "UNIFORM CIRCULAR MOTION",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 38,
+    "example": 8,
+    "summary": 6,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 62,
+   "equations": 66,
+   "equationsGarbleRisk": 43,
+   "coverage": 1.008,
+   "unreadableGlyphs": 13,
+   "needsOcr": false
+  },
+  {
+   "code": "keph104",
+   "book": "keph1",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 4,
+   "title": "Laws of Motion",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 22,
+   "sections": [
+    {
+     "number": "4.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.2",
+     "title": "ARISTOTLE’S FALLACY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.3",
+     "title": "THE LAW OF INERTIA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.4",
+     "title": "NEWTON’S FIRST LAW OF MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.5",
+     "title": "NEWTON’S SECOND LAW OF MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.6",
+     "title": "NEWTON’S THIRD LAW OF MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.7",
+     "title": "CONSERVATION OF MOMENTUM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.8",
+     "title": "EQUILIBRIUM OF A PARTICLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.9",
+     "title": "COMMON FORCES IN MECHANICS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.10",
+     "title": "CIRCULAR MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.11",
+     "title": "SOLVING PROBLEMS IN MECHANICS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 42,
+    "example": 12,
+    "summary": 4,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 34,
+   "equations": 25,
+   "equationsGarbleRisk": 17,
+   "coverage": 1.003,
+   "unreadableGlyphs": 5,
+   "needsOcr": false
+  },
+  {
+   "code": "keph105",
+   "book": "keph1",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 5,
+   "title": "Work, Energy and Power",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 21,
+   "sections": [
+    {
+     "number": "5.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.2",
+     "title": "NOTIONS OF WORK AND KINETIC ENERGY: THE WORK-ENERGY THEOREM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.4",
+     "title": "KINETIC ENERGY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.5",
+     "title": "WORK DONE BY A VARIABLE FORCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.6",
+     "title": "THE WORK-ENERGY THEOREM FOR A VARIABLE FORCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.7",
+     "title": "THE CONCEPT OF POTENTIAL ENERGY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.8",
+     "title": "THE CONSERVATION OF MECHANICAL ENERGY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.9",
+     "title": "THE POTENTIAL ENERGY OF A SPRING",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.10",
+     "title": "POWER",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.11",
+     "title": "COLLISIONS",
+     "uncertainBoundary": true
+    }
+   ],
+   "unlocatedSections": [
+    {
+     "number": "5.3",
+     "title": "WORK"
+    }
+   ],
+   "missingSectionNumbers": [
+    3
+   ],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 11,
+   "passages": {
+    "front": 1,
+    "prose": 34,
+    "example": 13,
+    "summary": 2,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 26,
+   "equations": 47,
+   "equationsGarbleRisk": 23,
+   "coverage": 1.003,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph106",
+   "book": "keph1",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 6,
+   "title": "System of Particles and Rotational Motion",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 35,
+   "sections": [
+    {
+     "number": "6.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.2",
+     "title": "CENTRE OF MASS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.3",
+     "title": "MOTION OF CENTRE OF MASS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.4",
+     "title": "LINEAR MOMENTUM OF A SYSTEM OF PARTICLES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.5",
+     "title": "VECTOR PRODUCT OF TWO VECTORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.6",
+     "title": "ANGULAR VELOCITY AND ITS RELATION WITH LINEAR VELOCITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.7",
+     "title": "TORQUE AND ANGULAR MOMENTUM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.8",
+     "title": "EQUILIBRIUM OF A RIGID BODY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.9",
+     "title": "MOMENT OF INERTIA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.10",
+     "title": "KINEMATICS OF ROTATIONAL MOTION ABOUT A FIXED AXIS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.11",
+     "title": "DYNAMICS OF ROTATIONAL MOTION ABOUT A FIXED AXIS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.12",
+     "title": "ANGULAR MOMENTUM IN CASE OF ROTATION ABOUT A FIXED AXIS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 81,
+    "example": 12,
+    "summary": 3,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 82,
+   "equations": 72,
+   "equationsGarbleRisk": 31,
+   "coverage": 1.011,
+   "unreadableGlyphs": 3,
+   "needsOcr": false
+  },
+  {
+   "code": "keph107",
+   "book": "keph1",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 7,
+   "title": "Gravitation",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 17,
+   "sections": [
+    {
+     "number": "7.2",
+     "title": "KEPLER’S LAWS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.4",
+     "title": "THE GRAVITATIONAL CONSTANT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.5",
+     "title": "ACCELERATION DUE TO GRAVITY OF THE EARTH",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.6",
+     "title": "ACCELERATION DUE TO GRAVITY BELOW AND ABOVE THE SURFACE OF EARTH",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.8",
+     "title": "ESCAPE SPEED",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.9",
+     "title": "EARTH SATELLITES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.10",
+     "title": "ENERGY OF AN ORBITING SATELLITE",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [
+    1,
+    3,
+    7
+   ],
+   "backMatter": [
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 16,
+   "passages": {
+    "front": 3,
+    "prose": 31,
+    "example": 7,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 13,
+   "equations": 44,
+   "equationsGarbleRisk": 21,
+   "coverage": 1.011,
+   "unreadableGlyphs": 92,
+   "needsOcr": false
+  },
+  {
+   "code": "keph201",
+   "book": "keph2",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 8,
+   "title": "Mechanical Properties of Solids",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 13,
+   "sections": [
+    {
+     "number": "8.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.2",
+     "title": "STRESS AND STRAIN",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.3",
+     "title": "HOOKE’S LAW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.4",
+     "title": "STRESS-STRAIN CURVE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.5",
+     "title": "ELASTIC MODULI",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.6",
+     "title": "APPLICATIONS OF ELASTIC BEHAVIOUR OF MATERIALS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 23,
+    "example": 4,
+    "summary": 4,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 29,
+   "equations": 17,
+   "equationsGarbleRisk": 13,
+   "coverage": 1.006,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph202",
+   "book": "keph2",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 9,
+   "title": "Mechanical Properties of Fluids",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 22,
+   "sections": [
+    {
+     "number": "9.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.2",
+     "title": "PRESSURE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.3",
+     "title": "STREAMLINE FLOW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.4",
+     "title": "BERNOULLI’S PRINCIPLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.5",
+     "title": "VISCOSITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.6",
+     "title": "SURFACE TENSION",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 47,
+    "example": 9,
+    "summary": 3,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 22,
+   "equations": 33,
+   "equationsGarbleRisk": 13,
+   "coverage": 1.011,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph203",
+   "book": "keph2",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 10,
+   "title": "Thermal Properties of Matter",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 24,
+   "sections": [
+    {
+     "number": "10.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.2",
+     "title": "TEMPERATURE AND HEAT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.3",
+     "title": "MEASUREMENT OF TEMPERATURE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.4",
+     "title": "IDEAL-GAS EQUATION AND ABSOLUTE TEMPERATURE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.5",
+     "title": "THERMAL EXPANSION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.6",
+     "title": "SPECIFIC HEAT CAPACITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.7",
+     "title": "CALORIMETRY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.8",
+     "title": "CHANGE OF STATE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.9",
+     "title": "HEAT TRANSFER",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.10",
+     "title": "NEWTON’S LAW OF COOLING",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 47,
+    "example": 7,
+    "summary": 4,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 43,
+   "equations": 23,
+   "equationsGarbleRisk": 11,
+   "coverage": 1.01,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph204",
+   "book": "keph2",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 11,
+   "title": "Thermodynamics",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 18,
+   "sections": [
+    {
+     "number": "11.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.2",
+     "title": "THERMAL EQUILIBRIUM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.3",
+     "title": "ZEROTH LAW OF THERMODYNAMICS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.4",
+     "title": "HEAT, INTERNAL ENERGY AND WORK",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.5",
+     "title": "FIRST LAW OF THERMODYNAMICS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.6",
+     "title": "SPECIFIC HEAT CAPACITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.7",
+     "title": "THERMODYNAMIC STATE VARIABLES AND EQUATION OF STATE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.8",
+     "title": "THERMODYNAMIC PROCESSES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.9",
+     "title": "SECOND LAW OF THERMODYNAMICS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.10",
+     "title": "REVERSIBLE AND IRREVERSIBLE PROCESSES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.11",
+     "title": "CARNOT ENGINE",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 46,
+    "summary": 5,
+    "points-to-ponder": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 25,
+   "equations": 29,
+   "equationsGarbleRisk": 15,
+   "coverage": 1.009,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph205",
+   "book": "keph2",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 12,
+   "title": "Kinetic Theory",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 15,
+   "sections": [
+    {
+     "number": "12.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.2",
+     "title": "MOLECULAR NATURE OF MATTER",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.3",
+     "title": "BEHAVIOUR OF GASES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.4",
+     "title": "KINETIC THEORY OF AN IDEAL GAS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.5",
+     "title": "LAW OF EQUIPARTITION OF ENERGY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.6",
+     "title": "SPECIFIC HEAT CAPACITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.7",
+     "title": "MEAN FREE PATH",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 32,
+    "example": 9,
+    "summary": 3,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 11,
+   "equations": 44,
+   "equationsGarbleRisk": 32,
+   "coverage": 1.005,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph206",
+   "book": "keph2",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 13,
+   "title": "Oscillations",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 19,
+   "sections": [
+    {
+     "number": "13.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.2",
+     "title": "PERIODIC AND OSCILLATORY MOTIONS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.3",
+     "title": "SIMPLE HARMONIC MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.4",
+     "title": "SIMPLE HARMONIC MOTION AND UNIFORM CIRCULAR MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.5",
+     "title": "VELOCITY AND ACCELERATION IN SIMPLE HARMONIC MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.6",
+     "title": "FORCE LAW FOR SIMPLE HARMONIC MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.7",
+     "title": "ENERGY IN SIMPLE HARMONIC MOTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.8",
+     "title": "The Simple Pendulum",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 34,
+    "summary": 3,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 11,
+   "equations": 34,
+   "equationsGarbleRisk": 21,
+   "coverage": 1.004,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "keph207",
+   "book": "keph2",
+   "subject": "physics",
+   "class": 11,
+   "chapterNumber": 14,
+   "title": "Waves",
+   "bookId": "6af8c82df11e906c3f89d768",
+   "pages": 22,
+   "sections": [
+    {
+     "number": "14.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.2",
+     "title": "TRANSVERSE AND LONGITUDINAL WAVES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.3",
+     "title": "DISPLACEMENT RELATION IN A PROGRESSIVE WAVE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.4",
+     "title": "THE SPEED OF A TRAVELLING WAVE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.5",
+     "title": "THE PRINCIPLE OF SUPERPOSITION OF WAVES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.6",
+     "title": "REFLECTION OF WAVES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.7",
+     "title": "BEATS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 49,
+    "summary": 5,
+    "points-to-ponder": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 20,
+   "equations": 53,
+   "equationsGarbleRisk": 22,
+   "coverage": 1.008,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph101",
+   "book": "leph1",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 1,
+   "title": "Electric Charges and Fields",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 44,
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.2",
+     "title": "ELECTRIC CHARGE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.3",
+     "title": "CONDUCTORS AND INSULATORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.4",
+     "title": "B ASIC P ROPERTIES OF E LECTRIC CHARGE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.5",
+     "title": "COULOMB’S LAW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.6",
+     "title": "FORCES BETWEEN MULTIPLE CHARGES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.7",
+     "title": "ELECTRIC FIELD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.8",
+     "title": "ELECTRIC FIELD LINES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.9",
+     "title": "ELECTRIC FLUX",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.10",
+     "title": "ELECTRIC DIPOLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.11",
+     "title": "DIPOLE IN A UNIFORM EXTERNAL FIELD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.12",
+     "title": "CONTINUOUS CHARGE DISTRIBUTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.13",
+     "title": "GAUSS’S LAW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.14",
+     "title": "APPLICATIONS OF GAUSS’S LA W",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 67,
+    "example": 15,
+    "summary": 7,
+    "points-to-ponder": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 9,
+   "equations": 35,
+   "equationsGarbleRisk": 19,
+   "coverage": 1.002,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph102",
+   "book": "leph1",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 2,
+   "title": "Electrostatic Potential and Capacitance",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 36,
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "I NTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.2",
+     "title": "ELECTROSTATIC POTENTIAL",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.3",
+     "title": "POTENTIAL DUE TO A POINT CHARGE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.4",
+     "title": "POTENTIAL DUE TO AN ELECTRIC DIPOLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.5",
+     "title": "POTENTIAL DUE TO A SYSTEM OF CHARGES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.6",
+     "title": "EQUIPOTENTIAL SURFACES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.7",
+     "title": "POTENTIAL ENERGY OF A SYSTEM OF CHARGES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.8",
+     "title": "POTENTIAL ENERGY IN AN EXTERNAL FIELD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.9",
+     "title": "ELECTROSTATICS OF CONDUCTORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.10",
+     "title": "DIELECTRICS AND POLARISATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.11",
+     "title": "CAPACITORS AND CAPACITANCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.12",
+     "title": "THE PARALLEL PLATE CAPACITOR",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.13",
+     "title": "EFFECT OF DIELECTRIC ON CAPACITANCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.14",
+     "title": "COMBINATION OF CAPACITORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.15",
+     "title": "ENERGY STORED IN A CAPACITOR",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 55,
+    "example": 11,
+    "summary": 5,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 9,
+   "equations": 75,
+   "equationsGarbleRisk": 51,
+   "coverage": 0.998,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph103",
+   "book": "leph1",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 3,
+   "title": "Current Electricity",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 26,
+   "sections": [
+    {
+     "number": "3.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.2",
+     "title": "ELECTRIC CURRENT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.3",
+     "title": "ELECTRIC CURRENTS IN CONDUCTORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.4",
+     "title": "OHM’S LAW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.5",
+     "title": "DRIFT OF ELECTRONS AND THE ORIGIN OF RESISTIVITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.6",
+     "title": "LIMITATIONS OF OHM’S LAW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.7",
+     "title": "RESISTIVITY OF VARIOUS MATERIALS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.8",
+     "title": "TEMPERATURE DEPENDENCE OF RESISTIVITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.9",
+     "title": "ELECTRICAL ENERGY, POWER",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.10",
+     "title": "CELLS, EMF, INTERNAL RESISTANCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.11",
+     "title": "CCCCCELLS INININ S S S ERIES AND INININ P P P ARALLEL",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.12",
+     "title": "KIRCHHOFF’S RULES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.13",
+     "title": "WHEATSTONE BRIDGE",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 38,
+    "example": 8,
+    "summary": 5,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 5,
+   "equations": 66,
+   "equationsGarbleRisk": 42,
+   "coverage": 1.0,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph104",
+   "book": "leph1",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 4,
+   "title": "Moving Charges and Magnetism",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 29,
+   "sections": [
+    {
+     "number": "4.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.2",
+     "title": "MAGNETIC FORCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.3",
+     "title": "MOTION IN A MAGNETIC FIELD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.4",
+     "title": "MAGNETIC F IELD DUE TO A C URRENT ELEMENT, BIOT -SAVART L AW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.5",
+     "title": "MAGNETIC FIELD ON THE AXIS OF A CIRCULAR CURRENT LOOP",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.6",
+     "title": "AMPERE’S CIRCUITAL LAW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.7",
+     "title": "THE SOLENOID",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.8",
+     "title": "FORCE BETWEEN TWO PARALLEL CURRENTS, THE AMPERE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.9",
+     "title": "TORQUE ON CURRENT LOOP, MAGNETIC DIPOLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.10",
+     "title": "THE MOVING C OIL GALVANOMETER",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 38,
+    "example": 20,
+    "summary": 5,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 9,
+   "equations": 28,
+   "equationsGarbleRisk": 18,
+   "coverage": 1.0,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph105",
+   "book": "leph1",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 5,
+   "title": "Magnetism and Matter",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 18,
+   "sections": [
+    {
+     "number": "5.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.2",
+     "title": "T HEHEHE B B B ARARAR M M M AGNET We begin our study by examining iron filings sprinkled on a sheet of glass placed",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.3",
+     "title": "M AGNETISM AND GAUSS’S LAW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.4",
+     "title": "MAGNETISATION AND MAGNETIC INTENSITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.5",
+     "title": "M AGNETIC P ROPERTIES OF M ATERIALS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 20,
+    "example": 6,
+    "summary": 2,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 5,
+   "equations": 15,
+   "equationsGarbleRisk": 7,
+   "coverage": 0.999,
+   "unreadableGlyphs": 6,
+   "needsOcr": false
+  },
+  {
+   "code": "leph106",
+   "book": "leph1",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 6,
+   "title": "Electromagnetic Induction",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 23,
+   "sections": [
+    {
+     "number": "6.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.2",
+     "title": "THE EXPERIMENTS OF FARADAY AND HENRY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.3",
+     "title": "MAGNETIC FLUX",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.4",
+     "title": "FARADAY’S LAW OF INDUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.5",
+     "title": "LENZ’S LAW AND CONSERVATION OF ENERGY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.6",
+     "title": "MOTIONAL ELECTROMOTIVE FORCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.7",
+     "title": "INDUCTANCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.8",
+     "title": "AC GENERATOR",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 26,
+    "example": 10,
+    "summary": 2,
+    "points-to-ponder": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 4,
+   "equations": 25,
+   "equationsGarbleRisk": 7,
+   "coverage": 1.006,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph107",
+   "book": "leph1",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 7,
+   "title": "Alternating Current",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 24,
+   "sections": [
+    {
+     "number": "7.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.2",
+     "title": "AC VOLTAGE APPLIED TO A RESISTOR",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.3",
+     "title": "REPRESENTATION OF AC CURRENT AND VOLTAGE BY ROTATING VECTORS — PHASORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.4",
+     "title": "AC VOLTAGE APPLIED TO AN INDUCTOR",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.5",
+     "title": "AC VOLTAGE APPLIED TO A CAPACITOR",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.6",
+     "title": "AC VOLTAGE APPLIED TO A SERIES LCR CIRCUIT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.7",
+     "title": "POWER IN AC CIRCUIT: THE POWER FACTOR",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.8",
+     "title": "TRANSFORMERS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 29,
+    "example": 13,
+    "summary": 5,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 3,
+   "equations": 34,
+   "equationsGarbleRisk": 18,
+   "coverage": 1.005,
+   "unreadableGlyphs": 9,
+   "needsOcr": false
+  },
+  {
+   "code": "leph108",
+   "book": "leph1",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 8,
+   "title": "Electromagnetic Waves",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 14,
+   "sections": [
+    {
+     "number": "8.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.2",
+     "title": "DISPLACEMENT CURRENT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.3",
+     "title": "ELECTROMAGNETIC WAVES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.4",
+     "title": "ELECTROMAGNETIC SPECTRUM",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 22,
+    "example": 3,
+    "summary": 2,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 2,
+   "equations": 9,
+   "equationsGarbleRisk": 3,
+   "coverage": 1.004,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph201",
+   "book": "leph2",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 9,
+   "title": "Ray Optics and Optical Instruments",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 34,
+   "sections": [
+    {
+     "number": "9.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.2",
+     "title": "REFLECTION OF LIGHT BY SPHERICAL MIRRORS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.3",
+     "title": "REFRACTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.4",
+     "title": "TOTAL INTERNAL REFLECTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.5",
+     "title": "REFRACTION A T SPHERICAL SURFACES AND BY LENSES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.6",
+     "title": "REFRACTION THROUGH A PRISM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.7",
+     "title": "OPTICAL INSTRUMENTS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 41,
+    "example": 15,
+    "summary": 4,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 2,
+   "equations": 45,
+   "equationsGarbleRisk": 25,
+   "coverage": 1.002,
+   "unreadableGlyphs": 8,
+   "needsOcr": false
+  },
+  {
+   "code": "leph202",
+   "book": "leph2",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 10,
+   "title": "Wave Optics",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 19,
+   "sections": [
+    {
+     "number": "10.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.2",
+     "title": "HUYGENS PRINCIPLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.3",
+     "title": "REFRACTION AND REFLECTION OF PLANE WAVES USING HUYGENS PRINCIPLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.4",
+     "title": "COHERENT AND INCOHERENT ADDITION OF WAVES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.5",
+     "title": "INTERFERENCE OF LIGHT WAVES AND YOUNG’S EXPERIMENT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.6",
+     "title": "DIFFRACTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.7",
+     "title": "POLARISATION",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "points-to-ponder",
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 34,
+    "example": 2,
+    "points-to-ponder": 1,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 1,
+   "equations": 18,
+   "equationsGarbleRisk": 7,
+   "coverage": 1.001,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph203",
+   "book": "leph2",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 11,
+   "title": "Dual Nature of Radiation and Matter",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 16,
+   "sections": [
+    {
+     "number": "11.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.2",
+     "title": "ELECTRON EMISSION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.3",
+     "title": "PHOTOELECTRIC EFFECT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.4",
+     "title": "EXPERIMENTAL STUDY OF PHOTOELECTRIC EFFECT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.5",
+     "title": "PHOTOELECTRIC EFFECT AND WAVE THEORY OF LIGHT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.6",
+     "title": "EINSTEIN’S PHOTOELECTRIC EQUATION: ENERGY QUANTUM OF RADIATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.7",
+     "title": "PARTICLE NATURE OF LIGHT: THE PHOTON",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.8",
+     "title": "WAVE NATURE OF MATTER",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 28,
+    "example": 4,
+    "summary": 4,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 3,
+   "equations": 7,
+   "equationsGarbleRisk": 5,
+   "coverage": 1.0,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph204",
+   "book": "leph2",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 12,
+   "title": "Atoms",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 16,
+   "sections": [
+    {
+     "number": "12.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.2",
+     "title": "AAA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.3",
+     "title": "ATOMIC SPECTRA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.4",
+     "title": "BOHR MODEL OF THE HYDROGEN ATOM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.5",
+     "title": "THE LINE SPECTRA OF THE HYDROGEN ATOM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.6",
+     "title": "DE BROGLIE’S EXPLANATION OF BOHR’S SECOND POSTULATE OF QUANTISATION",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 23,
+    "example": 6,
+    "summary": 3,
+    "points-to-ponder": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 1,
+   "equations": 13,
+   "equationsGarbleRisk": 6,
+   "coverage": 1.004,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph205",
+   "book": "leph2",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 13,
+   "title": "Nuclei",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 17,
+   "sections": [
+    {
+     "number": "13.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.2",
+     "title": "ATOMIC MASSES AND COMPOSITION OF NUCLEUS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.3",
+     "title": "SIZE OF THE NUCLEUS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.4",
+     "title": "MASS-ENERGY AND NUCLEAR BINDING ENERGY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.5",
+     "title": "NUCLEAR FORCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.6",
+     "title": "RADIOACTIVITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.7",
+     "title": "NUCLEAR ENERGY",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 24,
+    "example": 6,
+    "summary": 4,
+    "points-to-ponder": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 1,
+   "equations": 13,
+   "equationsGarbleRisk": 10,
+   "coverage": 1.002,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "leph206",
+   "book": "leph2",
+   "subject": "physics",
+   "class": 12,
+   "chapterNumber": 14,
+   "title": "Semiconductor Electronics: Materials, Devices and Simple Circuits",
+   "bookId": "6af8c836f11e906c3f89d76c",
+   "pages": 21,
+   "sections": [
+    {
+     "number": "14.1",
+     "title": "INTRODUCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.2",
+     "title": "CLASSIFICATION OF METALS, CONDUCTORS AND SEMICONDUCTORS On the basis of conductivity",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.3",
+     "title": "INTRINSIC SEMICONDUCTOR",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.4",
+     "title": "EXTRINSIC SEMICONDUCTOR",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.5",
+     "title": "p-n JUNCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.6",
+     "title": "SEMICONDUCTOR DIODE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.7",
+     "title": "APPLICATION OF JUNCTION DIODE AS A RECTIFIER",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "points-to-ponder",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "prose": 33,
+    "example": 8,
+    "summary": 3,
+    "points-to-ponder": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 2,
+   "equations": 6,
+   "equationsGarbleRisk": 3,
+   "coverage": 1.0,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kech101",
+   "book": "kech1",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 1,
+   "title": "Some Basic Concepts of Chemistry",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 28,
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "importance of chemiStry",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.2",
+     "title": "natUre of matter",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.3",
+     "title": "propertieS of matter anD their meaSUrement",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.4",
+     "title": "Uncertainty in meaSUrement",
+     "uncertainBoundary": true
+    },
+    {
+     "number": "1.5",
+     "title": "l aWS of chemical comBinationS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.6",
+     "title": "Dalton’S atomic theory",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.7",
+     "title": "atomic anD molecUlar maSSeS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.8",
+     "title": "mole concept anD molar maSSeS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.9",
+     "title": "percentaGe compoSition",
+     "uncertainBoundary": true
+    },
+    {
+     "number": "1.10",
+     "title": "Stoichiometry anD Stoichiometric calcUlationS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 14,
+   "passages": {
+    "front": 9,
+    "prose": 58,
+    "example": 6,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 108,
+   "equations": 3,
+   "equationsGarbleRisk": 1,
+   "coverage": 1.006,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kech102",
+   "book": "kech1",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 2,
+   "title": "Structure of Atom",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 45,
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "Discovery of sUb-atomic Particles",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.2",
+     "title": "atomic moDels",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.3",
+     "title": "DeveloPments leaDing to t He boHr’s moDel of atom",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.4",
+     "title": "b oHr’s moDel for Hy Drogen atom",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.5",
+     "title": "toWarDs QUantUm mecHanical moDel of tHe atom",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.6",
+     "title": "QUantUm mecHanical moDel of atom",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 91,
+    "example": 18,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 135,
+   "equations": 32,
+   "equationsGarbleRisk": 7,
+   "coverage": 1.01,
+   "unreadableGlyphs": 1,
+   "needsOcr": false
+  },
+  {
+   "code": "kech103",
+   "book": "kech1",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 3,
+   "title": "Classification of Elements and Periodicity in Properties",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 26,
+   "sections": [
+    {
+     "number": "3.1",
+     "title": "WHy do WE nEEd to Classify ElEmEnts ?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.2",
+     "title": "GEnEsis of PEriodiC ClassifiCation",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.3",
+     "title": "modErn PEriodiC laW and tHE PrEsEnt form of tHE PEriodiC taBlE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.4",
+     "title": "nomEnClatUrE of E lEmEnts WitH atomiC nUmBErs > 100",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.5",
+     "title": "ElECtroniC ConfiGUrations of ElEmEnts and tHE PEriodiC taBlE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.6",
+     "title": "ElECtroniC C onfiGUrat ions and tyPEs of E lEmEnts:",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.7",
+     "title": "PEriodiC trEnds in ProPErtiEs of ElEmEnts",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 38,
+    "example": 10,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 114,
+   "equations": 3,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.012,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kech104",
+   "book": "kech1",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 4,
+   "title": "Chemical Bonding and Molecular Structure",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 36,
+   "sections": [
+    {
+     "number": "4.1",
+     "title": "KÖSSEL-LEWIS APPROACH T O CHEMICAL BONDING",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.2",
+     "title": "IONIC OR ELECTROVALENT BOND",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.3",
+     "title": "BOND PARAMETERS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.4",
+     "title": "THE VALENCE S HELL E LECTRON PAIR REPULSION (VSEPR) THEORY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.5",
+     "title": "VALENCE BOND THEORY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.6",
+     "title": "HYBRIDISATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.7",
+     "title": "MOLECULAR ORBITAL THEORY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.8",
+     "title": "BONDING IN SOME HOMONUCLEAR DIATOMIC MOLECULES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.9",
+     "title": "HYDROGEN BONDING",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 69,
+    "example": 4,
+    "summary": 5
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 97,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.999,
+   "unreadableGlyphs": 35,
+   "needsOcr": false
+  },
+  {
+   "code": "kech105",
+   "book": "kech1",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 5,
+   "title": "Chemical Thermodynamics",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 32,
+   "sections": [
+    {
+     "number": "5.1",
+     "title": "Thermodynamic Terms",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.2",
+     "title": "aPP licaTions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.3",
+     "title": "m easUremenT o F ∆U an d ∆ H: calorimeTry",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.4",
+     "title": "e nThalPy change, ∆rH o F a reacTion – reacTion enThalPy",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.5",
+     "title": "e nThalPies For diFFerenT TyPes oF reacTions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.6",
+     "title": "sPonTaneiTy",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.7",
+     "title": "g iBBs energy change and",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 57,
+    "example": 14,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 47,
+   "equations": 23,
+   "equationsGarbleRisk": 6,
+   "coverage": 1.016,
+   "unreadableGlyphs": 161,
+   "needsOcr": false
+  },
+  {
+   "code": "kech106",
+   "book": "kech1",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 6,
+   "title": "Equilibrium",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 53,
+   "sections": [
+    {
+     "number": "6.1",
+     "title": "EqUilibriUm in PHYS iCAl PrOCESSES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.2",
+     "title": "EQUILIBRIUM IN CHEMICAL PROCESSES – DYNAMIC EQUILIBRIUM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.3",
+     "title": "l AW OF CHE miCAl EqUilibriUm AnD EqUilibriUm COnStAnt",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.4",
+     "title": "HOMOGENEOUS EQUILIBRIA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.5",
+     "title": "HEtErOGEnEOUS EqUilibriA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.6",
+     "title": "APPliCAtiOnS OF E qUilibriUm COnStAntS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.7",
+     "title": "rElAtiOnSHiP bEtWEEn EqUilibriUm COnStAnt K, rEACtiOn qUOtiEnt Q AnD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.8",
+     "title": "FACtOrS AFFECtinG EqUilibriA",
+     "uncertainBoundary": true
+    },
+    {
+     "number": "6.9",
+     "title": "IONIC EQUILIBRIUM IN SOLUTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.10",
+     "title": "ACiDS, bASES AnD SAltS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.11",
+     "title": "iOniZAtiOn OF ACiDS AnD bASES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.12",
+     "title": "bUFFEr SOlUtiOnS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.13",
+     "title": "SOlUbilitY EqUilibriA OF SPArinGlY SOlUblE SAltS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 11,
+   "passages": {
+    "front": 3,
+    "prose": 92,
+    "example": 28,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 70,
+   "equations": 48,
+   "equationsGarbleRisk": 10,
+   "coverage": 0.993,
+   "unreadableGlyphs": 38,
+   "needsOcr": false
+  },
+  {
+   "code": "kech201",
+   "book": "kech2",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 7,
+   "title": "Redox Reactions",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 21,
+   "sections": [
+    {
+     "number": "7.1",
+     "title": "CLASSICAL IDEA OF REDOX REACTIONS –",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.2",
+     "title": "REDOX REACTIONS IN TERMS OF ELECTRON TRANSFER REACTIONS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.3",
+     "title": "OXIDATION NUMBER",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.4",
+     "title": "REDOX REACTIONS AND ELECTRODE PROCESSES",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 36,
+    "example": 10,
+    "summary": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 62,
+   "equations": 63,
+   "equationsGarbleRisk": 1,
+   "coverage": 0.989,
+   "unreadableGlyphs": 10,
+   "needsOcr": false
+  },
+  {
+   "code": "kech202",
+   "book": "kech2",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 8,
+   "title": "Organic Chemistry: Some Basic Principles and Techniques",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 39,
+   "sections": [
+    {
+     "number": "8.1",
+     "title": "general intrOductiOn",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.2",
+     "title": "tetraValence OF carBOn: shaPes OF Organic cOmPOunds",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.3",
+     "title": "structural rePresentatiOns OF Organic cOmPOunds",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.4",
+     "title": "classiFicatiOn OF Organic cOmPOunds",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.5",
+     "title": "nOmenclature OF Organic cOmPOunds",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.6",
+     "title": "isOmerism",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.7",
+     "title": "Fundamental cOncePts in Organic reactiOn mechanism",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.8",
+     "title": "methOds OF PuriFicatiOn OF Organic cOmPOunds",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.9",
+     "title": "qualitatiVe analysis OF Organic cOmPOunds",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.10",
+     "title": "quantitatiVe analysis",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 69,
+    "example": 24,
+    "summary": 9
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 57,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.002,
+   "unreadableGlyphs": 130,
+   "needsOcr": false
+  },
+  {
+   "code": "kech203",
+   "book": "kech2",
+   "subject": "chemistry",
+   "class": 11,
+   "chapterNumber": 9,
+   "title": "Hydrocarbons",
+   "bookId": "6af8c82ef11e906c3f89d769",
+   "pages": 33,
+   "sections": [
+    {
+     "number": "9.1",
+     "title": "CLASSIFICATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.2",
+     "title": "ALKANES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.3",
+     "title": "ALKENES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.4",
+     "title": "ALKYNES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.5",
+     "title": "AROMATIC HYDROCARBON",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.6",
+     "title": "CARCINOGENICITY AND TOXICITY",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 53,
+    "example": 14,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 77,
+   "equations": 82,
+   "equationsGarbleRisk": 2,
+   "coverage": 1.017,
+   "unreadableGlyphs": 25,
+   "needsOcr": false
+  },
+  {
+   "code": "lech101",
+   "book": "lech1",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 1,
+   "title": "Solutions",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 30,
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "Types of Solutions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.2",
+     "title": "Expressing",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.3",
+     "title": "Solubility",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.4",
+     "title": "Vapour",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.5",
+     "title": "Ideal and Non-",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.6",
+     "title": "Colligative",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.7",
+     "title": "Abnormal Molar Masses",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 42,
+    "example": 13,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 68,
+   "equations": 46,
+   "equationsGarbleRisk": 15,
+   "coverage": 1.002,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lech102",
+   "book": "lech1",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 2,
+   "title": "Electrochemistry",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 30,
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "Electrochemical Cells",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.2",
+     "title": "Galvanic Cells",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.3",
+     "title": "Nernst Equation",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.4",
+     "title": "Conductance",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.5",
+     "title": "Electrolytic Cells and",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.6",
+     "title": "Batteries",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.7",
+     "title": "Fuel Cells",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.8",
+     "title": "Corrosion",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 46,
+    "example": 10,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 61,
+   "equations": 43,
+   "equationsGarbleRisk": 24,
+   "coverage": 1.001,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lech103",
+   "book": "lech1",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 3,
+   "title": "Chemical Kinetics",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 28,
+   "sections": [
+    {
+     "number": "3.1",
+     "title": "Rate of a Chemical",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.2",
+     "title": "Factors Influencing",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.3",
+     "title": "Integrated Rate",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.4",
+     "title": "Temperature",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.5",
+     "title": "Collision Theory of Chemical",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 4,
+    "prose": 29,
+    "example": 10,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 36,
+   "equations": 36,
+   "equationsGarbleRisk": 17,
+   "coverage": 0.997,
+   "unreadableGlyphs": 16,
+   "needsOcr": false
+  },
+  {
+   "code": "lech104",
+   "book": "lech1",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 4,
+   "title": "The d- and f-Block Elements",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 29,
+   "sections": [
+    {
+     "number": "4.1",
+     "title": "Position in the",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.2",
+     "title": "Electronic",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.3",
+     "title": "General",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.4",
+     "title": "The E",
+     "uncertainBoundary": true
+    },
+    {
+     "number": "4.5",
+     "title": "The",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.6",
+     "title": "The Actinoids",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.7",
+     "title": "Some",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 9,
+   "passages": {
+    "front": 5,
+    "prose": 54,
+    "example": 10,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 64,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.017,
+   "unreadableGlyphs": 10,
+   "needsOcr": false
+  },
+  {
+   "code": "lech105",
+   "book": "lech1",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 5,
+   "title": "Coordination Compounds",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 23,
+   "sections": [
+    {
+     "number": "5.1",
+     "title": "Werner’ Werner’Werner’sssss Theory of",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.2",
+     "title": "Definitions of Some Important",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.3",
+     "title": "Nomenclature ofofof",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.4",
+     "title": "Isomerism in",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.5",
+     "title": "Bonding in",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.6",
+     "title": "Bonding in Metal Carbonyls",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.7",
+     "title": "Importance and",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 37,
+    "example": 7,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 53,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.003,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lech201",
+   "book": "lech2",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 6,
+   "title": "Haloalkanes and Haloarenes",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 34,
+   "sections": [
+    {
+     "number": "6.1",
+     "title": "Classification",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.2",
+     "title": "Nomenclature",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.3",
+     "title": "Nature of C-X Bond",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.4",
+     "title": "Methods of",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.5",
+     "title": "Preparation of Haloarenes",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.6",
+     "title": "Physical",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.7",
+     "title": "Chemical Reactions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.8",
+     "title": "Polyhalogen Compounds",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 33,
+    "example": 8,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 51,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.993,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lech202",
+   "book": "lech2",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 7,
+   "title": "Alcohols, Phenols and Ethers",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 34,
+   "sections": [
+    {
+     "number": "7.1",
+     "title": "Classification",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.3",
+     "title": "Structures of",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.4",
+     "title": "Alcohols and Phenols",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.5",
+     "title": "Some",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.6",
+     "title": "Ethers",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [
+    {
+     "number": "7.2",
+     "title": "Nomenclature (a) Alcohols: The common name of an alcohol is derived from the"
+    }
+   ],
+   "missingSectionNumbers": [
+    2
+   ],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 7,
+   "passages": {
+    "front": 3,
+    "prose": 29,
+    "example": 7
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 33,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.003,
+   "unreadableGlyphs": 8,
+   "needsOcr": false
+  },
+  {
+   "code": "lech203",
+   "book": "lech2",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 8,
+   "title": "Aldehydes, Ketones and Carboxylic Acids",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 32,
+   "sections": [
+    {
+     "number": "8.1",
+     "title": "Nomenclature and Structure of Carbonyl Group",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.2",
+     "title": "Preparation of Aldehydes and Ketones",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.3",
+     "title": "Physical",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.4",
+     "title": "Chemical Reactions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.5",
+     "title": "Uses of Aldehydes",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.6",
+     "title": "Nomenclature and Structure of Carboxyl Group",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.7",
+     "title": "Methods of",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.8",
+     "title": "Physical",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.9",
+     "title": "Chemical Reactions",
+     "uncertainBoundary": true
+    },
+    {
+     "number": "8.10",
+     "title": "Uses of",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 5,
+   "passages": {
+    "front": 3,
+    "prose": 28,
+    "example": 5,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 42,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.983,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lech204",
+   "book": "lech2",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 9,
+   "title": "Amines",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 22,
+   "sections": [
+    {
+     "number": "9.1",
+     "title": "Structure of Amines",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.2",
+     "title": "Classification",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.3",
+     "title": "Nomenclature",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.4",
+     "title": "Preparation of Amines",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.5",
+     "title": "Physical",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.6",
+     "title": "Chemical Reactions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.7",
+     "title": "Method of",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.8",
+     "title": "Physical",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.9",
+     "title": "Chemical Reactions",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 23,
+    "example": 4,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 32,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.993,
+   "unreadableGlyphs": 5,
+   "needsOcr": false
+  },
+  {
+   "code": "lech205",
+   "book": "lech2",
+   "subject": "chemistry",
+   "class": 12,
+   "chapterNumber": 10,
+   "title": "Biomolecules",
+   "bookId": "6af8c837f11e906c3f89d76d",
+   "pages": 22,
+   "sections": [
+    {
+     "number": "10.1",
+     "title": "Carbohydrates",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.2",
+     "title": "Proteins",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.3",
+     "title": "Enzymes",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.5",
+     "title": "",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.6",
+     "title": "Hormones",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [
+    {
+     "number": "10.4",
+     "title": "Vitamins"
+    }
+   ],
+   "missingSectionNumbers": [
+    4
+   ],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 4,
+   "passages": {
+    "front": 2,
+    "prose": 35,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 58,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.002,
+   "unreadableGlyphs": 5,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh101",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 1,
+   "title": "Sets",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 23,
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.2",
+     "title": "Sets and their Representations",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.3",
+     "title": "The Empty Set",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.4",
+     "title": "Finite and Infinite Sets",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.5",
+     "title": "Equal Sets",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.6",
+     "title": "Subsets",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.7",
+     "title": "Universal Set",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.8",
+     "title": "Venn Diagrams",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.9",
+     "title": "Operations on Sets",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.10",
+     "title": "Complement of a Set",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 31,
+    "example": 27,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 13,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.973,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh102",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 2,
+   "title": "Relations and Functions",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 19,
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.2",
+     "title": "Cartesian Products of Sets",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.3",
+     "title": "Relations",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.4",
+     "title": "Functions",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 12,
+    "example": 22,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 19,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.949,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh103",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 3,
+   "title": "Trigonometric Functions",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 33,
+   "sections": [
+    {
+     "number": "3.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.2",
+     "title": "Angles",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.3",
+     "title": "Trigonometric Functions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.4",
+     "title": "Trigonometric Functions of Sum and Difference of Two Angles",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 25,
+    "example": 22,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 29,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.986,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh104",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 4,
+   "title": "Complex Numbers and Quadratic Equations",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 13,
+   "sections": [
+    {
+     "number": "4.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.2",
+     "title": "Complex Numbers",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.3",
+     "title": "Algebra of Complex Numbers",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.4",
+     "title": "The Modulus and the Conjugate of a Complex Number",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.5",
+     "title": "Argand Plane and Polar Representation",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 15,
+    "example": 8,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 7,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.909,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh105",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 5,
+   "title": "Linear Inequalities",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 11,
+   "sections": [
+    {
+     "number": "5.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.2",
+     "title": "Inequalities",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.3",
+     "title": "Algebraic Solutions of Linear Inequalities in One Variable and their Graphical Representation",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 9,
+    "example": 13,
+    "summary": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 6,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.918,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh106",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 6,
+   "title": "Permutations and Combinations",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 26,
+   "sections": [
+    {
+     "number": "6.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.2",
+     "title": "Fundamental Principle of Counting",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.3",
+     "title": "Permutations",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.4",
+     "title": "Combinations",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 21,
+    "example": 24,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 8,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.96,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh107",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 7,
+   "title": "Binomial Theorem",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 9,
+   "sections": [
+    {
+     "number": "7.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.2",
+     "title": "Binomial Theorem for Positive Integral Indices",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 10,
+    "example": 4,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 3,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.959,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh108",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 8,
+   "title": "Sequences and Series",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 16,
+   "sections": [
+    {
+     "number": "8.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.2",
+     "title": "Sequences",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.3",
+     "title": "Series",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.4",
+     "title": "Geometric Progression (G . P.)",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.5",
+     "title": "Relationship Between A.M. and G.M.",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 13,
+    "example": 12,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 5,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.885,
+   "unreadableGlyphs": 3,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh109",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 9,
+   "title": "Straight Lines",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 25,
+   "sections": [
+    {
+     "number": "9.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.2",
+     "title": "Slope of a Line",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.3",
+     "title": "Various Forms of the Equation of a Line",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.4",
+     "title": "Distance of a Point From a Line",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 18,
+    "example": 16,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 11,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.905,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh110",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 10,
+   "title": "Conic Sections",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 32,
+   "sections": [
+    {
+     "number": "10.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.2",
+     "title": "Sections of a Cone",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.3",
+     "title": "Circle",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.4",
+     "title": "Parabola",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.5",
+     "title": "",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.6",
+     "title": "Hyperbola",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 25,
+    "example": 19,
+    "summary": 5
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 17,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.955,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh111",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 11,
+   "title": "Introduction to Three Dimensional Geometry",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 9,
+   "sections": [
+    {
+     "number": "11.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.2",
+     "title": "Coordinate Axes and Coordinate Planes in Three Dimensional Space",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.3",
+     "title": "Coordinates of a Point in Space",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.4",
+     "title": "Distance between Two Points",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 8,
+    "example": 9,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 1,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.957,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh112",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 12,
+   "title": "Limits and Derivatives",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 40,
+   "sections": [
+    {
+     "number": "12.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.2",
+     "title": "Intuitive Idea of Derivatives",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.3",
+     "title": "Limits",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.4",
+     "title": "Limits of Trigonometric Functions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.5",
+     "title": "Derivatives",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 27,
+    "example": 32,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 10,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.005,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh113",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 13,
+   "title": "Statistics",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 32,
+   "sections": [
+    {
+     "number": "13.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.2",
+     "title": "Measures of Dispersion",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.3",
+     "title": "Range",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.4",
+     "title": "Mean Deviation",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.5",
+     "title": "Variance and Standard Deviation",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 24,
+    "example": 14,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 27,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.976,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kemh114",
+   "book": "kemh1",
+   "subject": "mathematics",
+   "class": 11,
+   "chapterNumber": 14,
+   "title": "Probability",
+   "bookId": "6af8c82ff11e906c3f89d76a",
+   "pages": 25,
+   "sections": [
+    {
+     "number": "14.1",
+     "title": "Event",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.2",
+     "title": "Axiomatic Approach to Probability",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 21,
+    "example": 12,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 13,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.951,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh101",
+   "book": "lemh1",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 1,
+   "title": "Relations and Functions",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 17,
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.2",
+     "title": "Types of Relations",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.3",
+     "title": "Types of Functions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.4",
+     "title": "Composition of Functions and Invertible Function",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 12,
+    "example": 26,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 10,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.974,
+   "unreadableGlyphs": 1,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh102",
+   "book": "lemh1",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 2,
+   "title": "Inverse Trigonometric Functions",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 16,
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.2",
+     "title": "Basic Concepts",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.3",
+     "title": "Properties of Inverse Trigonometric Functions",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 12,
+    "example": 6,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 2,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.954,
+   "unreadableGlyphs": 1,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh103",
+   "book": "lemh1",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 3,
+   "title": "Matrices",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 42,
+   "sections": [
+    {
+     "number": "3.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.2",
+     "title": "Matrix",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.3",
+     "title": "Types of Matrices",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.4",
+     "title": "Operations on Matrices",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.5",
+     "title": "Transpose of a Matrix",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.6",
+     "title": "Symmetric and Skew Symmetric Matrices",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.7",
+     "title": "Invertible Matrices",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 38,
+    "example": 25,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 38,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.983,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh104",
+   "book": "lemh1",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 4,
+   "title": "Determinants",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 28,
+   "sections": [
+    {
+     "number": "4.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.2",
+     "title": "Determinant",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.3",
+     "title": "Area of a Triangle",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.4",
+     "title": "Minors and Cofactors",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.5",
+     "title": "Adjoint and Inverse of a Matrix",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.6",
+     "title": "Applications of Determinants and Matrices",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 22,
+    "example": 19,
+    "summary": 5
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 22,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.998,
+   "unreadableGlyphs": 10,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh105",
+   "book": "lemh1",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 5,
+   "title": "Continuity and Differentiability",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 43,
+   "sections": [
+    {
+     "number": "5.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.2",
+     "title": "Continuity",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.3",
+     "title": "Differentiability",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.4",
+     "title": "Exponential and Logarithmic Functions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.5",
+     "title": "Logarithmic Differentiation",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.6",
+     "title": "Derivatives of Functions in Parametric Forms",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.7",
+     "title": "Second Order Derivative",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 28,
+    "example": 43,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 25,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.989,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh106",
+   "book": "lemh1",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 6,
+   "title": "Application of Derivatives",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 40,
+   "sections": [
+    {
+     "number": "6.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.2",
+     "title": "Rate of Change of Quantities",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.3",
+     "title": "Increasing and Decreasing Functions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.4",
+     "title": "Maxima and Minima",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 23,
+    "example": 37,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 22,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.965,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh201",
+   "book": "lemh2",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 7,
+   "title": "Integrals",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 67,
+   "sections": [
+    {
+     "number": "7.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.2",
+     "title": "Integration as an Inverse Process of Differentiation",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.3",
+     "title": "Methods of Integration",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.4",
+     "title": "Integrals of Some Particular Functions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.5",
+     "title": "Integration by Partial Fractions",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.6",
+     "title": "Integration by Parts",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.7",
+     "title": "Definite Integral",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.8",
+     "title": "Fundamental Theorem of Calculus",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.9",
+     "title": "Evaluation of Definite Integrals by Substitution",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.10",
+     "title": "Some Properties of Definite Integrals",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 46,
+    "example": 42,
+    "summary": 7
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 39,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.007,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh202",
+   "book": "lemh2",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 8,
+   "title": "Application of Integrals",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 8,
+   "sections": [
+    {
+     "number": "8.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.2",
+     "title": "Area under Simple Curves",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 3,
+    "example": 4,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 3,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.952,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh203",
+   "book": "lemh2",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 9,
+   "title": "Differential Equations",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 38,
+   "sections": [
+    {
+     "number": "9.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.2",
+     "title": "Basic Concepts",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.3",
+     "title": "General and Particular Solutions of a Differential Equation",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.4",
+     "title": "Methods of Solving First Order, First Degree Differential Equations",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 19,
+    "example": 22,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 3,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.959,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh204",
+   "book": "lemh2",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 10,
+   "title": "Vector Algebra",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 39,
+   "sections": [
+    {
+     "number": "10.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.2",
+     "title": "Some Basic Concepts",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.3",
+     "title": "Types of Vectors",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.4",
+     "title": "Addition of Vectors",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.5",
+     "title": "Multiplication of a Vector by a Scalar",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.6",
+     "title": "Product of Two Vectors",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 29,
+    "example": 30,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 30,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.945,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh205",
+   "book": "lemh2",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 11,
+   "title": "Three Dimensional Geometry",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 17,
+   "sections": [
+    {
+     "number": "11.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.2",
+     "title": "Direction Cosines and Direction Ratios of a Line",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.3",
+     "title": "Equation of a Line in Space",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.4",
+     "title": "Angle between Two Lines",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.5",
+     "title": "Shortest Distance between Two Lines",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 18,
+    "example": 10,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 10,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.978,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh206",
+   "book": "lemh2",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 12,
+   "title": "Linear Programming",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 12,
+   "sections": [
+    {
+     "number": "12.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.2",
+     "title": "Linear Programming Problem and its Mathematical Formulation",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 12,
+    "example": 5,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 49,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.001,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lemh207",
+   "book": "lemh2",
+   "subject": "mathematics",
+   "class": 12,
+   "chapterNumber": 13,
+   "title": "Probability",
+   "bookId": "6af8c838f11e906c3f89d76e",
+   "pages": 33,
+   "sections": [
+    {
+     "number": "13.1",
+     "title": "Introduction",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.2",
+     "title": "Conditional Probability",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.3",
+     "title": "Multiplication Theorem on Probability",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.4",
+     "title": "Independent Events",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.5",
+     "title": "Bayes' Theorem",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 21,
+    "example": 24,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 13,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.952,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo101",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 1,
+   "title": "The Living World",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 9,
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "DIVERSITY IN THE LIVING WORLD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.2",
+     "title": "TAXONOMIC CATEGORIES",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 15,
+    "summary": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 23,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.005,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo102",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 2,
+   "title": "Biological Classification",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 13,
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "KINGDOM MONERA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.2",
+     "title": "KINGDOM PROTISTA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.3",
+     "title": "KINGDOM FUNGI",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.4",
+     "title": "KINGDOM PLANTAE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.5",
+     "title": "KINGDOM ANIMALIA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.6",
+     "title": "VIRUSES, VIROIDS, PRIONS AND LICHENS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 5,
+    "prose": 20,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 27,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.996,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo103",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 3,
+   "title": "Plant Kingdom",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 14,
+   "sections": [
+    {
+     "number": "3.1",
+     "title": "ALGAE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.2",
+     "title": "BRYOPHYTES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.3",
+     "title": "PTERIDOPHYTES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.4",
+     "title": "GYMNOSPERMS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.5",
+     "title": "ANGIOSPERMS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 15,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 52,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.006,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo104",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 4,
+   "title": "Animal Kingdom",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 18,
+   "sections": [
+    {
+     "number": "4.1",
+     "title": "BASIS OF CLASSIFICATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.2",
+     "title": "CLASSIFICATION OF ANIMALS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 29,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 103,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.99,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo105",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 5,
+   "title": "Morphology of Flowering Plants",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 16,
+   "sections": [
+    {
+     "number": "5.1",
+     "title": "THE ROOT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.2",
+     "title": "THE STEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.3",
+     "title": "THE LEAF",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.4",
+     "title": "THE INFLORESCENCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.5",
+     "title": "THE FLOWER",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.6",
+     "title": "THE FRUIT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.7",
+     "title": "THE SEED",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.8",
+     "title": "SEMI-TECHNICAL DESCRIPTION OF A TYPICAL FLOWERING PLANT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.9",
+     "title": "SOLANACEAE",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 20,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 113,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.994,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo106",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 6,
+   "title": "Anatomy of Flowering Plants",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 8,
+   "sections": [
+    {
+     "number": "6.1",
+     "title": "THE TISSUE SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.2",
+     "title": "ANATOMY OF DICOTYLEDONOUS AND MONOCOTYLEDONOUS PLANTS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 12,
+    "summary": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 37,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.988,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo107",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 7,
+   "title": "Structural Organisation in Animals",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 6,
+   "sections": [
+    {
+     "number": "7.1",
+     "title": "ORGAN AND ORGAN SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.2",
+     "title": "FROGS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 9,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 3,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.005,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo108",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 8,
+   "title": "Cell: The Unit of Life",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 19,
+   "sections": [
+    {
+     "number": "8.1",
+     "title": "WHAT IS A CELL?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.2",
+     "title": "CELL THEORY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.3",
+     "title": "AN OVERVIEW OF CELL",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.4",
+     "title": "PROKARYOTIC CELLS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.5",
+     "title": "EUKARYOTIC CELLS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 26,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 56,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.002,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo109",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 9,
+   "title": "Biomolecules",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 16,
+   "sections": [
+    {
+     "number": "9.1",
+     "title": "HOW TO ANALYSE CHEMICAL COMPOSITION?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.2",
+     "title": "PRIMARY AND SECONDARY METABOLITES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.3",
+     "title": "BIOMACROMOLECULES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.4",
+     "title": "PROTEINS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.5",
+     "title": "POLYSACCHARIDES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.6",
+     "title": "NUCLEIC ACIDS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.7",
+     "title": "STRUCTURE OF PROTEINS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.8",
+     "title": "ENZYMES",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 24,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 26,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.001,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo110",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 10,
+   "title": "Cell Cycle and Cell Division",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 11,
+   "sections": [
+    {
+     "number": "10.1",
+     "title": "CELL CYCLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.2",
+     "title": "M PHASE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.3",
+     "title": "Significance of Mitosis",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.4",
+     "title": "MEIOSIS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.5",
+     "title": "SIGNIFICANCE OF MEIOSIS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 18,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 28,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.999,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo111",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 11,
+   "title": "Photosynthesis in Higher Plants",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 22,
+   "sections": [
+    {
+     "number": "11.1",
+     "title": "WHAT DO WE KNOW?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.2",
+     "title": "EARLY EXPERIMENTS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.3",
+     "title": "WHERE DOES PHOTOSYNTHESIS TAKE PLACE?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.4",
+     "title": "HOW MANY TYPES OF PIGMENTS ARE INVOLVED IN PHOTOSYNTHESIS?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.5",
+     "title": "WHAT IS LIGHT REACTION?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.6",
+     "title": "THE ELECTRON TRANSPORT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.7",
+     "title": "WHERE ARE THE ATP AND NADPH USED?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.8",
+     "title": "THE C4 PATHWAY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.9",
+     "title": "PHOTORESPIRATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "11.10",
+     "title": "FACTORS AFFECTING PHOTOSYNTHESIS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 34,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 39,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.998,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo112",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 12,
+   "title": "Respiration in Plants",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 13,
+   "sections": [
+    {
+     "number": "12.1",
+     "title": "DO PLANTS BREATHE?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.2",
+     "title": "GLYCOLYSIS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.3",
+     "title": "FERMENTATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.4",
+     "title": "AEROBIC RESPIRATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.5",
+     "title": "THE RESPIRATORY BALANCE SHEET",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.6",
+     "title": "AMPHIBOLIC PATHWAY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.7",
+     "title": "RESPIRATORY QUOTIENT",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 20,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 9,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.001,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo113",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 13,
+   "title": "Plant Growth and Development",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 15,
+   "sections": [
+    {
+     "number": "13.1",
+     "title": "GROWTH",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.2",
+     "title": "DIFFERENTIATION, DEDIFFERENTIATION AND REDIFFERENTIATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.3",
+     "title": "DEVELOPMENT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.4",
+     "title": "PLANT GROWTH REGULATORS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 20,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 8,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.0,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo114",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 14,
+   "title": "Breathing and Exchange of Gases",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 12,
+   "sections": [
+    {
+     "number": "14.1",
+     "title": "RESPIRATORY ORGANS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.2",
+     "title": "MECHANISM OF BREATHING",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.3",
+     "title": "EXCHANGE OF GASES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.4",
+     "title": "TRANSPORT OF GASES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.5",
+     "title": "REGULATION OF RESPIRATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "14.6",
+     "title": "DISORDERS OF RESPIRATORY SYSTEM",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 14,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 31,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.003,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo115",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 15,
+   "title": "Body Fluids and Circulation",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 12,
+   "sections": [
+    {
+     "number": "15.1",
+     "title": "BLOOD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "15.2",
+     "title": "LYMPH (TISSUE FLUID)",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "15.3",
+     "title": "CIRCULATORY PATHWAYS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "15.4",
+     "title": "DOUBLE CIRCULATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "15.5",
+     "title": "REGULATION OF CARDIAC ACTIVITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "15.6",
+     "title": "DISORDERS OF CIRCULATORY SYSTEM",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 21,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 31,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.0,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo116",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 16,
+   "title": "Excretory Products and their Elimination",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 12,
+   "sections": [
+    {
+     "number": "16.1",
+     "title": "HUMAN EXCRETORY SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "16.2",
+     "title": "URINE FORMATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "16.3",
+     "title": "FUNCTION OF THE TUBULES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "16.4",
+     "title": "MECHANISM OF CONCENTRATION OF THE FILTRATE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "16.5",
+     "title": "REGULATION OF KIDNEY FUNCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "16.6",
+     "title": "MICTURITION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "16.7",
+     "title": "ROLE OF OTHER ORGANS IN EXCRETION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "16.8",
+     "title": "DISORDERS OF THE EXCRETORY SYSTEM",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 15,
+    "summary": 4
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 26,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.002,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo117",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 17,
+   "title": "Locomotion and Movement",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 13,
+   "sections": [
+    {
+     "number": "17.1",
+     "title": "TYPES OF MOVEMENT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "17.2",
+     "title": "MUSCLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "17.3",
+     "title": "SKELETAL SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "17.4",
+     "title": "JOINTS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "17.5",
+     "title": "DISORDERS OF MUSCULAR AND SKELETAL SYSTEM",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 15,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 34,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.006,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo118",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 18,
+   "title": "Neural Control and Coordination",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 9,
+   "sections": [
+    {
+     "number": "18.1",
+     "title": "NEURAL SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "18.2",
+     "title": "HUMAN NEURAL SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "18.3",
+     "title": "NEURON AS STRUCTURAL AND FUNCTIONAL UNIT OF NEURAL SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "18.4",
+     "title": "CENTRAL NEURAL SYSTEM",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 14,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 53,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.997,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "kebo119",
+   "book": "kebo1",
+   "subject": "biology",
+   "class": 11,
+   "chapterNumber": 19,
+   "title": "Chemical Coordination and Integration",
+   "bookId": "6af8c834f11e906c3f89d76b",
+   "pages": 14,
+   "sections": [
+    {
+     "number": "19.1",
+     "title": "ENDOCRINE GLANDS AND HORMONES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "19.2",
+     "title": "HUMAN ENDOCRINE SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "19.3",
+     "title": "HORMONES OF HEART, KIDNEY AND GASTROINTESTINAL TRACT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "19.4",
+     "title": "MECHANISM OF HORMONE ACTION",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 17,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 83,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.999,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo101",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 1,
+   "title": "Sexual Reproduction in Flowering Plants",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 25,
+   "sections": [
+    {
+     "number": "1.1",
+     "title": "FLOWER – A FASCINATING ORGAN OF ANGIOSPERMS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.2",
+     "title": "PRE-FER TILISATION: STRUCTURES AND EVENTS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.3",
+     "title": "DOUBLE FERTILISATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "1.4",
+     "title": "POST-FERTILISATION : STRUCTURES AND EVENTS",
+     "uncertainBoundary": true
+    },
+    {
+     "number": "1.5",
+     "title": "APOMIXIS AND POLYEMBRYONY",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 6,
+   "passages": {
+    "front": 3,
+    "prose": 33,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 112,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.002,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo102",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 2,
+   "title": "Human Reproduction",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 15,
+   "sections": [
+    {
+     "number": "2.1",
+     "title": "THE MALE REPRODUCTIVE SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.2",
+     "title": "THE FEMALE REPRODUCTIVE SYSTEM",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.4",
+     "title": "MENSTRUAL CYCLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.5",
+     "title": "FERTILISATION AND IMPLANTATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.6",
+     "title": "PREGNANCY AND EMBRYONIC DEVELOPMENT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "2.7",
+     "title": "PARTURITION AND LACTATION",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [
+    3
+   ],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 8,
+   "passages": {
+    "front": 1,
+    "prose": 20,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 89,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.006,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo103",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 3,
+   "title": "Reproductive Health",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 10,
+   "sections": [
+    {
+     "number": "3.1",
+     "title": "REPRODUCTIVE HEALTH – PROBLEMS AND STRATEGIES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.2",
+     "title": "POPULATION STABILISATION AND BIRTH CONTROL",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.3",
+     "title": "MEDICAL TERMINATION OF PREGNANCY (MTP)",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.4",
+     "title": "SEXUALLY TRANSMITTED INFECTIONS (STIS)",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "3.5",
+     "title": "INFERTILITY",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 17,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 27,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.003,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo104",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 4,
+   "title": "Principles of Inheritance and Variation",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 28,
+   "sections": [
+    {
+     "number": "4.1",
+     "title": "MENDEL ’S LAWS OF INHERITANCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.2",
+     "title": "INHERITANCE OF ONE GENE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.3",
+     "title": "INHERITANCE OF TWO GENES",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.4",
+     "title": "POLYGENIC INHERITANCE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.5",
+     "title": "PLEIOTROPY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.6",
+     "title": "SEX DETERMINATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.7",
+     "title": "MUTATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "4.8",
+     "title": "GENETIC DISORDERS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 4,
+    "prose": 43,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 53,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.003,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo105",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 5,
+   "title": "Molecular Basis of Inheritance",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 31,
+   "sections": [
+    {
+     "number": "5.1",
+     "title": "THE DNA",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.2",
+     "title": "THE SEARCH FOR GENETIC MATERIAL",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.3",
+     "title": "RNA WORLD",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.4",
+     "title": "REPLICATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.5",
+     "title": "TRANSCRIPTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.6",
+     "title": "GENETIC CODE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.7",
+     "title": "TRANSLATION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.8",
+     "title": "REGULATION OF GENE EXPRESSION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.9",
+     "title": "HUMAN GENOME PROJECT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "5.10",
+     "title": "DNA F INGERPRINTING",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 52,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 87,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.998,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo106",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 6,
+   "title": "Evolution",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 17,
+   "sections": [
+    {
+     "number": "6.1",
+     "title": "ORIGIN OF LIFE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.2",
+     "title": "EVOLUTION OF LIFE FORMS – A THEORY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.3",
+     "title": "WHAT ARE THE EVIDENCES FOR EVOLUTION?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.4",
+     "title": "WHAT IS ADAPTIVE RADIATION?",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.5",
+     "title": "BIOLOGICAL EVOLUTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.6",
+     "title": "MECHANISM OF EVOLUTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.7",
+     "title": "HARDY-WEINBERG PRINCIPLE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.8",
+     "title": "A BRIEF ACCOUNT OF EVOLUTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "6.9",
+     "title": "ORIGIN AND EVOLUTION OF MAN",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 25,
+    "summary": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 11,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.974,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo107",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 7,
+   "title": "Human Health and Disease",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 22,
+   "sections": [
+    {
+     "number": "7.1",
+     "title": "COMMON DISEASES IN HUMANS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.2",
+     "title": "IMMUNITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.3",
+     "title": "AIDS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.4",
+     "title": "CANCER",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "7.5",
+     "title": "DRUGS AND ALCOHOL ABUSE",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 4,
+    "prose": 33,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 60,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.001,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo108",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 8,
+   "title": "Microbes in Human Welfare",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 12,
+   "sections": [
+    {
+     "number": "8.1",
+     "title": "MICROBES IN HOUSEHOLD PRODUCTS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.2",
+     "title": "MICROBES IN INDUSTRIAL PRODUCTS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.3",
+     "title": "MICROBES IN SEWAGE TREATMENT",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.4",
+     "title": "MICROBES IN PRODUCTION OF B IOGAS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.5",
+     "title": "MICROBES AS BIOCONTROL AGENTS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "8.6",
+     "title": "MICROBES AS BIOFERTILISERS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 18,
+    "summary": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 18,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.994,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo109",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 9,
+   "title": "Biotechnology: Principles and Processes",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 16,
+   "sections": [
+    {
+     "number": "9.1",
+     "title": "PRINCIPLES OF BIOTECHNOLOGY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.2",
+     "title": "TOOLS OF RECOMBINANT DNA TECHNOLOGY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "9.3",
+     "title": "PROCESSES OF RECOMBINANT DNA TECHNOLOGY",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 23,
+    "summary": 1
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 36,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.996,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo110",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 10,
+   "title": "Biotechnology and its Applications",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 11,
+   "sections": [
+    {
+     "number": "10.1",
+     "title": "B IOTECHNOLOGICAL A PPLICATIONS IN AGRICULTURE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.2",
+     "title": "BIOTECHNOLOGICAL APPLICATIONS IN MEDICINE",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.3",
+     "title": "TRANSGENIC ANIMALS",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "10.4",
+     "title": "ETHICAL ISSUES",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "exercises",
+    "summary"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 18,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 17,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 0.988,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo111",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 11,
+   "title": "Organisms and Populations",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 17,
+   "sections": [
+    {
+     "number": "11.1",
+     "title": "POPULATIONS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 3,
+    "prose": 23,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 13,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.006,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo112",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 12,
+   "title": "Ecosystem",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 11,
+   "sections": [
+    {
+     "number": "12.1",
+     "title": "ECOSYSTEM – STRUCTURE AND FUNCTION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.2",
+     "title": "P RODUCTIVITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.3",
+     "title": "DECOMPOSITION",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.4",
+     "title": "ENERGY FLOW",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "12.5",
+     "title": "ECOLOGICAL PYRAMIDS",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 2,
+    "prose": 13,
+    "summary": 2
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 30,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.003,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  },
+  {
+   "code": "lebo113",
+   "book": "lebo1",
+   "subject": "biology",
+   "class": 12,
+   "chapterNumber": 13,
+   "title": "Biodiversity and Conservation",
+   "bookId": "6af8c83af11e906c3f89d76f",
+   "pages": 13,
+   "sections": [
+    {
+     "number": "13.1",
+     "title": "BIODIVERSITY",
+     "uncertainBoundary": false
+    },
+    {
+     "number": "13.2",
+     "title": "BIODIVERSITY CONSERVATION",
+     "uncertainBoundary": false
+    }
+   ],
+   "unlocatedSections": [],
+   "missingSectionNumbers": [],
+   "backMatter": [
+    "summary",
+    "exercises"
+   ],
+   "unreliableLabels": 0,
+   "passages": {
+    "front": 1,
+    "prose": 20,
+    "summary": 3
+   },
+   "sectionsWithoutPassages": [],
+   "bold": 8,
+   "equations": 0,
+   "equationsGarbleRisk": 0,
+   "coverage": 1.0,
+   "unreadableGlyphs": 0,
+   "needsOcr": false
+  }
+ ]
+}

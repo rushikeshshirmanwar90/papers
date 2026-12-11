@@ -3,6 +3,7 @@ import { Types } from 'mongoose';
 import { calculate, identity } from './intelligence.mjs';
 import { realStudent, assessmentCopy, practiceCopy, releasedRoom } from './evidence.mjs';
 import { examOf, subjectsFor } from './companion.mjs';
+import { supportsTransactions } from '../transactions.mjs';
 
 const LIMIT = 200, PRACTICE_LIMIT = 1000, CACHE_MS = 5 * 60_000;
 export const digest = value => createHash('sha256').update(JSON.stringify(value, (key, item) => item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.keys(item).sort().map(k => [k, item[k]])) : item)).digest('hex');
@@ -22,16 +23,20 @@ export async function personalProfile(connection, account) {
   const student = realStudent(account), db = connection.db;
   const scope = { studentId: student.studentId, userId: new Types.ObjectId(account.userId), tuitionId: new Types.ObjectId(account.tuitionId), synthetic: false, examVersion: student.examVersion, standard: student.standard };
   const sourceScope = { studentId: scope.userId, tuitionId: scope.tuitionId };
-  const session = await connection.startSession();
+  // A standalone server has no transactions, so there the same reads run
+  // without a snapshot: a write landing between them is seen by the next request.
+  const session = await supportsTransactions(db) ? await connection.startSession() : undefined;
   let result, evidenceHash, refreshed = false;
   try {
-    await session.withTransaction(async () => {
+    const read = async () => {
       const opts = { session, maxTimeMS: 10000 };
       // Sequential operations are intentional: MongoDB transactions do not
       // support parallel operations on a shared session.
       const selfHeads = await db.collection('selfassessments').find({ ...sourceScope, submittedAt: { $type: 'date' } }, { ...opts, projection: { updatedAt: 1, submittedAt: 1 } }).sort({ createdAt: -1, _id: -1 }).limit(LIMIT + 1).toArray();
       const attemptHeads = await db.collection('testattempts').find({ ...sourceScope, submittedAt: { $type: 'date' }, suspendedAt: null }, { ...opts, projection: { testId: 1, submittedAt: 1, rev: 1 } }).sort({ _id: -1 }).limit(LIMIT + 1).toArray();
-      const rooms = await db.collection('testrooms').find({ _id: { $in: attemptHeads.slice(0, LIMIT).map(a => a.testId) }, tuitionId: scope.tuitionId }, { ...opts, projection: { opensAt: 1, closesAt: 1, updatedAt: 1, controlRevision: 1 } }).limit(LIMIT).toArray();
+      // Only the schedule is evidence. controlRevision/updatedAt tick on every
+      // locked read of the room, which would defeat the cache on each request.
+      const rooms = await db.collection('testrooms').find({ _id: { $in: attemptHeads.slice(0, LIMIT).map(a => a.testId) }, tuitionId: scope.tuitionId }, { ...opts, projection: { opensAt: 1, closesAt: 1 } }).limit(LIMIT).toArray();
       const blocked = new Set((await db.collection('testattempts').aggregate([
         { $match: { tuitionId: scope.tuitionId, testId: { $in: rooms.map(t => t._id) }, $or: [{ submittedAt: null }, { suspendedAt: { $ne: null } }] } },
         { $group: { _id: '$testId' } }, { $limit: LIMIT },
@@ -77,8 +82,10 @@ export async function personalProfile(connection, account) {
         truncated: truncated || practice.length > PRACTICE_LIMIT, assessmentLimitPerKind: LIMIT, practiceLimit: PRACTICE_LIMIT,
         examVersionNote: 'Historical records do not store an official examination syllabus version. Unversioned evidence is kept separate.',
         missingSubtopicNote: 'Absent subtopics remain empty; they are not inferred from topic names.' };
-    }, { readConcern: { level: 'snapshot' } });
-  } finally { await session.endSession(); }
+    };
+    if (session) await session.withTransaction(read, { readConcern: { level: 'snapshot' } });
+    else await read();
+  } finally { await session?.endSession(); }
   // Only the AI cache is written. The next request revalidates release metadata
   // even if a concurrent refresh publishes an older cache entry.
   if (refreshed) await db.collection('ai_learning_profiles').updateOne(scope, { $set: { student, data: result, evidenceHash, generatedAt: new Date() } }, { upsert: true });

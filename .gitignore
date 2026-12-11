@@ -54,3 +54,7 @@ backups/
 
 # Local copy of the question images (now hosted on Cloudinary, folder "quest"); ~800 MB
 question_images/
+
+# python (scripts/ncert)
+__pycache__/
+*.pyc

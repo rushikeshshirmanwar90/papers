@@ -14,8 +14,10 @@ export const dynamic = "force-dynamic";
  */
 export const GET = route<{ params: { id: string } }>(async (req, { params }) => {
   const session = await requireUser(req, "tuition", "teacher");
-  const { test } = await testFor(session, params.id);
-  if (!(await resultsReleased(test))) throw new HttpError(409, "Results are available after the test is completed.");
+  // One release decision for testFor, the check and the topic stats: nothing here changes an attempt.
+  const decisions = new Map<string, Promise<boolean>>();
+  const { test } = await testFor(session, params.id, decisions);
+  if (!(await resultsReleased(test, decisions))) throw new HttpError(409, "Results are available after the test is completed.");
   const attempts = await TestAttempt.find({ testId: test._id, submittedAt: { $ne: null } })
     .select("studentId score maxScore answers")
     .lean<{ studentId: Types.ObjectId; score: number; maxScore: number; answers: { index: number; selected: string | null; correct: boolean | null }[] }[]>();
@@ -31,7 +33,7 @@ export const GET = route<{ params: { id: string } }>(async (req, { params }) => 
 
   const stats = await topicStatsByStudent(
     attempts.map((a) => a.studentId),
-    { testIds: [test._id as Types.ObjectId] }
+    { testIds: [test._id as Types.ObjectId], decisions }
   );
   const topics = combine([...stats.values()]).sort((a, b) => a.accuracy - b.accuracy);
 

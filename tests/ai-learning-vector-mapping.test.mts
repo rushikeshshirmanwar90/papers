@@ -65,3 +65,15 @@ test('missing, ambiguous, wrong chapter, unrelated, exercise-only, corrupt and a
     await assert.rejects(retrieveTextbookContext(request, database(rows)), (e: { status?: number }) => e.status === 422);
   }
 });
+
+test('a syllabus topic outside the study plan can be explained only within the student\'s own exam and subjects', async () => {
+  const { syllabusArea } = await import('../src/lib/ai-learning/handler');
+  const node = { version: 'unversioned:JEE', subject: 'Physics', standard: '11' as const, chapter: '1 Motion in a Plane: Vectors', topic: 'Addition and Subtraction of Vectors' };
+  const key = JSON.stringify([node.version, node.subject, node.standard, node.chapter, node.topic, '']);
+  const jee = { examVersion: 'unversioned:JEE' };
+  assert.deepEqual(syllabusArea(key, node, jee), { key, title: 'Addition and Subtraction of Vectors', subject: 'Physics', chapter: node.chapter, topic: node.topic, standard: '11', understanding: null });
+  assert.equal(syllabusArea(key, node, { examVersion: 'unversioned:NEET' }), null, 'another exam\'s node');
+  assert.equal(syllabusArea(key, { ...node, subject: 'Biology' }, jee), null, 'a subject outside JEE');
+  assert.equal(syllabusArea(key, { ...node, version: 'unversioned:NEET', subject: 'Biology' }, jee), null);
+  assert.equal(syllabusArea(key, { ...node, topic: '' }, jee)?.title, node.chapter, 'a whole-chapter node is titled by its chapter');
+});

@@ -31,12 +31,14 @@ export const GET = route(async (req) => {
   const subjects = programSubjects(programOf(user));
   const batch = user.batchId ? ((await Batch.findOne({ _id: user.batchId, tuitionId: session.tuitionId })) as BatchDoc | null) : null;
 
+  // The topic stats already decide every closed test this student submitted; the latest result reuses those decisions.
+  const decisions = new Map<string, Promise<boolean>>();
   const [stats, attempts] = await Promise.all([
-    topicStatsByStudent([user._id as Types.ObjectId]),
+    topicStatsByStudent([user._id as Types.ObjectId], { decisions }),
     TestAttempt.find({ studentId: user._id, submittedAt: { $ne: null } }).sort({ submittedAt: -1 }).limit(20).lean<{ testId: Types.ObjectId; score: number; maxScore: number; submittedAt: Date }[]>(),
   ]);
   // Marks only show once the test has closed.
-  const closedTests = await releasedOnly(await TestRoom.find({ _id: { $in: attempts.map((a) => a.testId) }, closesAt: { $lte: new Date() } }).select("title").lean<{ _id: Types.ObjectId; title: string }[]>());
+  const closedTests = await releasedOnly(await TestRoom.find({ _id: { $in: attempts.map((a) => a.testId) }, closesAt: { $lte: new Date() } }).select("title resultsReleasedAt").lean<{ _id: Types.ObjectId; title: string; resultsReleasedAt?: Date | null }[]>(), decisions);
   const lastAttempt = attempts.find((a) => closedTests.some((t) => String(t._id) === String(a.testId)));
   const myStats = (stats.get(String(user._id)) ?? []).filter((s) => s.level !== "not-enough");
   const lastTest = lastAttempt ? closedTests.find((t) => String(t._id) === String(lastAttempt.testId)) : null;

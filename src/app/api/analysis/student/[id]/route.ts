@@ -29,9 +29,12 @@ export const GET = route<{ params: { id: string } }>(async (req, { params }) => 
   }
 
   const id = student._id as Types.ObjectId;
-  const released = await releasedOnly(await TestRoom.find({ tuitionId: session.tuitionId, closesAt: { $lte: new Date() } }).select("_id").lean<{ _id: Types.ObjectId }[]>());
+  // Only tests this student attempted can count, so only those rooms are locked to decide release.
+  const decisions = new Map<string, Promise<boolean>>();
+  const attempted = await TestAttempt.distinct("testId", { studentId: id });
+  const released = await releasedOnly(await TestRoom.find({ tuitionId: session.tuitionId, closesAt: { $lte: new Date() }, _id: { $in: attempted } }).select("_id resultsReleasedAt").lean<{ _id: Types.ObjectId; resultsReleasedAt?: Date | null }[]>(), decisions);
   const [statsMap, attempts, batch] = await Promise.all([
-    topicStatsByStudent([id]),
+    topicStatsByStudent([id], { decisions }),
     TestAttempt.find({ testId: { $in: released.map(t => t._id) }, studentId: id, submittedAt: { $ne: null } })
       .sort({ submittedAt: -1 })
       .lean<{ testId: Types.ObjectId; score: number; maxScore: number; correctCount: number; wrongCount: number; skippedCount: number; submittedAt: Date }[]>(),

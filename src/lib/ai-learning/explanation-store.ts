@@ -1,0 +1,45 @@
+import { createHash } from 'node:crypto';
+import type { Db } from 'mongodb';
+
+// Explanations kept in MongoDB (pcmb.ai_topic_explanations), so a topic is explained by the model once and
+// then served at once: by the offline batch (scripts/explain-batch.mts, level-neutral) and by any live
+// generation the app makes. A stored explanation is found by what produced it: prompt version, model, mode,
+// the student's level (or neutral), and the exact source passages (their fingerprint) or, for a general
+// explanation, the topic. New source text, a new model or a new prompt therefore never serves an old one.
+// Nothing about the student is stored.
+
+export const EXPLANATIONS = 'ai_topic_explanations';
+export const EXPLANATION_BUILDER = 'quest-explanations-v1';
+
+export type StoreArea = { subject: string; standard?: string; chapter: string; topic: string; title: string };
+export type StoredValue = { mode: string; text: string; sections?: unknown[]; notice: string; generated: true; grounded: boolean; source?: unknown; related?: unknown[] };
+
+export function explanationId(promptVersion: number, model: string, mode: string, level: string | null, fingerprint: string | null, area: StoreArea) {
+  // A grounded explanation depends on its passages, not on which topic label asked for them; a general one on the topic.
+  const subject = fingerprint ? null : [area.subject, area.standard ?? null, area.chapter, area.topic, area.title];
+  return createHash('sha256').update(JSON.stringify([promptVersion, model, mode, level ?? 'neutral', fingerprint ?? 'general', subject])).digest('hex');
+}
+
+/** The stored explanation for the student's level, else the level-neutral one; null when neither exists or the store is unreachable. */
+export async function findExplanation(db: Db, ids: string[]): Promise<StoredValue | null> {
+  try {
+    const found = await db.collection<{ _id: string; value: StoredValue }>(EXPLANATIONS).find({ _id: { $in: ids } }, { projection: { value: 1 }, maxTimeMS: 3000 }).toArray();
+    for (const id of ids) {
+      const hit = found.find(d => d._id === id);
+      if (hit?.value?.text) return hit.value;
+    }
+  } catch { /* the store is an accelerator: without it the model answers as before */ }
+  return null;
+}
+
+/** Keeps a generated explanation; an existing one with the same id is replaced. Failures never reach the student. */
+export async function saveExplanation(db: Db, doc: { id: string; value: StoredValue; promptVersion: number; model: string; level: string | null; fingerprint: string | null; area: StoreArea; exam?: string | null; origin: 'live' | 'batch' }) {
+  try {
+    const { id, ...rest } = doc;
+    await db.collection(EXPLANATIONS).replaceOne(
+      { _id: id as never },
+      { builder: EXPLANATION_BUILDER, ...rest, mode: doc.value.mode, grounded: doc.value.grounded, createdAt: new Date() },
+      { upsert: true },
+    );
+  } catch { /* not kept this time; it is generated again next time */ }
+}

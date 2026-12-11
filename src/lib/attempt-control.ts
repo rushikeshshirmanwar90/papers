@@ -31,7 +31,7 @@ export async function controlAttempt(test: TestRoomDoc, actor: Session, body: Re
       if (previous.action !== action || previous.minutes !== minutes || String(previous.teacherId) !== actor.userId) throw new HttpError(409, 'Request ID was already used.');
       return attempt;
     }
-    if (fresh.manuallyEndedAt || attempt.submittedAt) return new HttpError(409, 'This attempt has ended.');
+    if (fresh.manuallyEndedAt || fresh.resultsReleasedAt || attempt.submittedAt) return new HttpError(409, 'This attempt has ended.');
     const now = new Date();
     const oldDeadline = deadlineOf(fresh, attempt);
     if (action === 'extend' && (attempt.suspendedAt || oldDeadline <= now)) return new HttpError(409, 'Only an active, unexpired attempt can be extended.');

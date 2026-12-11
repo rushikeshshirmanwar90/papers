@@ -3,7 +3,7 @@ import { VISIBILITY_GRACE_MS } from "@/lib/exam-visibility-policy";
 import { claimStart, requireTestAccess } from '@/lib/test-access';
 import type { ClientSession } from "mongoose";
 import { withTestLock } from "@/lib/test-lock";
-import { completionReleased } from "@/lib/test-completion";
+import { releaseDecision, type ReleaseDecisions } from "@/lib/test-completion";
 import { testEngagement } from "@/lib/engagement/rules";
 import type { Session } from "@/lib/auth";
 import { HttpError } from "@/lib/http";
@@ -29,10 +29,11 @@ export function deadlineOf(test: TestRoomDoc, attempt: Pick<TestAttemptDoc, "sta
   return new Date(test.manuallyEndedAt ? Math.min(effective, test.manuallyEndedAt.getTime()) : effective);
 }
 
-/** Answers, correctness flags and solutions are released once the test has closed, not when one student submits. */
-export const resultsReleased = (test: TestRoomDoc) =>
+/** Answers, correctness flags and solutions are released once the test has closed, not when one student submits.
+ * Pass the request's `decisions` only on read paths with no attempt mutation in between (see ReleaseDecisions). */
+export const resultsReleased = (test: TestRoomDoc, decisions?: ReleaseDecisions) =>
   test.opensAt.getTime() <= Date.now() && test.closesAt?.getTime() <= Date.now()
-    ? completionReleased(test) : Promise.resolve(false);
+    ? releaseDecision(test, decisions) : Promise.resolve(false);
 
 const expired = (test: TestRoomDoc, attempt: Pick<TestAttemptDoc, "startedAt" | "individualDeadline" | "suspendedAt">, now = Date.now()) =>
   !!test.manuallyEndedAt || (!attempt.suspendedAt && now >= deadlineOf(test, attempt).getTime());
@@ -119,7 +120,8 @@ export async function startAttempt(test: TestRoomDoc, session: Session, visibili
       return previous;
     }
     if (fresh.opensAt.getTime() > Date.now()) throw new HttpError(400, "This test hasn't opened yet.");
-    if (fresh.manuallyEndedAt || fresh.closesAt.getTime() <= Date.now()) throw new HttpError(400, "This test has closed.");
+    // A released room stays closed even if this server's clock says otherwise.
+    if (fresh.manuallyEndedAt || fresh.resultsReleasedAt || fresh.closesAt.getTime() <= Date.now()) throw new HttpError(400, "This test has closed.");
     await requireTestAccess(fresh, session);
     await claimStart(fresh, session, dbSession);
     const [created] = await TestAttempt.create([{
@@ -250,9 +252,9 @@ export async function recordEvent(test: TestRoomDoc, attempt: TestAttemptDoc, bo
 }
 
 /** What the student sees of their attempt. */
-export async function attemptOut(test: TestRoomDoc, attempt: TestAttemptDoc | null) {
+export async function attemptOut(test: TestRoomDoc, attempt: TestAttemptDoc | null, decisions?: ReleaseDecisions) {
   if (!attempt) return null;
-  const reveal = !!attempt.submittedAt && await resultsReleased(test);
+  const reveal = !!attempt.submittedAt && await resultsReleased(test, decisions);
   return {
     id: String(attempt._id),
     revision: attempt.rev ?? 0,

@@ -41,14 +41,14 @@ export const GET = route(async (req) => {
   const summaries = await testSummaries(tests);
   if (session.role !== "student") return { tests: summaries };
 
-  // A student also sees where they are with each test.
+  // A student also sees where they are with each test. The same attempts answer accessOf's "has an attempt" check.
   const attempts = await TestAttempt.find({ studentId: session.user._id, testId: { $in: tests.map((t) => t._id) } })
     .select("testId score submittedAt suspendedAt")
     .lean<{ testId: Types.ObjectId; score: number; submittedAt: Date | null; suspendedAt?: Date | null }[]>();
   return {
     tests: await Promise.all(summaries.map(async (t, index) => {
-      const access = await accessOf(tests[index], session);
       const a = attempts.find((x) => String(x.testId) === t.id);
+      const access = await accessOf(tests[index], session, !!a);
       return { ...t, ...(hasManagedAccess(tests[index]) && !access.allowed ? { averageScore: null, started: 0, submitted: 0, batchStudents: 0 } : {}), access, mine: a ? { state: a.submittedAt ? "submitted" : a.suspendedAt ? "suspended" : "in-progress", score: a.submittedAt && t.status === "closed" ? a.score : null } : null };
     })),
   };

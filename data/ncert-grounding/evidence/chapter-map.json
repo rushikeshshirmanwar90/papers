@@ -1,0 +1,1849 @@
+[
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Anatomy of Flowering Plants",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "kebo106",
+    "name": "Anatomy of Flowering Plants",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Animal Kingdom",
+  "nodes": 20,
+  "ncert": [
+   {
+    "code": "kebo104",
+    "name": "Animal Kingdom",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Biological Classification",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "kebo102",
+    "name": "Biological Classification",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Biomolecules",
+  "nodes": 13,
+  "ncert": [
+   {
+    "code": "kebo109",
+    "name": "Biomolecules",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Body Fluids and Circulation",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "kebo115",
+    "name": "Body Fluids and Circulation",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Breathing and Exchange of Gases",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "kebo114",
+    "name": "Breathing and Exchange of Gases",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Cell Cycle and Cell Division",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "kebo110",
+    "name": "Cell Cycle and Cell Division",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Cell: The Unit of Life",
+  "nodes": 16,
+  "ncert": [
+   {
+    "code": "kebo108",
+    "name": "Cell: The Unit of Life",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Chemical Coordination and Integration",
+  "nodes": 14,
+  "ncert": [
+   {
+    "code": "kebo119",
+    "name": "Chemical Coordination and Integration",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Digestion and Absorption",
+  "nodes": 7,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Excretory Products and their Elimination",
+  "nodes": 11,
+  "ncert": [
+   {
+    "code": "kebo116",
+    "name": "Excretory Products and their Elimination",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Locomotion and Movement",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "kebo117",
+    "name": "Locomotion and Movement",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Mineral Nutrition",
+  "nodes": 9,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Morphology of Flowering Plants",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "kebo105",
+    "name": "Morphology of Flowering Plants",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Neural Control and Coordination",
+  "nodes": 11,
+  "ncert": [
+   {
+    "code": "kebo118",
+    "name": "Neural Control and Coordination",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Photosynthesis in Higher Plants",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "kebo111",
+    "name": "Photosynthesis in Higher Plants",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Plant Growth and Development",
+  "nodes": 12,
+  "ncert": [
+   {
+    "code": "kebo113",
+    "name": "Plant Growth and Development",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Plant Kingdom",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "kebo103",
+    "name": "Plant Kingdom",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Respiration in Plants",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "kebo112",
+    "name": "Respiration in Plants",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Structural Organisation in Animals",
+  "nodes": 11,
+  "ncert": [
+   {
+    "code": "kebo107",
+    "name": "Structural Organisation in Animals",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "The Living World",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "kebo101",
+    "name": "The Living World",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "11th",
+  "chapter": "Transport in Plants",
+  "nodes": 8,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Biodiversity and Conservation",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "lebo113",
+    "name": "Biodiversity and Conservation",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Biotechnology and its Applications",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "lebo110",
+    "name": "Biotechnology and its Applications",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Biotechnology: Principles and Processes",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "lebo109",
+    "name": "Biotechnology: Principles and Processes",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Ecosystem",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "lebo112",
+    "name": "Ecosystem",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Environmental Issues",
+  "nodes": 8,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Evolution",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "lebo106",
+    "name": "Evolution",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Human Health and Disease",
+  "nodes": 12,
+  "ncert": [
+   {
+    "code": "lebo107",
+    "name": "Human Health and Disease",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Human Reproduction",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "lebo102",
+    "name": "Human Reproduction",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Microbes in Human Welfare",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "lebo108",
+    "name": "Microbes in Human Welfare",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Molecular Basis of Inheritance",
+  "nodes": 11,
+  "ncert": [
+   {
+    "code": "lebo105",
+    "name": "Molecular Basis of Inheritance",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Organisms and Populations",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "lebo111",
+    "name": "Organisms and Populations",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Principles of Inheritance and Variation",
+  "nodes": 17,
+  "ncert": [
+   {
+    "code": "lebo104",
+    "name": "Principles of Inheritance and Variation",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Reproduction in Organisms",
+  "nodes": 3,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Reproductive Health",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "lebo103",
+    "name": "Reproductive Health",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Sexual Reproduction in Flowering Plants",
+  "nodes": 13,
+  "ncert": [
+   {
+    "code": "lebo101",
+    "name": "Sexual Reproduction in Flowering Plants",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Biology",
+  "standard": "12th",
+  "chapter": "Strategies for Enhancement in Food Production",
+  "nodes": 7,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "1 Equilibrium: Chemical Equilibrium",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "kech106",
+    "name": "Equilibrium",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "1 Organic Chemistry: Classification and Nomenclature of Organic Compounds",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "kech202",
+    "name": "Organic Chemistry: Some Basic Principles and Techniques",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "2 Equilibrium: Ionic Equilibrium",
+  "nodes": 11,
+  "ncert": [
+   {
+    "code": "kech106",
+    "name": "Equilibrium",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "2 Organic Chemistry: Isomerism",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "kech202",
+    "name": "Organic Chemistry: Some Basic Principles and Techniques",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "3 Organic Chemistry: Purification and Characterisation",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "kech202",
+    "name": "Organic Chemistry: Some Basic Principles and Techniques",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "4 Organic Chemistry: Reaction Mechanism",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "kech202",
+    "name": "Organic Chemistry: Some Basic Principles and Techniques",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Chemical Bonding and Molecular Structure",
+  "nodes": 13,
+  "ncert": [
+   {
+    "code": "kech104",
+    "name": "Chemical Bonding and Molecular Structure",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Classification of Elements and Periodicity in Properties",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "kech103",
+    "name": "Classification of Elements and Periodicity in Properties",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Environmental Chemistry",
+  "nodes": 1,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Hydrocarbons",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "kech203",
+    "name": "Hydrocarbons",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Hydrogen",
+  "nodes": 4,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Redox Reactions",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "kech201",
+    "name": "Redox Reactions",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Some Basic Concepts of Chemistry",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "kech101",
+    "name": "Some Basic Concepts of Chemistry",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "States of Matter",
+  "nodes": 7,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Structure of Atom",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "kech102",
+    "name": "Structure of Atom",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "Thermodynamics",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "kech105",
+    "name": "Chemical Thermodynamics",
+    "rule": "chapter-terms-contained"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "p-Block Elements (Class 11)",
+  "nodes": 2,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "11th",
+  "chapter": "s-Block Elements",
+  "nodes": 3,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "1 Aldehydes, Ketones and Carboxylic Acids: Aldehydes and Ketones",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "lech203",
+    "name": "Aldehydes, Ketones and Carboxylic Acids",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "2 Aldehydes, Ketones and Carboxylic Acids: Carboxylic Acids and their Derivatives",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "lech203",
+    "name": "Aldehydes, Ketones and Carboxylic Acids",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Alcohols, Phenols and Ethers",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "lech202",
+    "name": "Alcohols, Phenols and Ethers",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Amines",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "lech204",
+    "name": "Amines",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Biomolecules",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "lech205",
+    "name": "Biomolecules",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Chemical Kinetics",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "lech103",
+    "name": "Chemical Kinetics",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Chemistry in Everyday Life",
+  "nodes": 4,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Coordination Compounds",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "lech105",
+    "name": "Coordination Compounds",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Electrochemistry",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "lech102",
+    "name": "Electrochemistry",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "General Principles and Processes of Isolation of Elements",
+  "nodes": 6,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Haloalkanes and Haloarenes",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "lech201",
+    "name": "Haloalkanes and Haloarenes",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Nuclear Chemistry",
+  "nodes": 6,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Polymers",
+  "nodes": 4,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Principles Related to Practical Chemistry",
+  "nodes": 6,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Solid State",
+  "nodes": 7,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Solutions",
+  "nodes": 12,
+  "ncert": [
+   {
+    "code": "lech101",
+    "name": "Solutions",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "Surface Chemistry",
+  "nodes": 4,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "The d- and f-Block Elements",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "lech104",
+    "name": "The d- and f-Block Elements",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Chemistry",
+  "standard": "12th",
+  "chapter": "p-Block Elements (Class 12)",
+  "nodes": 4,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "1 Complex Numbers and Quadratic Equations: Complex Numbers",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "kemh104",
+    "name": "Complex Numbers and Quadratic Equations",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "1 Conic Sections: Circle",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "kemh110",
+    "name": "Conic Sections",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "2 Complex Numbers and Quadratic Equations: Quadratic Equations",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "kemh104",
+    "name": "Complex Numbers and Quadratic Equations",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "2 Conic Sections: Parabola, Ellipse and Hyperbola",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "kemh110",
+    "name": "Conic Sections",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Basic of Logarithms",
+  "nodes": 4,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Binomial Theorem",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "kemh107",
+    "name": "Binomial Theorem",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Exponential and Logarithmic Series",
+  "nodes": 3,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Introduction to Three Dimensional Geometry",
+  "nodes": 3,
+  "ncert": [
+   {
+    "code": "kemh111",
+    "name": "Introduction to Three Dimensional Geometry",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Limits and Derivatives",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "kemh112",
+    "name": "Limits and Derivatives",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Linear Inequalities",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "kemh105",
+    "name": "Linear Inequalities",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Mathematical Reasoning",
+  "nodes": 1,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Mathematical induction",
+  "nodes": 1,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Pair of straight lines",
+  "nodes": 5,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Permutations and Combinations",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "kemh106",
+    "name": "Permutations and Combinations",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Probability",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "kemh114",
+    "name": "Probability",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Rectangular Cartesian Co-ordinates",
+  "nodes": 4,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Relations and Functions",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "kemh102",
+    "name": "Relations and Functions",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Sequences and Series",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "kemh108",
+    "name": "Sequences and Series",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Sets",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "kemh101",
+    "name": "Sets",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Statistics",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "kemh113",
+    "name": "Statistics",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Straight Lines",
+  "nodes": 12,
+  "ncert": [
+   {
+    "code": "kemh109",
+    "name": "Straight Lines",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Trigonometric Functions",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "kemh103",
+    "name": "Trigonometric Functions",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "11th",
+  "chapter": "Trigonometrical Equations",
+  "nodes": 6,
+  "ncert": [],
+  "scope": "deferred"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "1 Integrals: Indefinite Integrals",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "lemh201",
+    "name": "Integrals",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "2 Integrals: Definite Integrals",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "lemh201",
+    "name": "Integrals",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "3-4. Matrices and Determinants",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "lemh103",
+    "name": "Matrices",
+    "rule": "chapter-names-joined"
+   },
+   {
+    "code": "lemh104",
+    "name": "Determinants",
+    "rule": "chapter-names-joined"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Application of Derivatives",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "lemh106",
+    "name": "Application of Derivatives",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Application of Integrals",
+  "nodes": 2,
+  "ncert": [
+   {
+    "code": "lemh202",
+    "name": "Application of Integrals",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Continuity and Differentiability",
+  "nodes": 13,
+  "ncert": [
+   {
+    "code": "lemh105",
+    "name": "Continuity and Differentiability",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Differential Equations",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "lemh203",
+    "name": "Differential Equations",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Inverse Trigonometric Functions",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "lemh102",
+    "name": "Inverse Trigonometric Functions",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Linear Programming",
+  "nodes": 2,
+  "ncert": [
+   {
+    "code": "lemh206",
+    "name": "Linear Programming",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Probability",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "lemh207",
+    "name": "Probability",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Relations and Functions",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "lemh101",
+    "name": "Relations and Functions",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Three Dimensional Geometry",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "lemh205",
+    "name": "Three Dimensional Geometry",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Mathematics",
+  "standard": "12th",
+  "chapter": "Vector Algebra",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "lemh204",
+    "name": "Vector Algebra",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "1 Motion in a Plane: Vectors",
+  "nodes": 5,
+  "ncert": [
+   {
+    "code": "keph103",
+    "name": "Motion in a Plane",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "1 Thermal Properties of Matter: Thermometry, Expansion and Calorimetry",
+  "nodes": 7,
+  "ncert": [
+   {
+    "code": "keph203",
+    "name": "Thermal Properties of Matter",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "2 Motion in a Plane",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "keph103",
+    "name": "Motion in a Plane",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "2 Thermal Properties of Matter: Heat Transfer",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "keph203",
+    "name": "Thermal Properties of Matter",
+    "rule": "chapter-part-of"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Basic Maths",
+  "nodes": 1,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Gravitation",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "keph107",
+    "name": "Gravitation",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Kinetic Theory",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "keph205",
+    "name": "Kinetic Theory",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Laws of Motion",
+  "nodes": 19,
+  "ncert": [
+   {
+    "code": "keph104",
+    "name": "Laws of Motion",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Mechanical Properties of Fluids",
+  "nodes": 18,
+  "ncert": [
+   {
+    "code": "keph202",
+    "name": "Mechanical Properties of Fluids",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Mechanical Properties of Solids",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "keph201",
+    "name": "Mechanical Properties of Solids",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Motion in a Straight Line",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "keph102",
+    "name": "Motion in a Straight Line",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Oscillations",
+  "nodes": 11,
+  "ncert": [
+   {
+    "code": "keph206",
+    "name": "Oscillations",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "System of Particles and Rotational Motion",
+  "nodes": 19,
+  "ncert": [
+   {
+    "code": "keph106",
+    "name": "System of Particles and Rotational Motion",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Thermodynamics",
+  "nodes": 12,
+  "ncert": [
+   {
+    "code": "keph204",
+    "name": "Thermodynamics",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Units and Measurements",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "keph101",
+    "name": "Units and Measurements",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Waves",
+  "nodes": 14,
+  "ncert": [
+   {
+    "code": "keph207",
+    "name": "Waves",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "11th",
+  "chapter": "Work, Energy and Power",
+  "nodes": 13,
+  "ncert": [
+   {
+    "code": "keph105",
+    "name": "Work, Energy and Power",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Alternating Current",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "leph107",
+    "name": "Alternating Current",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Atoms",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "leph204",
+    "name": "Atoms",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Communication",
+  "nodes": 2,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Current Electricity",
+  "nodes": 13,
+  "ncert": [
+   {
+    "code": "leph103",
+    "name": "Current Electricity",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Dual Nature of Radiation and Matter",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "leph203",
+    "name": "Dual Nature of Radiation and Matter",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Electric Charges and Fields",
+  "nodes": 9,
+  "ncert": [
+   {
+    "code": "leph101",
+    "name": "Electric Charges and Fields",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Electromagnetic Induction",
+  "nodes": 14,
+  "ncert": [
+   {
+    "code": "leph106",
+    "name": "Electromagnetic Induction",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Electromagnetic Waves",
+  "nodes": 4,
+  "ncert": [
+   {
+    "code": "leph108",
+    "name": "Electromagnetic Waves",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Electrostatic Potential and Capacitance",
+  "nodes": 15,
+  "ncert": [
+   {
+    "code": "leph102",
+    "name": "Electrostatic Potential and Capacitance",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Magnetism and Matter",
+  "nodes": 8,
+  "ncert": [
+   {
+    "code": "leph105",
+    "name": "Magnetism and Matter",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Moving Charges and Magnetism",
+  "nodes": 11,
+  "ncert": [
+   {
+    "code": "leph104",
+    "name": "Moving Charges and Magnetism",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Nuclei",
+  "nodes": 6,
+  "ncert": [
+   {
+    "code": "leph205",
+    "name": "Nuclei",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Ray Optics and Optical Instruments",
+  "nodes": 19,
+  "ncert": [
+   {
+    "code": "leph201",
+    "name": "Ray Optics and Optical Instruments",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Semiconductor Electronics",
+  "nodes": 10,
+  "ncert": [
+   {
+    "code": "leph206",
+    "name": "Semiconductor Electronics: Materials, Devices and Simple Circuits",
+    "rule": "chapter-short-title-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Universe",
+  "nodes": 1,
+  "ncert": [],
+  "scope": "out-of-syllabus"
+ },
+ {
+  "subject": "Physics",
+  "standard": "12th",
+  "chapter": "Wave Optics",
+  "nodes": 13,
+  "ncert": [
+   {
+    "code": "leph202",
+    "name": "Wave Optics",
+    "rule": "chapter-name-equal"
+   }
+  ],
+  "scope": "in-syllabus"
+ }
+]

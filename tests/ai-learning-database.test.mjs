@@ -44,6 +44,13 @@ test('real Mongo snapshots isolate tenants, invalidate released evidence and pre
     assert.equal(released.evidence.releasedTeacherAttempts, 1);
     assert.equal(released.history.length, 2);
     assert.equal(released.summary.wrong, 1);
+    // withTestLock bumps controlRevision (and updatedAt) on every locked read of the room;
+    // that is not evidence, so it must not force a recomputation of a fresh cache entry.
+    const cachedAt = (await db.collection('ai_learning_profiles').findOne({ studentId: String(studentId) })).generatedAt;
+    await db.collection('testrooms').updateOne({ _id: testId }, { $inc: { controlRevision: 1 }, $set: { updatedAt: new Date() } });
+    const relocked = await personalProfile(connection, account);
+    assert.deepEqual(relocked, released);
+    assert.equal((await db.collection('ai_learning_profiles').findOne({ studentId: String(studentId) })).generatedAt.getTime(), cachedAt.getTime(), 'a room lock tick must not invalidate the AI cache');
     await db.collection('testattempts').updateOne({ studentId: otherStudent }, { $set: { submittedAt: null, suspendedAt: date } });
     const recalled = await personalProfile(connection, account);
     assert.equal(recalled.history.length, 1, 'an otherwise fresh AI cache must not retain recalled results');

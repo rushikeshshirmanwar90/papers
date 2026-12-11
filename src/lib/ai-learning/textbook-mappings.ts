@@ -13,11 +13,19 @@ const vectorFundamentals = {
   concepts: [/\bscalars?\b/i, /\bvectors?\b/i, /\bdirection\b/i, /\bmagnitude\b/i],
 };
 
+const vectorChapters = ['1 Motion in a Plane: Vectors', 'Motion in a Plane: Vectors', 'Motion in a Plane'];
+
+// The same reviews as bank-topic → NCERT-section links for the syllabus
+// mapping import (lib/syllabus-mapping/build.ts ReviewedLink).
+export const reviewedSectionLinks = [
+  { id: vectorFundamentals.id, subject: 'Physics', standard: '11th' as const, chapters: vectorChapters, topic: 'Fundamentals of Vectors', code: 'keph103', sectionNumber: '3.2', reviewedOn: '2026-11-15', source: 'textbook-mappings.ts' },
+];
+
 export function resolveTextbookMapping(request: TextbookRequest) {
   if (!['jee', 'neet'].includes(request.exam.toLowerCase()) || !/^(11|11th)$/.test(request.standard) || request.subject !== 'Physics') return null;
   // An explicit NCERT selector must never be reinterpreted as an internal label.
   if (typeof request.chapter !== 'string' || typeof request.topic !== 'string') return null;
-  if (!['1 Motion in a Plane: Vectors', 'Motion in a Plane: Vectors', 'Motion in a Plane'].includes(request.chapter) || request.topic !== 'Fundamentals of Vectors') return null;
+  if (!vectorChapters.includes(request.chapter) || request.topic !== 'Fundamentals of Vectors') return null;
   if (request.subtopic && request.subtopic !== request.topic) return null;
   return vectorFundamentals;
 }
