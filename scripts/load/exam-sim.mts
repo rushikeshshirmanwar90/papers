@@ -17,6 +17,8 @@
 // Options (defaults in brackets):
 //   --students 100   --minutes 5 (writing time)   --ramp 10 (s over which they start)
 //   --heartbeat 2    --status 5    --answer 20 (s between each, per student)
+//   --app-2e         the app after plan step 2e: heartbeat 5 s, and the status poll
+//                    skipped while a heartbeat answered in the last 6 s
 //   --questions 60   --question-chars 600 (question text; the solution is twice that)
 //   --stats a,b      docker containers to sample CPU and memory from
 //   --out file.json  the full report   --keep  leave the seeded data in the database
@@ -66,7 +68,8 @@ const jwtSecret = secretsFile
 const STUDENTS = Math.round(count("students", 100));
 const WRITING_MS = count("minutes", 5) * 60_000;
 const RAMP_MS = count("ramp", 10) * 1000;
-const HEARTBEAT_MS = count("heartbeat", 2) * 1000;
+const APP_2E = argv.includes("--app-2e");
+const HEARTBEAT_MS = count("heartbeat", APP_2E ? 5 : 2) * 1000;
 const STATUS_MS = count("status", 5) * 1000;
 const ANSWER_MS = count("answer", 20) * 1000;
 const QUESTIONS = Math.round(count("questions", 60));
@@ -241,6 +244,7 @@ async function student(token: string, testId: string, startAt: number, endAt: nu
   let clientId = visibilityId();
   let sequence = 0;
   let done = false;
+  let heard = 0; // when a heartbeat was last answered
   const submitAt = endAt - Math.random() * Math.min(30_000, WRITING_MS / 4);
   const follow = (a: Attempt | undefined) => {
     if (!a) return;
@@ -264,9 +268,12 @@ async function student(token: string, testId: string, startAt: number, endAt: nu
   await Promise.all([
     every(HEARTBEAT_MS, Math.random() * HEARTBEAT_MS, async () => {
       const packet = { clientId, sequence: ++sequence, resumeVersion, visible: true, observedAt: new Date().toISOString(), interruptions: [] };
-      follow((await call<{ attempt: Attempt }>("POST visibility (heartbeat)", "POST", `/tests/${testId}/visibility`, token, packet)).json?.attempt);
+      const { status, json } = await call<{ attempt: Attempt }>("POST visibility (heartbeat)", "POST", `/tests/${testId}/visibility`, token, packet);
+      if (status === 200) heard = Date.now();
+      follow(json?.attempt);
     }),
     every(STATUS_MS, Math.random() * STATUS_MS, async () => {
+      if (APP_2E && Date.now() - heard < 6000) return; // the heartbeat's answer carried the status
       follow((await call<{ attempt: Attempt }>("GET status", "GET", `/tests/${testId}/status`, token)).json?.attempt ?? undefined);
     }),
     (async () => {
@@ -304,7 +311,7 @@ if (!probe) {
 
 console.log(`Seeding ${STUDENTS} students and a ${QUESTIONS}-question test in ${dbName}…`);
 const seeded = await seed();
-console.log(`Test ${seeded.testId}: ${(seeded.testBytes / 1024).toFixed(0)} KB in MongoDB. Writing for ${WRITING_MS / 60_000} min, heartbeat ${HEARTBEAT_MS / 1000} s.`);
+console.log(`Test ${seeded.testId}: ${(seeded.testBytes / 1024).toFixed(0)} KB in MongoDB. Writing for ${WRITING_MS / 60_000} min, heartbeat ${HEARTBEAT_MS / 1000} s${APP_2E ? ", status only when heartbeats fail (2e)" : ""}.`);
 
 const docker = sampleDocker(option("stats", "").split(",").filter(Boolean));
 const t0 = Date.now() + 1000;
