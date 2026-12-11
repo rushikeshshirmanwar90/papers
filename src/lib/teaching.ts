@@ -1,4 +1,4 @@
-import type { Session } from "@/lib/auth";
+import type { MemberSession, Session } from "@/lib/auth";
 import { HttpError, isObjectId, notFound } from "@/lib/http";
 import type { SchoolSubject } from "@/lib/school";
 import Batch, { type BatchDoc } from "@/models/Batch";
@@ -8,7 +8,7 @@ import Batch, { type BatchDoc } from "@/models/Batch";
 // batches (and subjects) they teach, a student for their own batch (read only).
 
 /** The batch, if the user may see it; 404 otherwise (so others' batches aren't revealed). */
-export async function batchFor(session: Session, rawId: unknown): Promise<BatchDoc> {
+export async function batchFor(session: MemberSession, rawId: unknown): Promise<BatchDoc> {
   // A stored reference (ObjectId) or an id from a request (string).
   const id = rawId !== null && typeof rawId === "object" ? String(rawId) : rawId;
   if (!isObjectId(id)) throw notFound("This batch");

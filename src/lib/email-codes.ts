@@ -1,6 +1,7 @@
 import { createHmac, randomInt, timingSafeEqual } from "crypto";
 import { HttpError } from "@/lib/http";
-import { codeEmail, sendMail } from "@/lib/mailer";
+import { codeEmail } from "@/lib/mailer";
+import { sendCodeMail } from "@/lib/mail-jobs";
 import EmailCode, { type CodePurpose, type EmailCodeDoc } from "@/models/EmailCode";
 
 // One-time 6-digit codes sent by email: made and checked on the server (the
@@ -60,13 +61,9 @@ export async function sendCode(email: string, name: string, purpose: CodePurpose
 
   const copy = COPY[purpose];
   const { html, text } = codeEmail({ name, title: copy.title, intro: copy.intro, code, minutes: VALID_MINUTES });
-  try {
-    await sendMail({ to: address, subject: copy.subject, html, text });
-  } catch (error) {
-    // Not sent: don't count it, so they can try again at once.
-    await entry.deleteOne();
-    throw error;
-  }
+  // Queued ahead of other email when the mail worker runs; either way a code
+  // that can't be sent has its row removed, so they can try again at once.
+  await sendCodeMail(String(entry._id), { to: address, subject: copy.subject, html, text });
   return { resendAfter: RESEND_AFTER_S };
 }
 

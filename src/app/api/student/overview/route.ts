@@ -1,12 +1,12 @@
 import { releasedOnly } from "@/lib/test-completion";
 import { accessOf } from '@/lib/test-access';
 import { Types } from "mongoose";
-import { requireUser } from "@/lib/auth";
+import { requireUser, type Session } from "@/lib/auth";
 import { route } from "@/lib/http";
 import { programOf, programSubjects } from "@/lib/school";
 import { coverageFor } from "@/lib/syllabus";
 import { todayInIndia } from "@/lib/teaching";
-import { testSummaries } from "@/lib/tests";
+import { questionCountsOf, studentRooms, testSummaries } from "@/lib/tests";
 import { entriesOut } from "@/lib/timetable";
 import { topicStatsByStudent } from "@/lib/topic-stats";
 import { batchOut, teacherNames } from "@/lib/tuition";
@@ -19,6 +19,12 @@ import JoinRequest from "@/models/JoinRequest";
 import User from "@/models/User";
 
 export const dynamic = "force-dynamic";
+
+/** The tests the student may write now, without the class-wide counts (the app shows those to teachers only). */
+async function openTestsOf(pending: TestRoomDoc[], session: Session) {
+  const allowed = (await Promise.all(pending.map(async t => (await accessOf(t, session)).allowed ? t : null))).filter((t): t is TestRoomDoc => !!t);
+  return (await testSummaries(allowed, undefined, await questionCountsOf(allowed), { classCounts: false })).filter(t => t.status === "open");
+}
 
 /**
  * A student's home: their batch and its syllabus coverage, today's classes
@@ -76,9 +82,8 @@ export const GET = route(async (req) => {
     coverageFor([batch]),
     TimetableEntry.find({ batchId: batch._id }).sort({ day: 1, start: 1 }) as Promise<TimetableEntryDoc[]>,
     SyllabusProgress.find({ batchId: batch._id }).sort({ coveredOn: -1, createdAt: -1 }).limit(8).lean<{ _id: Types.ObjectId; subject: string; chapter: string; topic: string; coveredOn: Date }[]>(),
-    TestRoom.find({ tuitionId: session.tuitionId, $and: [{ $or: [{ batchId: batch._id }, { batchIds: batch._id }, { roster: { $elemMatch: { studentId: user._id, allowed: true } } }] }], opensAt: { $lte: new Date() }, $or: [{ closesAt: null }, { closesAt: { $gt: new Date() } }, { _id: { $in: continuing } }] })
-      .select("-questions.explanation")
-      .sort({ opensAt: -1 }) as Promise<TestRoomDoc[]>,
+    // Without questions and other students' roster rows (see studentRooms).
+    studentRooms({ tuitionId: session.tuitionId, $and: [{ $or: [{ batchId: batch._id }, { batchIds: batch._id }, { roster: { $elemMatch: { studentId: user._id, allowed: true } } }] }], opensAt: { $lte: new Date() }, $or: [{ closesAt: null }, { closesAt: { $gt: new Date() } }, { _id: { $in: continuing } }] }, user._id, { sort: { opensAt: -1 } }),
   ]);
   const done = await TestAttempt.find({ studentId: user._id, testId: { $in: open.map((t) => t._id) }, submittedAt: { $ne: null } })
     .select("testId")
@@ -92,7 +97,7 @@ export const GET = route(async (req) => {
     today: week.filter((c) => c.day === day),
     week,
     recent: recent.map((r) => ({ id: String(r._id), subject: r.subject, chapter: r.chapter, topic: r.topic, coveredOn: r.coveredOn })),
-    openTests: (await testSummaries((await Promise.all(pending.map(async t => (await accessOf(t, session)).allowed ? t : null))).filter((t): t is TestRoomDoc => !!t))).filter(t => t.status === "open"),
+    openTests: await openTestsOf(pending, session),
     insight,
   };
 });

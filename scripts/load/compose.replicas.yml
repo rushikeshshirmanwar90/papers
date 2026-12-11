@@ -1,0 +1,18 @@
+# The load stack with several web processes behind nginx (Phase 3: one Node
+# process uses one core). nginx round-robins over every web container, as the
+# host's nginx would over ports 3010-3012 on the VPS.
+#
+#   LOAD_WEB_REPLICAS=3 LOAD_WEB_MEM=1g docker compose -f scripts/load/compose.yml -f scripts/load/compose.replicas.yml up -d --wait
+#   npx tsx scripts/load/exam-sim.mts --students 500 --stats quest-load-web-1,quest-load-web-2,quest-load-web-3,quest-load-mongo-1
+services:
+  web:
+    ports: !reset []
+    deploy:
+      replicas: ${LOAD_WEB_REPLICAS:-3}
+
+  lb:
+    image: nginx:1.27-alpine
+    depends_on: [web]
+    cpuset: "${LOAD_CPUS:-0-3}"
+    ports: ["127.0.0.1:3090:80"]
+    volumes: ["./nginx.conf:/etc/nginx/nginx.conf:ro"]

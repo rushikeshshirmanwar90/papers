@@ -104,7 +104,15 @@ export function isPrivateHost(hostname: string) {
     const [a, b] = v4;
     return v4.every(n => n <= 255) && (a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127));
   }
-  return /^\[f[cd][0-9a-f]{0,2}:/i.test(hostname); // IPv6 unique local (fc00::/7), Tailscale's included
+  if (/^\[f[cd][0-9a-f]{0,2}:/i.test(hostname)) return true; // IPv6 unique local (fc00::/7), Tailscale's included
+  // A one-word name such as "ollama" is a Docker Compose service on this machine: no public DNS name has no dot.
+  return /^[a-z](?:[a-z0-9-]*[a-z0-9])?$/i.test(hostname);
+}
+// CPU threads per generation. Unset, Ollama uses every core it sees, which on a box shared with the
+// API (and inside a CPU-capped container) is too many: set it to the cores Ollama may have.
+function threads() {
+  const n = Number(process.env.AI_LEARNING_OLLAMA_THREADS);
+  return Number.isInteger(n) && n > 0 ? { num_thread: n } : {};
 }
 function endpoint() {
   const url = new URL(process.env.AI_LEARNING_OLLAMA_URL || 'http://127.0.0.1:11434');
@@ -131,7 +139,7 @@ async function generate(model: string, area: Topic, mode: ExplainMode, context: 
     const res = await fetchImpl(new URL('/api/generate', endpoint()), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(GENERATION_TIMEOUT_MS),
       // think:false keeps the model from spending its token budget on hidden reasoning.
-      body: JSON.stringify({ model, prompt: buildPrompt(area, mode, context), stream: false, think: false, keep_alive: KEEP_ALIVE, options: { num_predict: TOKENS[mode], temperature: 0.3 } }),
+      body: JSON.stringify({ model, prompt: buildPrompt(area, mode, context), stream: false, think: false, keep_alive: KEEP_ALIVE, options: { num_predict: TOKENS[mode], temperature: 0.3, ...threads() } }),
     });
     if (!res.ok) throw unavailable;
     const data = await res.json() as { response?: unknown; done_reason?: unknown };

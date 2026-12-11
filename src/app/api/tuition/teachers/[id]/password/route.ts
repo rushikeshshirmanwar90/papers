@@ -1,6 +1,7 @@
 import { hashPassword, requireUser } from "@/lib/auth";
 import { password, readJson, route } from "@/lib/http";
 import { findMember } from "@/lib/tuition";
+import { forgetSession } from "@/lib/session-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -14,5 +15,6 @@ export const POST = route<{ params: { id: string } }>(async (req, { params }) =>
   teacher.failedLogins = 0;
   teacher.lockedUntil = null;
   await teacher.save();
+  await forgetSession(teacher._id);
   return { ok: true };
 });

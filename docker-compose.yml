@@ -2,11 +2,26 @@
 # Docker Compose Configuration for Quest (Papers) API
 # ============================================================================
 #
-# This file defines 1 service:
-#   1. web - Next.js application container
+# This file defines 6 services:
+#   1. web          - Next.js API (host port 3010, behind the host's nginx)
+#   2. worker       - background jobs: the same image, run as `node dist/worker.js`
+#   3. redis-cache  - copies of MongoDB data; may evict, never saved to disk
+#   4. redis-queue  - BullMQ jobs; never evicts, saved to disk (AOF)
+#   5. mongo        - MongoDB          } only with COMPOSE_PROFILES=mongo,ollama in .env:
+#   6. ollama       - the AI model     } the all-in-one KVM 4 (API + MongoDB + Ollama)
 #
-# MongoDB is hosted separately (e.g. MongoDB Atlas) - no database or cache
-# container runs here.
+# Without those profiles MongoDB and Ollama are hosted elsewhere - set
+# MONGODB_URI and AI_LEARNING_OLLAMA_URL to them, as on the KVM 1 today.
+#
+# CHANGING SERVER: everything that depends on the server's size (memory
+# limits, Redis sizes, how many jobs at once, when heavy work waits for a
+# live test) is a variable below with a default for the target server
+# (Hostinger KVM 4: 4 vCPU, 16 GB, shared by the API, MongoDB and Ollama).
+# infra.env.example lists every one, with the values for the KVM 1.
+#
+# CPU on the shared KVM 4: students' requests and MongoDB come first
+# (cpu_shares 1024), Redis next (512), the worker (256), Ollama last (128) and
+# never more than OLLAMA_CPUS cores, so one core is always left for the API.
 #
 # ENVIRONMENT VARIABLES:
 #   This file reads variables from the .env file in the same directory.
@@ -15,26 +30,88 @@
 # HOW TO USE:
 #   1. Create .env from your existing settings: copy .env.local .env
 #   2. Set MONGODB_URI to your external MongoDB server
-#   3. Start services: docker compose up -d
+#   3. Add REDIS_PASSWORD (letters and digits only: it goes into a URL),
+#      e.g. the output of: openssl rand -hex 24
+#   4. Start services: docker compose up -d
+#   5. Check: curl -H "X-Admin-Key: <ADMIN_API_KEY>" "http://127.0.0.1:3010/api/health?detail=1&ping=1"
+#
+# DURING A LIVE TEST:
+#   - worker, redis-cache and redis-queue can be restarted at any time: jobs
+#     wait in redis-queue, and the API carries on without Redis (the cache
+#     reads MongoDB, jobs run in the request).
+#   - Restart web only when /api/health?detail=1 shows no students in a test.
+#   - Kill switches, no redeploy of code needed: QUEUES_DISABLED=true or
+#     CACHE_DISABLED=true in .env, then `docker compose up -d web worker`.
 #
 # VARIABLE FLOW:
 #   .env file -> docker-compose.yml -> container
 # ============================================================================
 
+# Settings shared by the API and the worker (both run the app's code).
+x-app-env: &app-env
+  NODE_ENV: production
+  MONGODB_URI: ${MONGODB_URI}
+  MONGODB_DB: ${MONGODB_DB:-pcmb}
+  JWT_SECRET: ${JWT_SECRET}
+  JOIN_CODE_SECRET: ${JOIN_CODE_SECRET:-}
+  ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+  SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-PCMB Paper}
+  PDF_FIGURE_HOSTS: ${PDF_FIGURE_HOSTS:-}
+  AI_LEARNING_OLLAMA_URL: ${AI_LEARNING_OLLAMA_URL:-}
+  AI_LEARNING_OLLAMA_MODEL: ${AI_LEARNING_OLLAMA_MODEL:-}
+  # CPU threads per explanation: OLLAMA_CPUS when Ollama runs here (unset: Ollama uses every core it sees).
+  AI_LEARNING_OLLAMA_THREADS: ${AI_LEARNING_OLLAMA_THREADS:-}
+  # Redis and the queues (src/lib/infra/config.ts). An empty value keeps the
+  # default written in the code.
+  REDIS_CACHE_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis-cache:6379
+  REDIS_QUEUE_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis-queue:6379
+  REDIS_PREFIX: ${REDIS_PREFIX:-}
+  CACHE_DISABLED: ${CACHE_DISABLED:-}
+  QUEUES_DISABLED: ${QUEUES_DISABLED:-}
+  CACHE_TIMEOUT_MS: ${CACHE_TIMEOUT_MS:-}
+  QUEUE_ADD_TIMEOUT_MS: ${QUEUE_ADD_TIMEOUT_MS:-}
+  QUEUE_MAIL_CONCURRENCY: ${QUEUE_MAIL_CONCURRENCY:-}
+  QUEUE_PUSH_CONCURRENCY: ${QUEUE_PUSH_CONCURRENCY:-}
+  QUEUE_XP_CONCURRENCY: ${QUEUE_XP_CONCURRENCY:-}
+  QUEUE_TESTS_CONCURRENCY: ${QUEUE_TESTS_CONCURRENCY:-}
+  QUEUE_AI_CONCURRENCY: ${QUEUE_AI_CONCURRENCY:-}
+  QUEUE_PDF_CONCURRENCY: ${QUEUE_PDF_CONCURRENCY:-}
+  MAIL_PER_MINUTE: ${MAIL_PER_MINUTE:-}
+  # New notifications from the scheduled test jobs (lib/test-jobs.ts); off unless "true".
+  TEST_REMINDERS: ${TEST_REMINDERS:-}
+  TEST_RESULTS_PUSH: ${TEST_RESULTS_PUSH:-}
+  EXAM_FASTPATH: ${EXAM_FASTPATH:-}
+  EXAM_STUDENT_LOCKS: ${EXAM_STUDENT_LOCKS:-}
+  HEAVY_QUEUES: ${HEAVY_QUEUES:-}
+  LIVE_TEST_PAUSE_AT: ${LIVE_TEST_PAUSE_AT:-}
+  LIVE_TEST_LEAD_MINUTES: ${LIVE_TEST_LEAD_MINUTES:-}
+  LIVE_TEST_CHECK_SECONDS: ${LIVE_TEST_CHECK_SECONDS:-}
+
+# Both Redis servers: password required, no port on the host (only these
+# containers can reach them).
+x-redis: &redis
+  image: redis:7.4-alpine
+  restart: always
+  cpu_shares: 512
+  healthcheck:
+    test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+
 services:
   # --------------------------------------------------------------------------
   # Web Application Container (Next.js)
   # --------------------------------------------------------------------------
-  # Receives from .env:
-  #   - MONGODB_URI (required), MONGODB_DB
-  #   - JWT_SECRET, JOIN_CODE_SECRET, ADMIN_API_KEY
-  #   - SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, MAIL_FROM_NAME
-  #   - PDF_FIGURE_HOSTS (optional; empty = our Cloudinary cloud + legacy CDN)
-  #   - AI_LEARNING_OLLAMA_URL, AI_LEARNING_OLLAMA_MODEL
-  #
   # Note: MONGODB_URI should point to your external MongoDB server
   #   Example: mongodb://user:pass@mongodb-server-ip:27017/pcmb
   #   Or MongoDB Atlas: mongodb+srv://user:pass@cluster.mongodb.net/pcmb
+  # Starts without waiting for Redis: it works without it.
   # --------------------------------------------------------------------------
   web:
     image: exponentor/quest:latest
@@ -42,20 +119,122 @@ services:
     ports:
       - '3010:3000'
     environment:
-      NODE_ENV: production
+      <<: *app-env
       PORT: 3000
-      MONGODB_URI: ${MONGODB_URI}
-      MONGODB_DB: ${MONGODB_DB:-pcmb}
-      JWT_SECRET: ${JWT_SECRET}
-      JOIN_CODE_SECRET: ${JOIN_CODE_SECRET:-}
-      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
-      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_SECURE: ${SMTP_SECURE:-false}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASS: ${SMTP_PASS:-}
-      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-PCMB Paper}
-      PDF_FIGURE_HOSTS: ${PDF_FIGURE_HOSTS:-}
-      AI_LEARNING_OLLAMA_URL: ${AI_LEARNING_OLLAMA_URL:-}
-      AI_LEARNING_OLLAMA_MODEL: ${AI_LEARNING_OLLAMA_MODEL:-}
+    # Students' requests come first when the CPU is busy (the worker has 256).
+    cpu_shares: 1024
     restart: always
+
+  # --------------------------------------------------------------------------
+  # Background worker (src/worker/main.ts)
+  # --------------------------------------------------------------------------
+  # WORKER_QUEUES picks the queues it runs ("all", or e.g. "mail,push,xp,tests").
+  # On a bigger setup, copy this service to split queues between workers, e.g.
+  # one more with WORKER_QUEUES=pdf. Heavy queues wait while a test is live.
+  # --------------------------------------------------------------------------
+  worker:
+    image: exponentor/quest:latest
+    command: ["node", "dist/worker.js"]
+    environment:
+      <<: *app-env
+      WORKER_QUEUES: ${WORKER_QUEUES:-all}
+    depends_on:
+      redis-queue:
+        condition: service_healthy
+    cpu_shares: 256
+    mem_limit: ${WORKER_MEM_LIMIT:-1g}
+    # Running jobs get time to finish on stop (the worker gives up after 25 s).
+    stop_grace_period: 30s
+    restart: always
+
+  # --------------------------------------------------------------------------
+  # Redis for the cache: least-recently-used entries are evicted when full,
+  # and nothing is written to disk (a restart starts it empty, which is safe).
+  # --------------------------------------------------------------------------
+  redis-cache:
+    <<: *redis
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory \"$$REDIS_MAXMEMORY\" --maxmemory-policy allkeys-lru --save '' --appendonly no"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+      REDIS_MAXMEMORY: ${REDIS_CACHE_MAXMEMORY:-512mb}
+    mem_limit: ${REDIS_CACHE_MEM_LIMIT:-640m}
+
+  # --------------------------------------------------------------------------
+  # Redis for the queues: BullMQ needs noeviction (a job must never be dropped
+  # to make room), and the append-only file keeps jobs across a restart.
+  # --------------------------------------------------------------------------
+  redis-queue:
+    <<: *redis
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory \"$$REDIS_MAXMEMORY\" --maxmemory-policy noeviction --appendonly yes --appendfsync everysec"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+      REDIS_MAXMEMORY: ${REDIS_QUEUE_MAXMEMORY:-256mb}
+    mem_limit: ${REDIS_QUEUE_MEM_LIMIT:-384m}
+    volumes:
+      - redis-queue-data:/data
+
+  # --------------------------------------------------------------------------
+  # MongoDB on this server (profile "mongo"). The API reaches it as "mongo":
+  #   MONGODB_URI=mongodb://<user>:<password>@mongo:27017/pcmb?authSource=admin
+  # Its port is bound to 127.0.0.1 only (mongodump, or Compass over an SSH
+  # tunnel); never public. The root user is created from MONGO_ROOT_USER and
+  # MONGO_ROOT_PASSWORD on the first start with an empty volume only.
+  # --------------------------------------------------------------------------
+  mongo:
+    profiles: ["mongo"]
+    image: mongo:${MONGO_VERSION:-7.0}
+    command: ["mongod", "--wiredTigerCacheSizeGB", "${MONGO_CACHE_GB:-2.5}"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-}
+    ports:
+      - "${MONGO_BIND:-127.0.0.1}:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    cpu_shares: 1024
+    mem_limit: ${MONGO_MEM_LIMIT:-4g}
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Time to flush and close cleanly; a killed mongod has to recover on start.
+    stop_grace_period: 60s
+    restart: always
+
+  # --------------------------------------------------------------------------
+  # Ollama on this server (profile "ollama"). The API and worker reach it as
+  #   AI_LEARNING_OLLAMA_URL=http://ollama:11434
+  # It gets the CPU only when the API, MongoDB and the worker leave some
+  # (cpu_shares 128), at most OLLAMA_CPUS cores, and makes one explanation at
+  # a time. Set AI_LEARNING_OLLAMA_THREADS to the same number as OLLAMA_CPUS.
+  # Load the model once: docker compose exec ollama ollama pull <model>
+  # The port is bound to 127.0.0.1; set OLLAMA_BIND to the server's Tailscale
+  # IP to keep running scripts/ncert/explain-batch.mts from the dev machine.
+  # --------------------------------------------------------------------------
+  ollama:
+    profiles: ["ollama"]
+    # Pin to the version you have tested the model with (ollama --version).
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    environment:
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_MAX_LOADED_MODELS: 1
+      OLLAMA_KEEP_ALIVE: 30m
+    ports:
+      - "${OLLAMA_BIND:-127.0.0.1}:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    cpus: ${OLLAMA_CPUS:-3}
+    cpu_shares: 128
+    mem_limit: ${OLLAMA_MEM_LIMIT:-6g}
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: always
+
+volumes:
+  redis-queue-data:
+  mongo-data:
+  ollama-models:

@@ -8,6 +8,7 @@ import { HttpError, badRequest, readJson, route, text } from "@/lib/http";
 import { attemptOut, currentAttempt, finalizeExpired, questionsFor, resultsReleased } from "@/lib/attempts";
 import { maxScoreOf, mustEdit, readDuration, readMarking, readQuestions, readWhen, resolveSchedule, statusOf, testFor, testSummaries } from "@/lib/tests";
 import { ownAnalytics } from "@/lib/test-results";
+import { scheduleTest, testCancelled, testEnded } from "@/lib/test-jobs";
 import TestAttempt from "@/models/TestAttempt";
 import User from "@/models/User";
 
@@ -94,6 +95,7 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
     if (status === "scheduled") throw badRequest("This test hasn't opened yet. Cancel it instead.");
     if (status === "closed") throw badRequest("This test has already closed.");
     const ended = await endTest(test);
+    await testEnded(ended);
     return { test: (await testSummaries([ended]))[0], maxScore: maxScoreOf(ended) };
   }
 
@@ -127,6 +129,7 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
     await fresh.save({ session: dbSession });
     return fresh;
   });
+  await scheduleTest(edited);
   return { test: (await testSummaries([edited]))[0], maxScore: maxScoreOf(edited) };
 });
 
@@ -141,5 +144,6 @@ export const DELETE = route<Ctx>(async (req, { params }) => {
     if (statusOf(fresh) !== 'scheduled' || await TestAttempt.exists({ testId: fresh._id }).session(dbSession)) throw badRequest("This test has already opened or students have started, so it can't be cancelled.");
     await fresh.deleteOne({ session: dbSession });
   });
+  await testCancelled(test._id);
   return { ok: true };
 });

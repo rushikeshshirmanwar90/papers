@@ -1,10 +1,10 @@
 import { requireTestAccess } from '@/lib/test-access';
-import { requireUser } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { attemptOut, currentAttempt, questionsFor, resultsReleased, submitAnswers } from "@/lib/attempts";
 import { testEngagement } from "@/lib/engagement/rules";
 import { HttpError, readJson, route } from "@/lib/http";
 import { completionReleased } from '@/lib/test-completion';
-import { testFor } from "@/lib/tests";
+import { testFor, withCachedQuestions } from "@/lib/tests";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +14,9 @@ export const dynamic = "force-dynamic";
  * once the test has closed. Submitting twice returns the first result.
  */
 export const POST = route<{ params: { id: string } }>(async (req, { params }) => {
-  const session = await requireUser(req, "student");
-  const { test } = await testFor(session, params.id);
+  const session = await requireMember(req, "student");
+  // The room without its questions or other students' roster rows (scoring reads its own copy under the lock).
+  const { test } = await testFor(session, params.id, undefined, { exam: true, withAttempt: false });
   await requireTestAccess(test, session);
   let attempt = await currentAttempt(test, session);
   if (!attempt) throw new HttpError(400, "Start the test first.");
@@ -29,5 +30,5 @@ export const POST = route<{ params: { id: string } }>(async (req, { params }) =>
   // Outside every test lock: participation XP for this submission (idempotent; returns the
   // student's progress, null when gamification fails).
   const engagement = await testEngagement(attempt);
-  return { attempt: await attemptOut(test, attempt), questions: questionsFor(test, (await resultsReleased(test))), engagement };
+  return { attempt: await attemptOut(test, attempt), questions: questionsFor(await withCachedQuestions(test), (await resultsReleased(test))), engagement };
 });

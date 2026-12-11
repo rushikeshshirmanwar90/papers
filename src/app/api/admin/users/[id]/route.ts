@@ -2,6 +2,7 @@ import { Types } from "mongoose";
 import { requireAdmin } from "@/lib/admin";
 import { PEOPLE_FIELDS, peopleRows, type PersonDoc } from "@/lib/admin-people";
 import { email, isObjectId, notFound, readJson, route, text } from "@/lib/http";
+import { forgetSession } from "@/lib/session-cache";
 import Batch from "@/models/Batch";
 import PracticeAnswer from "@/models/PracticeAnswer";
 import StudentEngagement from "@/models/StudentEngagement";
@@ -147,5 +148,6 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
     if (!user.active) user.tokenVersion += 1;
   }
   await user.save();
+  await forgetSession(user._id);
   return { ok: true, active: user.active };
 });

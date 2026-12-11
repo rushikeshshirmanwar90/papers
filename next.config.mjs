@@ -11,7 +11,8 @@ const nextConfig = {
   },
   experimental: {
     // Headless Chrome for question-paper PDFs is loaded at runtime, not bundled.
-    serverComponentsExternalPackages: ["pdfjs-dist", "puppeteer-core", "@sparticuz/chromium"],
+    // Redis and BullMQ load their drivers at runtime, which bundling would break.
+    serverComponentsExternalPackages: ["pdfjs-dist", "puppeteer-core", "@sparticuz/chromium", "bullmq", "ioredis"],
     // pdf.js runs without a real Worker in Node and instead does
     // `import("./pdf.worker.mjs")` at runtime. Output-file tracing can't
     // follow that dynamic import, so on Vercel the worker file was missing

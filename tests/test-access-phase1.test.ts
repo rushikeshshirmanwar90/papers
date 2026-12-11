@@ -316,6 +316,27 @@ test('explicit selected audience never falls back to batch access when version m
  await createManaged({ studentIds: [ids.s1] }, 400);
 });
 
+test('exam routes read only the student\'s roster row, and a roster without version metadata still restricts them', async () => {
+ const { test: t } = await createManaged();
+ const rows = (await m.TestRoom.findById(t.id).lean<{ roster: unknown[] }>())!.roster.length;
+ await start(t.id, 's1');
+ await save(t.id, [{ index: 0, selected: 'A' }]);
+ assert.equal((await m.TestRoom.findById(t.id).lean<{ roster: unknown[] }>())!.roster.length, rows, 'the other rows are untouched');
+ // The Tests tab: a student's copy has their access but no class-wide counts; the teacher's keeps them.
+ const listed = async (who: string) => (await json(await m.listRoute.GET(req('GET', '/api/tests', who), { params: {} }), 200)).tests.find((x: { id: string }) => x.id === t.id);
+ const mine = await listed('s1');
+ assert.equal(mine.access.allowed, true);
+ assert.equal(mine.mine.state, 'in-progress');
+ assert.deepEqual([mine.started, mine.batchStudents, mine.averageScore], [0, 0, null]);
+ const teachers = await listed('teacher');
+ assert.equal(teachers.started, 1);
+ assert.ok(teachers.batchStudents >= 2);
+ // s2 is in the batch but loses their row, and the test its version: still managed by its roster.
+ await m.TestRoom.updateOne({ _id: t.id }, { $unset: { accessVersion: 1 }, $pull: { roster: { studentId: ids.s2 } } });
+ await save(t.id, [{ index: 0, selected: 'A' }], 's2', 403);
+ await save(t.id, [{ index: 0, selected: 'B' }]);
+});
+
 test('concurrent creation retries publish one room and changed payload reuse is refused', async () => {
  await m.TestRoom.init();
  const requestId = 'creation_idempotency_fixture_001';

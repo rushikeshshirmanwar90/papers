@@ -1,0 +1,169 @@
+{
+  "at": "2026-12-11T18:18:41.244Z",
+  "server": "http://127.0.0.1:3090",
+  "students": 500,
+  "seconds": 134.156,
+  "testBytes": 130894,
+  "options": {
+    "WRITING_MS": 120000,
+    "RAMP_MS": 10000,
+    "HEARTBEAT_MS": 2000,
+    "STATUS_MS": 5000,
+    "ANSWER_MS": 20000,
+    "QUESTIONS": 60
+  },
+  "outcomes": {
+    "submitted": 322,
+    "never started": 148,
+    "submit failed (503)": 30
+  },
+  "endpoints": [
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "GET /tests (Tests tab)",
+      "requests": 500,
+      "perSecond": 3.7,
+      "ok": 500,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 2106.1518000000005,
+      "p95": 3060.8374000000003,
+      "p99": 3181.3773,
+      "max": 3240.326499999999,
+      "serverP50": 2025.3,
+      "serverP95": 2981.5,
+      "dbPerRequest": 10,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 814,
+      "endpoint": "POST start",
+      "requests": 1166,
+      "perSecond": 8.7,
+      "ok": 352,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 11405.929899999996,
+      "p95": 16416.629,
+      "p99": 16720.2031,
+      "max": 19189.140100000004,
+      "serverP50": 11437.5,
+      "serverP95": 16339.9,
+      "dbPerRequest": 9.7,
+      "lockTriesPerRequest": 0.52,
+      "lockWaitP95": 9919
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "GET status",
+      "requests": 6622,
+      "perSecond": 49.4,
+      "ok": 6622,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 1763.3175999999985,
+      "p95": 5268.613800000006,
+      "p99": 6152.762300000002,
+      "max": 6485.940999999992,
+      "serverP50": 1689.9,
+      "serverP95": 5200.1,
+      "dbPerRequest": 6,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 1722,
+      "endpoint": "POST visibility (heartbeat)",
+      "requests": 5929,
+      "perSecond": 44.2,
+      "ok": 4206,
+      "otherErrors": 1,
+      "timeouts": 0,
+      "p50": 2835.145599999996,
+      "p95": 13954.284399999997,
+      "p99": 15702.355599999995,
+      "max": 19296.535099999994,
+      "serverP50": 2793.3,
+      "serverP95": 13980.6,
+      "dbPerRequest": 6.4,
+      "lockTriesPerRequest": 0.07,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 822,
+      "endpoint": "PUT answers",
+      "requests": 1015,
+      "perSecond": 7.6,
+      "ok": 193,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 11968.538100000005,
+      "p95": 15508.542099999999,
+      "p99": 16303.50469999999,
+      "max": 18484.471600000004,
+      "serverP50": 12059.2,
+      "serverP95": 15535.5,
+      "dbPerRequest": 7.5,
+      "lockTriesPerRequest": 0.26,
+      "lockWaitP95": 9791
+    },
+    {
+      "409": 0,
+      "503": 30,
+      "endpoint": "POST submit",
+      "requests": 352,
+      "perSecond": 2.6,
+      "ok": 322,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 9322.8802,
+      "p95": 11071.27350000001,
+      "p99": 14043.94249999999,
+      "max": 14293.03420000001,
+      "serverP50": 9279.8,
+      "serverP95": 11012.6,
+      "dbPerRequest": 21,
+      "lockTriesPerRequest": 1.76,
+      "lockWaitP95": 9891
+    }
+  ],
+  "errors": {
+    "POST visibility (heartbeat) 503: This test is busy. Please try again.": 1722,
+    "POST start 503: This test is busy. Please try again.": 814,
+    "PUT answers 503: This test is busy. Please try again.": 822,
+    "POST visibility (heartbeat) 502: ": 1,
+    "POST submit 503: This test is busy. Please try again.": 30
+  },
+  "machines": [
+    {
+      "name": "quest-load-web-1",
+      "cpuAvg": 78,
+      "cpuMax": 111.97,
+      "memMaxMiB": 227
+    },
+    {
+      "name": "quest-load-web-2",
+      "cpuAvg": 78,
+      "cpuMax": 118.61,
+      "memMaxMiB": 213
+    },
+    {
+      "name": "quest-load-web-3",
+      "cpuAvg": 80,
+      "cpuMax": 105.53,
+      "memMaxMiB": 214
+    },
+    {
+      "name": "quest-load-mongo-1",
+      "cpuAvg": 103,
+      "cpuMax": 167.06,
+      "memMaxMiB": 304
+    }
+  ]
+}

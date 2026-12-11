@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { email, listOf, readJson, route, text } from "@/lib/http";
 import { SUBJECTS } from "@/lib/school";
 import { findMember, teacherOut } from "@/lib/tuition";
+import { forgetSession } from "@/lib/session-cache";
 import Batch, { type BatchDoc } from "@/models/Batch";
 import TimetableEntry from "@/models/TimetableEntry";
 import User from "@/models/User";
@@ -35,6 +36,7 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
   }
   // Their subjects here are a profile; batch assignments are kept as they are and changed from the batch.
   await teacher.save();
+  await forgetSession(teacher._id);
   const batches = (await Batch.find({ tuitionId, "teachers.teacherId": teacher._id })) as BatchDoc[];
   return { teacher: teacherOut(teacher, batches) };
 });
@@ -49,5 +51,6 @@ export const DELETE = route<Ctx>(async (req, { params }) => {
   await TimetableEntry.updateMany({ tuitionId, teacherId: teacher._id }, { $set: { teacherId: null } });
   // Their account stays (they may join another tuition); they leave this one.
   await User.updateOne({ _id: teacher._id }, { role: null, tuitionId: null, subjects: [], batchId: null });
+  await forgetSession(teacher._id);
   return { ok: true };
 });

@@ -1,4 +1,4 @@
-import type { Session } from '@/lib/auth';
+import type { MemberSession, Session } from '@/lib/auth';
 import { HttpError, isObjectId } from '@/lib/http';
 import { batchForTest } from '@/lib/teaching';
 import { BOTH_STANDARDS, programOf, questionBankOf, SUBJECTS, type SchoolSubject } from '@/lib/school';
@@ -81,19 +81,19 @@ export async function rosterStudents(tuitionId: unknown, batchIds: unknown[]) {
   return User.find({ tuitionId, role: 'student', batchId: { $in: batchIds }, active: true, accountStatus: { $ne: 'invited' }, mustChangePassword: { $ne: true } }).select('name batchId active accountStatus mustChangePassword');
 }
 /** `attempted`: whether the student has an attempt at the test, when the caller already loaded it. */
-export async function accessOf(test: TestRoomDoc, session: Session, attempted?: boolean) {
+export async function accessOf(test: TestRoomDoc, session: MemberSession, attempted?: boolean) {
   const attempt = attempted ?? await TestAttempt.exists({ testId: test._id, tuitionId: session.tuitionId, studentId: session.user._id });
   const inBatch = batchesOfTest(test).some(id => String(id) === String(session.user.batchId));
   const row = test.roster?.find(r => String(r.studentId) === session.userId);
   const allowed = !!attempt || (activated(session.user) && (hasManagedAccess(test) ? !!row?.allowed && inBatch : inBatch));
   return { visible: !!attempt || inBatch, allowed, request: row?.request ?? null, canRequest: hasManagedAccess(test) && inBatch && activated(session.user) && !allowed && test.closesAt.getTime() > Date.now() };
 }
-export async function requireTestAccess(test: TestRoomDoc, session: Session) {
+export async function requireTestAccess(test: TestRoomDoc, session: MemberSession) {
   if (!(await accessOf(test, session)).allowed) throw new HttpError(403, 'Approval Required');
 }
 // A roster claim and revocation serialize on the same document. Once claimed,
 // access cannot be revoked even if attempt creation is still in flight.
-export async function claimStart(test: TestRoomDoc, session: Session, dbSession?: ClientSession) {
+export async function claimStart(test: TestRoomDoc, session: MemberSession, dbSession?: ClientSession) {
   if (!hasManagedAccess(test)) return;
   const claimed = await TestRoom.updateOne({ _id: test._id, tuitionId: session.tuitionId, opensAt: { $lte: new Date() }, closesAt: { $gt: new Date() }, roster: { $elemMatch: { studentId: session.user._id, allowed: true } } }, { $set: { 'roster.$.started': true }, $inc: { __v: 1 } }, { session: dbSession });
   if (!claimed.matchedCount) throw new HttpError(403, 'Approval Required');

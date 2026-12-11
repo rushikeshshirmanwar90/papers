@@ -118,9 +118,11 @@ describe("student creation sets invited status", () => {
     assert.equal(res.status, 200);
     const data = await json(res);
     assert.equal(data.student.accountStatus, "invited");
-    // Email failed because SMTP is not configured.
+    // Email failed because SMTP is not configured (no queue here: sent in the request).
     assert.equal(data.emailSent, false);
+    assert.equal(data.emailStatus, "failed");
     assert.ok(data.emailError);
+    assert.equal(data.student.invitationStatus, "send_failed", "the response shows the status after sending");
     ids.student1 = data.student.id;
 
     // Verify in DB.
@@ -209,6 +211,7 @@ describe("resend invitation", () => {
     const data = await json(res);
     // Email fails because SMTP is not configured.
     assert.equal(data.emailSent, false);
+    assert.equal(data.emailStatus, "failed");
     assert.ok(data.emailError);
     assert.equal(data.student.invitationStatus, "send_failed");
   });

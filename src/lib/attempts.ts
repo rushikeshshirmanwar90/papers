@@ -1,11 +1,11 @@
 import { reconcileVisibilityLocked } from "@/lib/attempt-visibility";
-import { VISIBILITY_GRACE_MS } from "@/lib/exam-visibility-policy";
+import { examFastPath, VISIBILITY_GRACE_MS, VISIBILITY_SEEN_MS } from "@/lib/exam-visibility-policy";
 import { claimStart, requireTestAccess } from '@/lib/test-access';
 import type { ClientSession } from "mongoose";
-import { withTestLock } from "@/lib/test-lock";
+import { withStudentLock } from "@/lib/test-lock";
 import { releaseDecision, type ReleaseDecisions } from "@/lib/test-completion";
-import { testEngagement } from "@/lib/engagement/rules";
-import type { Session } from "@/lib/auth";
+import { testEngagementLater } from "@/lib/engagement/rules";
+import type { MemberSession } from "@/lib/auth";
 import { HttpError } from "@/lib/http";
 import { cleanAnswer, scoreAnswers } from "@/lib/marking";
 import { lastStartOf, statusOf } from "@/lib/tests";
@@ -57,7 +57,7 @@ export async function finalizeLocked(test: TestRoomDoc, current: TestAttemptDoc,
 }
 
 export async function finalize(test: TestRoomDoc, attempt: TestAttemptDoc, now = new Date(), expiryOnly = false, expectedResumeVersion = attempt.resumeVersion ?? 0): Promise<TestAttemptDoc> {
-  const done = await withTestLock(test, async (fresh, session) => {
+  const done = await withStudentLock(test, attempt.studentId, async (fresh, session) => {
     const read = await TestAttempt.findById(attempt._id).session(session) as TestAttemptDoc;
     const current = await reconcileVisibilityLocked(fresh, read, session, now);
     if (!expiryOnly && (current.resumeVersion ?? 0) !== expectedResumeVersion) return current;
@@ -67,15 +67,27 @@ export async function finalize(test: TestRoomDoc, attempt: TestAttemptDoc, now =
     return finalizeLocked(fresh, current, session, now, !!fresh.manuallyEndedAt);
   });
   // Participation XP once the lock is released and the attempt is saved (idempotent, never throws).
-  if (done.submittedAt && !attempt.submittedAt) await testEngagement(done);
+  if (done.submittedAt && !attempt.submittedAt) await testEngagementLater(done);
   return done;
 }
 
 /** The student's attempt at the test, finished first if its time ran out while they were away. */
-export async function currentAttempt(test: TestRoomDoc, session: Session): Promise<TestAttemptDoc | null> {
-  const attempt = (await TestAttempt.findOne({ testId: test._id, studentId: session.user._id })) as TestAttemptDoc | null;
-  if (attempt && !attempt.submittedAt && (attempt.visibility || expired(test, attempt))) return finalize(test, attempt, new Date(), true);
+export async function currentAttempt(test: TestRoomDoc, session: MemberSession, known?: TestAttemptDoc | null): Promise<TestAttemptDoc | null> {
+  // `known`: the attempt testFor already looked up in this request.
+  const attempt = known !== undefined ? known : (await TestAttempt.findOne({ testId: test._id, studentId: session.user._id })) as TestAttemptDoc | null;
+  if (attempt && !attempt.submittedAt && (examFastPath() ? dueNow(test, attempt) : attempt.visibility || expired(test, attempt))) return finalize(test, attempt, new Date(), true);
   return attempt;
+}
+
+/** Whether finalize(…, expiryOnly) would change the attempt now: its time is
+ * up, or a background interruption outlasted the grace (a pause). Otherwise
+ * the lock would only be taken to find nothing to do. A change that lands
+ * just after this read is seen by the student's next request, as it would be
+ * had this one come a moment earlier. */
+function dueNow(test: TestRoomDoc, attempt: TestAttemptDoc, now = Date.now()) {
+  if (expired(test, attempt, now)) return true;
+  const hidden = attempt.visibility?.interruption;
+  return !attempt.suspendedAt && hidden?.reason === "app-background" && now - hidden.startedAt.getTime() > VISIBILITY_GRACE_MS;
 }
 
 /**
@@ -93,12 +105,12 @@ export async function finalizeExpired(test: TestRoomDoc): Promise<number> {
   return n;
 }
 
-export async function startAttempt(test: TestRoomDoc, session: Session, visibility = false, versionedAnswers = false): Promise<TestAttemptDoc> {
+export async function startAttempt(test: TestRoomDoc, session: MemberSession, visibility = false, versionedAnswers = false): Promise<TestAttemptDoc> {
   await requireTestAccess(test, session);
   const existing = await currentAttempt(test, session);
   if (existing) {
     if (versionedAnswers && !existing.versionedAnswers && !existing.submittedAt) {
-      return withTestLock(test, async (_fresh, dbSession) => await TestAttempt.findByIdAndUpdate(existing._id,
+      return withStudentLock(test, session.user._id, async (_fresh, dbSession) => await TestAttempt.findByIdAndUpdate(existing._id,
         { $set: { versionedAnswers: true }, $inc: { rev: 1 } }, { returnDocument: 'after', session: dbSession }) as TestAttemptDoc);
     }
     return existing;
@@ -109,7 +121,8 @@ export async function startAttempt(test: TestRoomDoc, session: Session, visibili
   // Starting late would cut the time limit short, so the last start is closing time minus the time limit.
   const lastStart = lastStartOf(test);
   if (test.accessVersion !== 1 && lastStart && Date.now() > lastStart.getTime()) throw new HttpError(400, "It's too late to start this test: there isn't enough time left for the full time limit.");
-  return withTestLock(test, async (fresh, dbSession) => {
+  // The roster: requireTestAccess and claimStart below need it.
+  return withStudentLock(test, session.user._id, async (fresh, dbSession) => {
     const previous = await TestAttempt.findOne({ testId: fresh._id, studentId: session.user._id }).session(dbSession) as TestAttemptDoc | null;
     if (previous) {
       if (versionedAnswers && !previous.versionedAnswers && !previous.submittedAt) {
@@ -130,7 +143,7 @@ export async function startAttempt(test: TestRoomDoc, session: Session, visibili
       ...(visibility ? { visibility: { clientId: `initial_${Date.now()}_${String(session.user._id)}`, sequence: 0, lastSeenAt: new Date(), retiredClients: [] } } : {}), maxScore: fresh.questions.length * fresh.marksPerQuestion,
     }], { session: dbSession });
     return created as TestAttemptDoc;
-  });
+  }, { roster: true });
 }
 
 /** The answers in a request, checked: each must name a question of the test and hold a valid answer (or be blank to clear it). */
@@ -179,7 +192,7 @@ async function saveLocked(test: TestRoomDoc, attempt: TestAttemptDoc, raw: unkno
 }
 
 export async function saveAnswers(test: TestRoomDoc, attempt: TestAttemptDoc, raw: unknown, resumeVersion?: unknown) {
-  const result = await withTestLock(test, async (fresh, session) => {
+  const result = await withStudentLock(test, attempt.studentId, async (fresh, session) => {
     const read = await TestAttempt.findById(attempt._id).session(session) as TestAttemptDoc;
     const current = await reconcileVisibilityLocked(fresh, read, session);
     // Commit a newly detected suspension before returning the refusal.
@@ -195,7 +208,7 @@ export async function saveAnswers(test: TestRoomDoc, attempt: TestAttemptDoc, ra
 /** Save final answers and score in one transaction, serialized with autosave,
  * expiry and teacher controls. An older in-flight save cannot land between them. */
 export async function submitAnswers(test: TestRoomDoc, attempt: TestAttemptDoc, body: Record<string, unknown>) {
-  const result = await withTestLock(test, async (fresh, session) => {
+  const result = await withStudentLock(test, attempt.studentId, async (fresh, session) => {
     const read = await TestAttempt.findById(attempt._id).session(session) as TestAttemptDoc;
     let current = await reconcileVisibilityLocked(fresh, read, session);
     if (current.submittedAt) return current;
@@ -224,7 +237,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export async function recordEvent(test: TestRoomDoc, attempt: TestAttemptDoc, body: Record<string, unknown>): Promise<TestAttemptDoc> {
   const awayMs = body.awayMs;
   if (body.type !== "away" || typeof awayMs !== "number" || !Number.isFinite(awayMs) || awayMs < 0) throw new HttpError(400, "That isn't a valid event.");
-  const out = await withTestLock(test, async (fresh, session) => {
+  const out = await withStudentLock(test, attempt.studentId, async (fresh, session) => {
     const read = await TestAttempt.findById(attempt._id).session(session) as TestAttemptDoc;
     let current = await reconcileVisibilityLocked(fresh, read, session);
     if (current.submittedAt || current.suspendedAt) return current;
@@ -247,7 +260,7 @@ export async function recordEvent(test: TestRoomDoc, attempt: TestAttemptDoc, bo
     }, { returnDocument: 'after', session }) as TestAttemptDoc;
   });
   // An away report can finish the attempt (time up): XP after the lock (idempotent, never throws).
-  if (out?.submittedAt && !attempt.submittedAt) await testEngagement(out);
+  if (out?.submittedAt && !attempt.submittedAt) await testEngagementLater(out);
   return out;
 }
 
@@ -258,7 +271,7 @@ export async function attemptOut(test: TestRoomDoc, attempt: TestAttemptDoc | nu
   return {
     id: String(attempt._id),
     revision: attempt.rev ?? 0,
-    visibilityVerified: !!attempt.visibility && !attempt.visibility.interruption && Date.now() - attempt.visibility.lastSeenAt.getTime() <= VISIBILITY_GRACE_MS,
+    visibilityVerified: !!attempt.visibility && !attempt.visibility.interruption && Date.now() - attempt.visibility.lastSeenAt.getTime() <= VISIBILITY_SEEN_MS,
     suspendedAt: attempt.suspendedAt ?? null,
     remainingMs: attempt.remainingMs ?? 0,
     resumeVersion: attempt.resumeVersion ?? 0,

@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { requireAccount } from "@/lib/auth";
 import { HttpError, readJson, route } from "@/lib/http";
+import { forgetSession } from "@/lib/session-cache";
 import Attempt from "@/models/Attempt";
 import DailyActivity from "@/models/DailyActivity";
 import JoinRequest from "@/models/JoinRequest";
@@ -62,6 +63,7 @@ export const DELETE = route(async (req) => {
   ]);
 
   await User.deleteOne({ _id: uid });
+  await forgetSession(uid);
 
   return { ok: true };
 });

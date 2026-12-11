@@ -5,8 +5,9 @@ import { deadlineOf, finalizeLocked } from '@/lib/attempts';
 import { mustEdit } from '@/lib/tests';
 import type { TestRoomDoc } from '@/models/TestRoom';
 import { withTestLock } from '@/lib/test-lock';
-import { testEngagements, testEngagement } from '@/lib/engagement/rules';
+import { testEngagements, testEngagementLater } from '@/lib/engagement/rules';
 import TestAttempt, { type TestAttemptDoc } from '@/models/TestAttempt';
+import { scheduleDeadline } from '@/lib/test-jobs';
 
 export const MAX_EXTENSION_MINUTES = 120;
 export function extensionMinutes(value: unknown) {
@@ -49,8 +50,10 @@ export async function controlAttempt(test: TestRoomDoc, actor: Session, body: Re
     return action === 'finalize' ? finalizeLocked(fresh, changed, session, now, true) : changed;
   });
   if (result instanceof HttpError) throw result;
+  // The deadline moved (extend, resume) or is gone (finalize): its job follows.
+  await scheduleDeadline(test, result, true);
   // Teacher finalize: participation XP after the lock (idempotent, never throws).
-  if (action === 'finalize' && result.submittedAt) await testEngagement(result);
+  if (action === 'finalize' && result.submittedAt) await testEngagementLater(result);
   return result;
 }
 
