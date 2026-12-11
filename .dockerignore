@@ -14,3 +14,4 @@ STEP*_REPORT.md
 npm-debug.log*
 Dockerfile
 .dockerignore
+dist

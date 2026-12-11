@@ -49,8 +49,8 @@ test('a generated answer carries the grounded AI notice and uses the configured 
 }));
 
 test('the model may run on our own private network (LAN or Tailscale), never on a public host', env({ AI_LEARNING_OLLAMA_MODEL: 'm' }, async () => {
-  for (const host of ['127.0.0.1', 'localhost', '10.0.0.5', '172.20.1.1', '192.168.1.9', '100.101.240.2', '[fd7a:115c:a1e0::1]']) assert.equal(isPrivateHost(host), true, host);
-  for (const host of ['example.com', '8.8.8.8', '100.128.0.1', '172.32.0.1', '11.0.0.1', '10.0.0.256', '[2001:db8::1]', '100.101.240.2.example.com']) assert.equal(isPrivateHost(host), false, host);
+  for (const host of ['127.0.0.1', 'localhost', '10.0.0.5', '172.20.1.1', '192.168.1.9', '100.101.240.2', '[fd7a:115c:a1e0::1]', 'ollama', 'ai-box']) assert.equal(isPrivateHost(host), true, host);
+  for (const host of ['example.com', '8.8.8.8', '100.128.0.1', '172.32.0.1', '11.0.0.1', '10.0.0.256', '[2001:db8::1]', '100.101.240.2.example.com', 'ollama.example.com', '-ollama']) assert.equal(isPrivateHost(host), false, host);
   const seen: { url?: string } = {};
   process.env.AI_LEARNING_OLLAMA_URL = 'http://100.101.240.2:11434';
   await explain('me:vps', area, 'simpler', ok('From the server.', seen));
@@ -125,6 +125,18 @@ test('the model is kept loaded between requests', env({ AI_LEARNING_OLLAMA_MODEL
   const seen: { body?: string } = {};
   await explain('me:k', area, 'simpler', ok('Answer.', seen));
   assert.equal(JSON.parse(seen.body!).keep_alive, '30m');
+}));
+
+test('on a server shared with the API, generation uses only the CPU threads it is given', env({ AI_LEARNING_OLLAMA_MODEL: 'm', AI_LEARNING_OLLAMA_THREADS: undefined }, async () => {
+  const seen: { body?: string } = {};
+  await explain('me:n', area, 'simpler', ok('Answer.', seen));
+  assert.equal(JSON.parse(seen.body!).options.num_thread, undefined, 'unset: Ollama decides');
+  process.env.AI_LEARNING_OLLAMA_THREADS = '3'; resetExplainLimits();
+  await explain('me:n', area, 'example', ok('Answer.', seen));
+  assert.equal(JSON.parse(seen.body!).options.num_thread, 3);
+  process.env.AI_LEARNING_OLLAMA_THREADS = 'all'; resetExplainLimits();
+  await explain('me:n', area, 'detailed', ok('Answer.', seen));
+  assert.equal(JSON.parse(seen.body!).options.num_thread, undefined, 'a bad value is ignored');
 }));
 
 test('with no textbook passage the prompt asks for a general explanation from standard knowledge, still scoped and student-free', () => {

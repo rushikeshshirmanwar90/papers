@@ -30,6 +30,11 @@ function getTransporter(): Transporter {
   return transporter;
 }
 
+/** Replaces the SMTP transport, e.g. with nodemailer's jsonTransport in tests; null goes back to SMTP. */
+export function setMailTransport(replacement: Transporter | null) {
+  transporter = replacement;
+}
+
 export interface Mail {
   to: string;
   subject: string;
@@ -37,11 +42,26 @@ export interface Mail {
   text: string;
 }
 
+/** Sends one email, throwing the SMTP error as it is (the mail worker retries on it). */
+export async function deliverMail(mail: Mail) {
+  const from = `"${process.env.MAIL_FROM_NAME || "PCMB Paper"}" <${process.env.SMTP_USER}>`;
+  await getTransporter().sendMail({ from, ...mail });
+}
+
+/**
+ * Whether trying again can't help: SMTP isn't set up, or the server refused
+ * for good (a 5xx reply, e.g. no such mailbox or a rejected login).
+ */
+export function isPermanentMailError(error: unknown) {
+  if (error instanceof HttpError) return true;
+  const code = (error as { responseCode?: unknown } | null)?.responseCode;
+  return typeof code === "number" && code >= 500 && code < 600;
+}
+
 /** Sends one email; a failure becomes a 502 the app can show. */
 export async function sendMail(mail: Mail) {
-  const from = `"${process.env.MAIL_FROM_NAME || "PCMB Paper"}" <${process.env.SMTP_USER}>`;
   try {
-    await getTransporter().sendMail({ from, ...mail });
+    await deliverMail(mail);
   } catch (error) {
     if (error instanceof HttpError) throw error;
     console.error("[mail] sending failed:", error);

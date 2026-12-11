@@ -1,7 +1,8 @@
 import { hashPassword, requireUser } from "@/lib/auth";
 import { email, isObjectId, password, readJson, route, text, oneOf } from "@/lib/http";
 import { PROGRAM_INFO } from "@/lib/school";
-import { sendMail, studentWelcomeEmail } from "@/lib/mailer";
+import { studentWelcomeEmail } from "@/lib/mailer";
+import { sendWelcome } from "@/lib/mail-jobs";
 import { batchNames, mustFit, readNewStudent, readStudentBatch, studentOut } from "@/lib/tuition";
 import User, { type UserDoc } from "@/models/User";
 import JoinRequest from "@/models/JoinRequest";
@@ -122,35 +123,27 @@ export const POST = route(async (req) => {
     }
   }
 
-  // Send welcome email. Failure doesn't roll back account creation.
+  // Send welcome email (queued when the mail worker runs, lib/mail-jobs.ts).
+  // Failure doesn't roll back account creation.
   const tuition = await Tuition.findById(tuitionId).select("name").lean<{ name: string }>();
   const tuitionName = tuition?.name ?? "Your Tuition";
-  let emailSent = false;
-  let emailError: string | null = null;
-  try {
-    const batchStatus: "enrolled" | "approval" | "pending" = immediateEnroll ? "enrolled" : batch ? "approval" : "pending";
-    await sendMail(studentWelcomeEmail({
-      studentName,
-      tuitionName,
-      email: studentEmail,
-      password: rawPassword,
-      batchStatus,
-      batchName: batch?.name,
-    }));
-    emailSent = true;
-    await User.updateOne({ _id: student._id }, { invitationStatus: "sent" });
-  } catch (error) {
-    emailError = error instanceof Error ? error.message : "Couldn't send the email.";
-    console.error("[students] welcome email failed:", error);
-    await User.updateOne({ _id: student._id }, { invitationStatus: "send_failed" });
-  }
+  const batchStatus: "enrolled" | "approval" | "pending" = immediateEnroll ? "enrolled" : batch ? "approval" : "pending";
+  const invitation = await sendWelcome(String(student._id), studentWelcomeEmail({
+    studentName,
+    tuitionName,
+    email: studentEmail,
+    password: rawPassword,
+    batchStatus,
+    batchName: batch?.name,
+  }));
+  // sendWelcome may have changed invitationStatus in the database; this copy was made before.
+  if (invitation.emailStatus !== "queued") student.invitationStatus = invitation.emailSent ? "sent" : "send_failed";
 
   const names = await batchNames(tuitionId);
   return {
     student: studentOut(student, names),
     enrollment: immediateEnroll ? "enrolled" : batch ? "approval_pending" : "batch_pending",
     pendingCreated,
-    emailSent,
-    emailError,
+    ...invitation,
   };
 });

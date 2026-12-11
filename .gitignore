@@ -55,3 +55,6 @@ backups/
 # python (scripts/ncert)
 __pycache__/
 *.pyc
+
+# background worker bundle (npm run build:worker)
+/dist/

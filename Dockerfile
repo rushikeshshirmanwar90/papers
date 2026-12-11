@@ -51,6 +51,10 @@ ENV MONGODB_URI=$MONGODB_URI
 # Build Next.js application
 RUN npm run build
 
+# The background worker, bundled into one file (scripts/build-worker.mjs).
+# docker-compose.yml runs it from this same image as `node dist/worker.js`.
+RUN npm run build:worker
+
 # ============================================
 # Stage 3: Run Next.js application
 # ============================================
@@ -91,6 +95,9 @@ RUN chown node:node .next
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+
+# The background worker (started by docker-compose.yml's worker service)
+COPY --from=builder --chown=node:node /app/dist ./dist
 
 # Switch to non-root user for security best practices
 USER node
