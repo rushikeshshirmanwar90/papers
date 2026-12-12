@@ -17,8 +17,9 @@
 // Options (defaults in brackets):
 //   --students 100   --minutes 5 (writing time)   --ramp 10 (s over which they start)
 //   --heartbeat 2    --status 5    --answer 20 (s between each, per student)
-//   --app-2e         the app after plan step 2e: heartbeat 5 s, and the status poll
-//                    skipped while a heartbeat answered in the last 6 s
+//   --app-2e         the app from 2026-12 (plan step 2e): heartbeat 10 s (2 s after a failed
+//                    one), status poll skipped while a heartbeat answered in the last 15 s.
+//                    Reports before that date used a 5 s heartbeat (--heartbeat 5).
 //   --questions 60   --question-chars 600 (question text; the solution is twice that)
 //   --legacy-test    a test without a roster, as the simulator seeded one before step 5d
 //                    (the app gives every new test a row per student of its batches)
@@ -72,7 +73,10 @@ const WRITING_MS = count("minutes", 5) * 60_000;
 const RAMP_MS = count("ramp", 10) * 1000;
 const APP_2E = argv.includes("--app-2e");
 const LEGACY_TEST = argv.includes("--legacy-test");
-const HEARTBEAT_MS = count("heartbeat", APP_2E ? 5 : 2) * 1000;
+const HEARTBEAT_MS = count("heartbeat", APP_2E ? 10 : 2) * 1000;
+// The app's HEARTBEAT_RETRY_MS and HEARD_WITHIN_MS (pcmb-paper exam-visibility.ts).
+const HEARTBEAT_RETRY_MS = 2000;
+const HEARD_WITHIN_MS = HEARTBEAT_MS + 5000;
 const STATUS_MS = count("status", 5) * 1000;
 const ANSWER_MS = count("answer", 20) * 1000;
 const QUESTIONS = Math.round(count("questions", 60));
@@ -271,14 +275,21 @@ async function student(token: string, testId: string, startAt: number, endAt: nu
   };
 
   await Promise.all([
-    every(HEARTBEAT_MS, Math.random() * HEARTBEAT_MS, async () => {
-      const packet = { clientId, sequence: ++sequence, resumeVersion, visible: true, observedAt: new Date().toISOString(), interruptions: [] };
-      const { status, json } = await call<{ attempt: Attempt }>("POST visibility (heartbeat)", "POST", `/tests/${testId}/visibility`, token, packet);
-      if (status === 200) heard = Date.now();
-      follow(json?.attempt);
-    }),
+    (async () => {
+      await sleep(Math.random() * HEARTBEAT_MS);
+      while (!done && Date.now() < submitAt) {
+        const started = Date.now();
+        const packet = { clientId, sequence: ++sequence, resumeVersion, visible: true, observedAt: new Date().toISOString(), interruptions: [] };
+        const { status, json } = await call<{ attempt: Attempt }>("POST visibility (heartbeat)", "POST", `/tests/${testId}/visibility`, token, packet);
+        if (status === 200) heard = Date.now();
+        follow(json?.attempt);
+        // The app blocks the exam after a failed heartbeat, so it tries again sooner.
+        const period = APP_2E && status !== 200 ? HEARTBEAT_RETRY_MS : HEARTBEAT_MS;
+        await sleep(Math.min(period - (Date.now() - started), submitAt - Date.now()));
+      }
+    })(),
     every(STATUS_MS, Math.random() * STATUS_MS, async () => {
-      if (APP_2E && Date.now() - heard < 6000) return; // the heartbeat's answer carried the status
+      if (APP_2E && Date.now() - heard < HEARD_WITHIN_MS) return; // the heartbeat's answer carried the status
       follow((await call<{ attempt: Attempt }>("GET status", "GET", `/tests/${testId}/status`, token)).json?.attempt ?? undefined);
     }),
     (async () => {

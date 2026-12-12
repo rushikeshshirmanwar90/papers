@@ -1,5 +1,5 @@
 import { reconcileVisibilityLocked } from "@/lib/attempt-visibility";
-import { examFastPath, VISIBILITY_GRACE_MS } from "@/lib/exam-visibility-policy";
+import { examFastPath, VISIBILITY_GRACE_MS, VISIBILITY_SEEN_MS } from "@/lib/exam-visibility-policy";
 import { claimStart, requireTestAccess } from '@/lib/test-access';
 import type { ClientSession } from "mongoose";
 import { withStudentLock } from "@/lib/test-lock";
@@ -271,7 +271,7 @@ export async function attemptOut(test: TestRoomDoc, attempt: TestAttemptDoc | nu
   return {
     id: String(attempt._id),
     revision: attempt.rev ?? 0,
-    visibilityVerified: !!attempt.visibility && !attempt.visibility.interruption && Date.now() - attempt.visibility.lastSeenAt.getTime() <= VISIBILITY_GRACE_MS,
+    visibilityVerified: !!attempt.visibility && !attempt.visibility.interruption && Date.now() - attempt.visibility.lastSeenAt.getTime() <= VISIBILITY_SEEN_MS,
     suspendedAt: attempt.suspendedAt ?? null,
     remainingMs: attempt.remainingMs ?? 0,
     resumeVersion: attempt.resumeVersion ?? 0,

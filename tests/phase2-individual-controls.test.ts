@@ -522,6 +522,11 @@ describe('examination visibility grace and durable heartbeat', () => {
     await save(id, [{ index: 0, selected: 'A' }]);
     assert.equal((await snapshot(id)).attempt.visibilityVerified, true);
     assert.equal((await stored(id)).answers[0].selected, 'A');
+    // The app sends one every 10 s: a lease a heartbeat or two old is still seen, a lost phone isn't.
+    await oldLease(id, Date.now() - 20000);
+    assert.equal((await snapshot(id)).attempt.visibilityVerified, true);
+    await oldLease(id, Date.now() - 30000);
+    assert.equal((await snapshot(id)).attempt.visibilityVerified, false);
   });
 
   test('legacy blur, inactive, screen and split-window evidence cannot suspend a foreground student', async () => {
