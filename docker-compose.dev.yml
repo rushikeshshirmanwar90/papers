@@ -1,0 +1,43 @@
+# The two Redis servers, for development on this computer only.
+#
+#   npm run redis:dev        start them (docker compose -f docker-compose.dev.yml up -d)
+#   npm run redis:dev:stop   stop them (the queue's data is kept in a volume)
+#
+# The same two roles as on the server (docker-compose.yml), with the same rules:
+#   redis-cache  127.0.0.1:6379  copies of MongoDB data; may evict, never saved to disk
+#   redis-queue  127.0.0.1:6380  BullMQ jobs; never evicts, saved to disk (AOF)
+# Then in .env:
+#   REDIS_CACHE_URL=redis://127.0.0.1:6379
+#   REDIS_QUEUE_URL=redis://127.0.0.1:6380
+# and run the worker beside the API (npm run dev:local -- --worker, or npm run worker:dev).
+#
+# Bound to 127.0.0.1, so nothing outside this computer can reach them; that is
+# why there is no password here. Never use this file on a server.
+name: quest-dev
+
+x-redis: &redis
+  image: redis:7.4-alpine
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "redis-cli", "ping"]
+    interval: 10s
+    timeout: 3s
+    retries: 5
+
+services:
+  redis-cache:
+    <<: *redis
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  redis-queue:
+    <<: *redis
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis-queue-data:/data
+
+volumes:
+  redis-queue-data:

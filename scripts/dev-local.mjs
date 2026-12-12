@@ -4,6 +4,8 @@
 //   npm run dev:local              -> MongoDB on 127.0.0.1:27027, database pcmb_local
 //   npm run dev:local -- --fresh   -> start from an empty local database
 //   npm run dev:local -- -p 4000   -> other arguments go to `next dev`
+//   npm run dev:local -- --worker  -> also the background worker, on the same local database
+//                                     (needs Redis: npm run redis:dev, and REDIS_*_URL in .env)
 //
 // The local database lives in .local-mongo/ (ignored by Git) and keeps its
 // data between runs. It has its own login secret and admin key (made on the
@@ -25,7 +27,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const home = join(root, ".local-mongo");
 const args = process.argv.slice(2);
 const fresh = args.includes("--fresh");
-const nextArgs = args.filter((a) => a !== "--fresh");
+const withWorker = args.includes("--worker");
+const nextArgs = args.filter((a) => a !== "--fresh" && a !== "--worker");
 const DB_NAME = "pcmb_local";
 const DB_PORT = 27027;
 
@@ -61,7 +64,25 @@ const env = {
 };
 
 const child = spawn(process.execPath, [join(root, "scripts", "dev.mjs"), ...nextArgs], { stdio: "inherit", env, cwd: root });
+
+// The worker runs the same code with the same environment, so its jobs use this local database too.
+// It reads Redis and the AI settings from .env (loaded the way `next dev` loads them).
+let worker = null;
+if (withWorker) {
+  const { createRequire } = await import("node:module");
+  const { loadEnvConfig } = createRequire(import.meta.url)("@next/env");
+  const { combinedEnv } = loadEnvConfig(root, true, { info() {}, error: console.error });
+  const workerEnv = { ...combinedEnv, ...env };
+  if (!workerEnv.REDIS_URL && !workerEnv.REDIS_QUEUE_URL) {
+    console.error("--worker needs Redis: run `npm run redis:dev` and set REDIS_CACHE_URL / REDIS_QUEUE_URL in .env (see docker-compose.dev.yml).");
+  } else {
+    worker = spawn(process.execPath, [join(root, "node_modules", "tsx", "dist", "cli.mjs"), join(root, "src", "worker", "main.ts")], { stdio: "inherit", env: workerEnv, cwd: root });
+    worker.on("exit", (code) => console.log(`[dev:local] worker stopped (${code ?? "signal"})`));
+  }
+}
+
 const stop = async (code) => {
+  worker?.kill("SIGTERM");
   await mongod.stop({ doCleanup: false }).catch(() => {});
   process.exit(code ?? 0);
 };

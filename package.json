@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:local": "node scripts/dev-local.mjs",
+    "redis:dev": "docker compose -f docker-compose.dev.yml up -d",
+    "redis:dev:stop": "docker compose -f docker-compose.dev.yml stop",
     "ai:migrate": "tsx scripts/migrate-ai-learning.ts",
     "ai:verify": "tsx scripts/verify-ai-learning.mjs",
     "quest-ai:eval": "tsx scripts/quest-ai/eval.mts",

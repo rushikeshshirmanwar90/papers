@@ -369,7 +369,7 @@ code change; everything is `.env`, services and checks.
 |---|---|
 | `papers/.env` | `AI_LEARNING_OLLAMA_URL` = this Mac (`127.0.0.1:11434`), model `qwen3.5:4b-q4_K_M` |
 | Ollama on this Mac | **not installed**, so every explanation answers "not available" |
-| Redis on this Mac | not set, so the queue is off and explanations are written inside the request (the phone waits) |
+| Redis | In the code since the redis-bullmq merge (cache + queue, two servers in `docker-compose.yml`). On this Mac: the same two from `docker-compose.dev.yml` (cache `127.0.0.1:6379`, queue `127.0.0.1:6380`), set in `.env` as `REDIS_CACHE_URL` / `REDIS_QUEUE_URL` |
 | Server | AI not configured; `TEST_RESULTS_PUSH` off |
 
 Without a model the app still works: topics are classified and the bank's worked solutions
@@ -381,8 +381,8 @@ are shown; only the AI text is missing (§9 rule 5).
 | A1 | Install Ollama (`brew install ollama`, or the Mac app from ollama.com) and start it (`ollama serve`, or open the app). | `curl http://127.0.0.1:11434/api/version` answers |
 | A2 | `ollama pull qwen3.5:4b-q4_K_M` (about 3 GB). The name must match `AI_LEARNING_OLLAMA_MODEL` exactly. | `ollama list` shows it |
 | A3 | Measure: `npm run quest-ai:eval -- --limit 3` in `papers`. | 3 items written, seconds per generation printed |
-| A4 | Optional, to try the background queue as on the server: `brew install redis && brew services start redis`, add `REDIS_URL=redis://127.0.0.1:6379` to `.env`, run `npm run worker:dev` beside the web server. | The worker log lists `ai×1`; `/api/health?detail=1` lists the worker |
-| A5 | Run the backend on the throwaway database (`npm run dev:local`) and the app against it (`EXPO_PUBLIC_API_URL=local`). | App logs in to the local server |
+| A4 | Start Docker Desktop, then the two Redis servers: `npm run redis:dev` (`npm run redis:dev:stop` to stop). Never in the app image: the web and worker containers each need to reach the same Redis. | `docker compose -f docker-compose.dev.yml ps` shows both healthy |
+| A5 | Run the backend and the worker on the throwaway database: `npm run dev:local -- --worker`; the app against it (`EXPO_PUBLIC_API_URL=local`). | The worker log lists `ai×1`; the app logs in to the local server |
 | A6 | Walk-through: make a short test in one batch (two topics, 6–8 questions), answer it as 2–3 students (get some wrong, skip a topic), close it. | see below |
 
 What A6 must show:
