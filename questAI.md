@@ -9,9 +9,11 @@ the server down during live tests.
 student and teacher app in `pcmb-paper`. The `papers` web pages are only the admin console
 and public pages; students and teachers use the app.
 
-**Status.** This is a plan only; nothing in it is built yet. It extends Phase 7 of
-`docs/redis-bullmq/PLAN.md` ("AI explanations, pre-generated first and then queued") and
-does not replace it: Phase 2 below *is* that Phase 7.
+**Status (13 Dec 2026).** Phases 0–6 are built on branch `feature/quest-ai` in both repos
+(not merged or deployed). It extends Phase 7 of `docs/redis-bullmq/PLAN.md` ("AI
+explanations, pre-generated first and then queued") and does not replace it: Phase 2 below
+*is* that Phase 7. See **§12 What was built** at the end for what is done, what still needs
+the server, and the decisions taken.
 
 ---
 
@@ -323,3 +325,37 @@ mean question text leaves your servers, so it needs your decision.
 | 4 | Do teachers approve explanations before students see them? | Off by default, on per tuition if wanted |
 | 5 | Pre-generate the whole syllabus, or only topics that tests actually use? | Topics used in tests first, then the rest at night |
 | 6 | If the CPU model can't keep up: a second CPU box, a GPU box, or a hosted model? | Decide after measuring Phase 2 |
+
+---
+
+## 12. What was built (branch `feature/quest-ai`)
+
+The §11 recommendations were taken as the decisions: skipped questions count (as "not yet
+shown"); thresholds 40 % / 70 %; a daily cap of 15 new generations (`QUEST_AI_DAILY_CAP`);
+no teacher approval step; pre-generation of tested topics first; no hosted model.
+
+| Phase | Built | Where |
+|---|---|---|
+| 0 | One classifier for every screen; 30-item evaluation set; scripts to measure seconds per generation and count syllabus topics | `src/lib/quest-ai/classify.ts`, `data/quest-ai/eval-set.json`, `npm run quest-ai:eval` (`--count-topics`, `--limit 3`) |
+| 1 | `tests:insights` job after every release (also on the 10-minute sweep and on first read); `ai_test_insights`; `GET /api/tests/:id/insights`; the app's "Your topics from this test" card | `test-insights.ts`, `test-jobs.ts`, app `features/quest-ai/test-topics-card.tsx` |
+| 2 | `ai` queue handlers, priorities 1 / 1xxx / 2xxx / 3000 / 4000, `Prefer: respond-async` → `202` + `GET /api/ai-learning/jobs/:id`, limits in Redis with the daily cap, night-time pre-generation (01:00 India time) | `jobs.ts`, `queue.ts`, `limits.ts`, `handler.ts`, app `use-explanation.ts` |
+| 3 | Mistake explanations per question, checked against the answer key and every wrong option; `GET /api/tests/:id/questions/:index/explanation`; app mistake card and "Your mistakes in this test" on the Learn page | `question-explain.ts`, app `mistake-card.tsx`, `subtopic-learning-screen.tsx` |
+| 4 | Companion puts the latest test's weak topics first; "Check again" opens a 5-question self assessment; Overall is worked out on every read, so a topic visibly moves up after practice; push "Your study plan is ready" (with `TEST_RESULTS_PUSH=true`) | `companion.mjs`, `test-insights.ts` `contentReady`, app `practice-place.ts` |
+| 5 | Teacher re-teaching notes from option counts only; class topics with Hide on the teacher's results | `teacher-notes.ts`, app `class-topics.tsx` |
+| 6 | Helpful / not helpful on every AI text; Hide + remake; weekly report | `quality.ts`, `npm run quest-ai:report` |
+
+**Visible changes to check before merging**
+- Overall labels (roadmap, student home, teacher analysis, AI Learning) now need 10 questions,
+  5 distinct questions and 2 sessions (a day of practice counts as one). Topics with less show
+  "Not enough yet" where they used to show a level after 3 answers.
+- Skipped questions now count against a topic in test results, for students and teachers, so
+  some topics that were "Not enough data" or "Strong" become "Weak".
+- Words: "Average" → "Getting there", "Needs work" → "Weak", "Doing well" → "Strong".
+
+**Still to do on the server**
+- Run `npm run quest-ai:eval -- --limit 3` on the KVM 4 to measure real seconds per
+  generation, and `--count-topics` for the topic count, then check §8 against them.
+- Run the whole evaluation set once and keep its report as the baseline.
+- Run a worker with the `ai` queue (`WORKER_QUEUES` includes `ai`) and set
+  `TEST_RESULTS_PUSH=true` to turn on the notifications.
+- Not built: the optional per-tuition "teachers approve first" setting (§4, decision 4: off).
