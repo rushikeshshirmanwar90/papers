@@ -3,6 +3,7 @@ import { HttpError } from "@/lib/http";
 import { pushToUsers } from "@/lib/push";
 import { inviteProblem } from "@/lib/batch-invite";
 import { PROGRAM_INFO, programOf } from "@/lib/school";
+import { forgetSession } from "@/lib/session-cache";
 import Batch, { type BatchDoc } from "@/models/Batch";
 import JoinRequest, { type JoinRequestDoc } from "@/models/JoinRequest";
 import User from "@/models/User";
@@ -51,6 +52,7 @@ export async function decideTeacher(tuitionId: string, adminName: string, reques
     await JoinRequest.updateOne({ _id: request._id }, { status: "cancelled", acceptedAs: null, decidedAt: new Date() });
     throw new HttpError(409, "They have already joined a tuition, or their account is off.");
   }
+  await forgetSession(request.userId);
   await JoinRequest.updateMany({ userId: request.userId, status: "pending" }, { status: "cancelled", decidedAt: new Date() });
   await pushToUsers([request.userId], {
     title: "Welcome aboard",
@@ -130,6 +132,7 @@ export async function decideEnrollments(tuitionId: string, adminName: string, id
       fail(problem ?? "They have already joined a tuition, or their account is off.");
       continue;
     }
+    await forgetSession(request.userId);
     await JoinRequest.updateMany({ userId: request.userId, status: "pending" }, { status: "cancelled", decidedAt: new Date() });
     result.approved++;
     await pushToUsers([request.userId], {
@@ -228,6 +231,7 @@ export async function decideAdminEnrollment(
     return result;
   }
 
+  await forgetSession(request.userId);
   result.approved = 1;
   await pushToUsers([request.userId], {
     title: `Welcome to ${batch.name}`,

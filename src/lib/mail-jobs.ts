@@ -3,6 +3,7 @@ import { hashPassword } from "@/lib/auth";
 import { enqueueOr, type JobData } from "@/lib/infra/queues";
 import { seal, unseal } from "@/lib/infra/seal";
 import { deliverMail, isPermanentMailError, sendMail, type Mail } from "@/lib/mailer";
+import { forgetSession } from "@/lib/session-cache";
 import EmailCode from "@/models/EmailCode";
 import User, { type UserDoc } from "@/models/User";
 
@@ -73,6 +74,7 @@ export async function sendInvitation(student: UserDoc, mail: Mail, password: str
     student.failedLogins = 0;
     student.lockedUntil = null;
     await student.save();
+    await forgetSession(student._id);
     return sent;
   }, BULK);
   if (!out.queued) return out.result;
@@ -141,6 +143,7 @@ export const MAIL_HANDLERS = {
       { _id: data.userId, accountStatus: "invited" },
       { $set: { passwordHash: await hashPassword(password), mustChangePassword: true, invitationStatus: "sent", invitedAt: new Date(), failedLogins: 0, lockedUntil: null }, $inc: { tokenVersion: 1 } }
     );
+    await forgetSession(data.userId);
   },
 
   code: async (data: JobData["mail"]["code"], job: Job) => {

@@ -1,9 +1,10 @@
 import { hydrateCompletion, hydrateCompletions, type ReleaseDecisions } from "@/lib/test-completion";
 import { hasManagedAccess, accessOf, batchesOfTest } from '@/lib/test-access';
 import { Types } from "mongoose";
-import type { Session } from "@/lib/auth";
+import type { MemberSession } from "@/lib/auth";
 import { HttpError, badRequest, isObjectId, notFound } from "@/lib/http";
 import { batchFor } from "@/lib/teaching";
+import { questionsOf } from "@/lib/test-content";
 import Batch from "@/models/Batch";
 import TestAttempt, { type TestAttemptDoc } from "@/models/TestAttempt";
 import TestRoom, { type TestQuestion, type TestRoomDoc } from "@/models/TestRoom";
@@ -128,16 +129,23 @@ export function readWhen(value: unknown, label: string, fallback: Date | null): 
 /** The test, if the user may see it; and whether they may change it (the tuition, or the teacher who set it).
  * `decisions` shares the request's release decision with later checks (see ReleaseDecisions).
  * A student's `access` comes back too, so the route need not work it out again.
- * `exam: true` is for the calls a running exam makes every few seconds (status,
- * heartbeat, answers), with as little work as their answers need:
+ * `exam: true` is for a student's exam actions: the calls a running exam makes every few
+ * seconds (status, heartbeat, answers), and start and submit, which every student makes
+ * at about the same time. With as little work as their answers need:
  * - the test without its questions and solutions, most of the document (see withQuestions);
+ * - for a student, only their own roster row (a roster has a row per student of the
+ *   batches). So the room must never be written back from this copy (the access
+ *   route's $set of the whole roster would drop the other rows): exam routes don't;
  * - the student's attempt, looked up once for the access check and the route (`attempt`;
  *   `withAttempt: false` when the route doesn't use it: a cheaper "has one?" check then);
  * - while the test is live, no completion check: it only feeds statusOf, which these
  *   calls don't use. A closed test still gets it (it may release the results). */
-export async function testFor(session: Session, id: unknown, decisions?: ReleaseDecisions, { exam = false, withAttempt = exam }: { exam?: boolean; withAttempt?: boolean } = {}) {
+export async function testFor(session: MemberSession, id: unknown, decisions?: ReleaseDecisions, { exam = false, withAttempt = exam }: { exam?: boolean; withAttempt?: boolean } = {}) {
   if (!isObjectId(id)) throw notFound("This test");
-  const test = (await TestRoom.findOne({ _id: id, tuitionId: session.tuitionId }, exam ? { questions: 0 } : undefined)) as TestRoomDoc | null;
+  const filter = { _id: id, tuitionId: session.tuitionId };
+  const test = exam && session.role === "student"
+    ? (await studentRooms(filter, session.user._id))[0] ?? null
+    : (await TestRoom.findOne(filter, exam ? { questions: 0 } : undefined)) as TestRoomDoc | null;
   if (!test) throw notFound("This test");
   let access: Awaited<ReturnType<typeof accessOf>> | null = null;
   let attempt: TestAttemptDoc | null | undefined;
@@ -153,6 +161,27 @@ export async function testFor(session: Session, id: unknown, decisions?: Release
   const live = !test.manuallyEndedAt && test.closesAt.getTime() > Date.now();
   if (!(exam && live)) await hydrateCompletion(test, decisions);
   return { test, canEdit, access, attempt };
+}
+
+/**
+ * Rooms as a student's requests need them: without the questions, and with only the
+ * student's own roster row. A roster has a row per student of the batches, so with 1,000
+ * students on a test every student request would otherwise build 1,000 rows (and the
+ * start rush ran out of memory). Never write a room back from these copies: the access
+ * route's $set of the whole roster would drop the other rows.
+ */
+export async function studentRooms(filter: Record<string, unknown>, studentId: unknown, { sort, limit }: { sort?: Record<string, 1 | -1>; limit?: number } = {}): Promise<TestRoomDoc[]> {
+  let query = TestRoom.find(filter, { questions: 0, roster: { $elemMatch: { studentId } } });
+  if (sort) query = query.sort(sort);
+  if (limit) query = query.limit(limit);
+  const rooms = (await query) as TestRoomDoc[];
+  // Without a row for the student the roster isn't returned at all, so a test that is
+  // managed only because it has a roster (older ones, without accessVersion) would look
+  // unmanaged: those are read again with their whole roster.
+  const hidden = rooms.filter((t) => !t.roster && t.accessVersion !== 1 && t.audienceMode !== "selected").map((t) => t._id);
+  if (!hidden.length) return rooms;
+  const whole = new Map(((await TestRoom.find({ _id: { $in: hidden }, roster: { $type: "array" } }, { questions: 0 })) as TestRoomDoc[]).map((t) => [String(t._id), t]));
+  return rooms.map((t) => whole.get(String(t._id)) ?? t);
 }
 
 /** How many questions each test has, counted in MongoDB: lists load tests
@@ -175,6 +204,18 @@ export async function withQuestions(test: TestRoomDoc): Promise<TestRoomDoc> {
   return full;
 }
 
+/**
+ * withQuestions for a student's room once the test is open: the questions from this
+ * process's copy (test-content) instead of reading the whole room again with every
+ * roster row. Read only, like the room it is given (see studentRooms).
+ */
+export async function withCachedQuestions(test: TestRoomDoc): Promise<TestRoomDoc> {
+  if (test.questions) return test;
+  if (test.opensAt.getTime() > Date.now()) return withQuestions(test);
+  Object.defineProperty(test, "questions", { value: await questionsOf(test), configurable: true, enumerable: false, writable: true });
+  return test;
+}
+
 /** requireTestAccess with the access testFor already worked out. */
 export function mustBeAllowed(access: { allowed: boolean } | null) {
   if (!access?.allowed) throw new HttpError(403, 'Approval Required');
@@ -189,7 +230,12 @@ export const maxScoreOf = (test: Pick<TestRoomDoc, "questions" | "marksPerQuesti
 
 /** Tests as lists show them: when, how long, how many have taken it and the average. */
 /** `questionCounts`: for tests loaded without their questions (see questionCountsOf). */
-export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDecisions, questionCounts?: Map<string, number>) {
+/**
+ * `classCounts: false` leaves out who started, submitted and is invited, and the
+ * average (0 and null): the app shows them to teachers only, and every student
+ * counting the whole batch on every Tests tab adds up to students² work in a test.
+ */
+export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDecisions, questionCounts?: Map<string, number>, { classCounts = true } = {}) {
   const ids = tests.map((t) => t._id);
   // Reconcile first so summaries include the attempts finalized at closing.
   const now = Date.now();
@@ -197,7 +243,7 @@ export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDec
   const [batches, teachers, stats, students] = await Promise.all([
     Batch.find({ _id: { $in: tests.flatMap(batchesOfTest) } }).select("name").lean<{ _id: Types.ObjectId; name: string }[]>(),
     User.find({ _id: { $in: tests.map((t) => t.teacherId) } }).select("name").lean<{ _id: Types.ObjectId; name: string }[]>(),
-    TestAttempt.aggregate<{ _id: Types.ObjectId; started: number; submitted: number; avg: number | null; studentIds: Types.ObjectId[] }>([
+    !classCounts ? [] : TestAttempt.aggregate<{ _id: Types.ObjectId; started: number; submitted: number; avg: number | null; studentIds: Types.ObjectId[] }>([
       { $match: { testId: { $in: ids } } },
       {
         $group: {
@@ -209,13 +255,18 @@ export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDec
         },
       },
     ]),
-    User.find({ tuitionId: { $in: tests.map(t => t.tuitionId) }, role: 'student', batchId: { $in: tests.flatMap(batchesOfTest) }, active: true, accountStatus: { $ne: 'invited' }, mustChangePassword: { $ne: true } }).select('batchId').lean<{ _id: Types.ObjectId; batchId: Types.ObjectId }[]>(),
+    classCounts
+      ? User.find({ tuitionId: { $in: tests.map(t => t.tuitionId) }, role: 'student', batchId: { $in: tests.flatMap(batchesOfTest) }, active: true, accountStatus: { $ne: 'invited' }, mustChangePassword: { $ne: true } }).select('batchId').lean<{ _id: Types.ObjectId; batchId: Types.ObjectId }[]>()
+      : [],
   ]);
   // Freeze the list clock before completion checks. Crossing closesAt while
   // loading aggregates cannot release a stale average ahead of an extension.
   return tests.map((t) => {
     const s = stats.find((x) => String(x._id) === String(t._id));
     const questionCount = questionCounts?.get(String(t._id)) ?? t.questions?.length ?? 0;
+    // Sets, not a roster scan per student (students × roster rows per test).
+    const testBatches = new Set(batchesOfTest(t).map(String));
+    const allowed = classCounts && hasManagedAccess(t) ? new Set((t.roster ?? []).filter(r => r.allowed).map(r => String(r.studentId))) : null;
     return {
       id: String(t._id),
       accessVersion: hasManagedAccess(t) ? 1 : undefined,
@@ -241,7 +292,7 @@ export async function testSummaries(tests: TestRoomDoc[], decisions?: ReleaseDec
       started: s?.started ?? 0,
       submitted: s?.submitted ?? 0,
       batchStudents: new Set([
-        ...students.filter(student => batchesOfTest(t).some(id => String(id) === String(student.batchId)) && (!hasManagedAccess(t) || t.roster?.some(r => r.allowed && String(r.studentId) === String(student._id)))).map(student => String(student._id)),
+        ...students.filter(student => testBatches.has(String(student.batchId)) && (!allowed || allowed.has(String(student._id)))).map(student => String(student._id)),
         ...(s?.studentIds ?? []).map(String),
       ]).size,
       averageScore: statusOf(t, now) === "closed" && s?.avg != null ? Math.round(s.avg * 10) / 10 : null,

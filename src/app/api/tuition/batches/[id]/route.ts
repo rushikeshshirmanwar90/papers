@@ -4,6 +4,7 @@ import { coverageFor } from "@/lib/syllabus";
 import { programOf } from "@/lib/school";
 import { EMPTY_SUMMARY, timetableSummaries } from "@/lib/timetable";
 import { asDuplicateName, batchNames, batchOut, findBatch, mustHaveUniqueName, mustKeepStudentsFitting, readBatch, studentOut, teacherNames } from "@/lib/tuition";
+import { forgetSession } from "@/lib/session-cache";
 import Announcement from "@/models/Announcement";
 import SyllabusProgress from "@/models/SyllabusProgress";
 import TimetableEntry from "@/models/TimetableEntry";
@@ -64,6 +65,7 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
 export const DELETE = route<Ctx>(async (req, { params }) => {
   const { tuitionId } = await requireUser(req, "tuition");
   const batch = await findBatch(tuitionId, params.id);
+  const students = await User.find({ tuitionId, batchId: batch._id }).distinct("_id");
   await Promise.all([
     User.updateMany({ tuitionId, batchId: batch._id }, { batchId: null }),
     SyllabusProgress.deleteMany({ batchId: batch._id }),
@@ -74,5 +76,6 @@ export const DELETE = route<Ctx>(async (req, { params }) => {
   ]);
   await Announcement.updateMany({ tuitionId, batchIds: batch._id }, { $pull: { batchIds: batch._id } });
   await batch.deleteOne();
+  await forgetSession(...students);
   return { ok: true };
 });

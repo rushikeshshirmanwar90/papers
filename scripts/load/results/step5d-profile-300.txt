@@ -1,0 +1,67 @@
+total 108.6 s
+ 20.5% (idle)
+ 17.2% mongoose
+ 14.4% mongodb-driver
+  6.9% native:writeBuffer
+  5.6% (garbage collector)
+  5.2% next
+  4.0% bson
+  3.0% native:runMicrotasks
+  2.8% node:async_hooks
+  2.7% app-bundle
+  1.9% node:deps
+  1.4% (program)
+  1.3% node:streams
+  1.1% node:events
+  1.0% node:webstreams
+  0.9% node:async_local_storage
+  0.8% node:modules
+  0.8% node:crypto
+  0.8% nm:kareem
+  0.7% native:writeUtf8String
+  0.6% native:writev
+  0.6% node:process
+  0.6% node:stream_base_commons
+  0.5% node:buffer
+  0.4% node:timers
+--- top functions
+ 20.5% (idle) (idle) :-1
+  6.9% native:writeBuffer writeBuffer :-1
+  5.6% (garbage collector) (garbage collector) :-1
+  3.0% native:runMicrotasks runMicrotasks :-1
+  1.4% (program) (program) :-1
+  1.2% mongoose applyDefaults applyDefaults.js:4
+  1.2% mongoose _changeState stateMachine.js:65
+  1.1% mongoose init document.js:750
+  1.0% node:async_hooks promiseInitHook async_hooks:327
+  0.9% bson assignValue bson.cjs:3307
+  0.9% mongoose Document document.js:91
+  0.9% node:async_local_storage _propagate async_hooks:63
+  0.7% mongoose Document.$__init document.js:693
+  0.7% native:writeUtf8String writeUtf8String :-1
+  0.6% mongoose NativeCollection.<computed> collection.js:89
+  0.6% node:deps serializeJavascriptValueToJSONString undici:4679
+  0.6% mongodb-driver (anon) sessions.js:823
+  0.6% bson serializeInto bson.cjs:4073
+  0.6% native:writev writev :-1
+  0.6% mongodb-driver nodes utils.js:542
+  0.6% bson deserializeObject bson.cjs:3327
+  0.6% mongodb-driver getElement document.js:56
+  0.5% nm:kareem syncWrapper index.js:295
+  0.5% app-bundle (anon) 6078.js:0
+  0.5% mongoose Document.get document.js:1969
+  0.5% mongodb-driver command server.js:148
+  0.5% mongoose (anon) queryHelpers.js:270
+  0.5% node:modules wrapSafe loader:1670
+  0.4% node:events emit node:events:465
+  0.4% node:async_hooks trackPromise async_hooks:313
+  0.4% mongodb-driver sendWire connection.js:245
+  0.4% mongoose get compile.js:198
+  0.4% mongodb-driver executeOperationWithRetries execute_operation.js:140
+  0.4% mongodb-driver onData on_data.js:11
+  0.4% bson toUTF8 bson.cjs:295
+  0.4% mongoose get compile.js:77
+  0.4% mongodb-driver sendCommand connection.js:281
+  0.3% mongodb-driver readMany connection.js:445
+  0.3% mongodb-driver prepareCommand connection.js:172
+  0.3% mongoose Schema.eachPath schema.js:1835

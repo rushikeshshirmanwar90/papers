@@ -5,7 +5,7 @@ import type { ClientSession } from "mongoose";
 import { withStudentLock } from "@/lib/test-lock";
 import { releaseDecision, type ReleaseDecisions } from "@/lib/test-completion";
 import { testEngagementLater } from "@/lib/engagement/rules";
-import type { Session } from "@/lib/auth";
+import type { MemberSession } from "@/lib/auth";
 import { HttpError } from "@/lib/http";
 import { cleanAnswer, scoreAnswers } from "@/lib/marking";
 import { lastStartOf, statusOf } from "@/lib/tests";
@@ -72,7 +72,7 @@ export async function finalize(test: TestRoomDoc, attempt: TestAttemptDoc, now =
 }
 
 /** The student's attempt at the test, finished first if its time ran out while they were away. */
-export async function currentAttempt(test: TestRoomDoc, session: Session, known?: TestAttemptDoc | null): Promise<TestAttemptDoc | null> {
+export async function currentAttempt(test: TestRoomDoc, session: MemberSession, known?: TestAttemptDoc | null): Promise<TestAttemptDoc | null> {
   // `known`: the attempt testFor already looked up in this request.
   const attempt = known !== undefined ? known : (await TestAttempt.findOne({ testId: test._id, studentId: session.user._id })) as TestAttemptDoc | null;
   if (attempt && !attempt.submittedAt && (examFastPath() ? dueNow(test, attempt) : attempt.visibility || expired(test, attempt))) return finalize(test, attempt, new Date(), true);
@@ -105,7 +105,7 @@ export async function finalizeExpired(test: TestRoomDoc): Promise<number> {
   return n;
 }
 
-export async function startAttempt(test: TestRoomDoc, session: Session, visibility = false, versionedAnswers = false): Promise<TestAttemptDoc> {
+export async function startAttempt(test: TestRoomDoc, session: MemberSession, visibility = false, versionedAnswers = false): Promise<TestAttemptDoc> {
   await requireTestAccess(test, session);
   const existing = await currentAttempt(test, session);
   if (existing) {

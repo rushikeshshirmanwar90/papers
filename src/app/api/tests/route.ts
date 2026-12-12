@@ -1,13 +1,13 @@
 import { hasManagedAccess, accessOf, audienceBatches, mustBeBankQuestions, rosterStudents, sharedScope } from '@/lib/test-access';
 import { readTestSubjects, validateSubjectQuestions } from '@/lib/test-access';
-import { requireUser } from "@/lib/auth";
+import { requireMember, requireUser } from "@/lib/auth";
 import { badRequest, HttpError, isObjectId, readJson, route, text } from "@/lib/http";
 import { batchIdsOf } from "@/lib/members";
 import { pushToUsers } from "@/lib/push";
 import { scheduleTest } from "@/lib/test-jobs";
 import { batchForTest } from "@/lib/teaching";
 import { SUBJECTS, programOf, questionBankOf, type SchoolSubject } from "@/lib/school";
-import { questionCountsOf, readDuration, readMarking, readQuestions, readWhen, resolveSchedule, testSummaries } from "@/lib/tests";
+import { questionCountsOf, readDuration, readMarking, readQuestions, readWhen, resolveSchedule, studentRooms, testSummaries } from "@/lib/tests";
 import { Types } from "mongoose";
 import { createHash } from 'node:crypto';
 import TestAttempt from "@/models/TestAttempt";
@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
  * Opt-in, so older app versions (which would list them as missed) are unchanged.
  */
 export const GET = route(async (req) => {
-  const session = await requireUser(req);
+  const session = await requireMember(req);
   const ids = await batchIdsOf(session);
   const filter: Record<string, unknown> = { tuitionId: session.tuitionId };
   // A teacher also sees the tests they set, even for a batch they don't teach.
@@ -39,9 +39,13 @@ export const GET = route(async (req) => {
   const upcoming = req.nextUrl.searchParams.get("upcoming") === "1";
   if (session.role === "student" && !upcoming) filter.opensAt = { $lte: new Date() };
   // Without the questions (most of each document): their count comes from MongoDB.
-  const tests = (await TestRoom.find(filter).select("-questions").sort({ opensAt: -1 }).limit(200)) as TestRoomDoc[];
-  const summaries = await testSummaries(tests, undefined, await questionCountsOf(tests));
-  if (session.role !== "student") return { tests: summaries };
+  // A student's copy has only their own roster row, and no class-wide counts (teachers' screens only).
+  const student = session.role === "student";
+  const tests = student
+    ? await studentRooms(filter, session.user._id, { sort: { opensAt: -1 }, limit: 200 })
+    : (await TestRoom.find(filter).select("-questions").sort({ opensAt: -1 }).limit(200)) as TestRoomDoc[];
+  const summaries = await testSummaries(tests, undefined, await questionCountsOf(tests), { classCounts: !student });
+  if (!student) return { tests: summaries };
 
   // A student also sees where they are with each test. The same attempts answer accessOf's "has an attempt" check.
   const attempts = await TestAttempt.find({ studentId: session.user._id, testId: { $in: tests.map((t) => t._id) } })

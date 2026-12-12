@@ -1,4 +1,4 @@
-import { requireUser } from '@/lib/auth';
+import { requireMember } from '@/lib/auth';
 import { reportVisibility } from '@/lib/attempt-visibility';
 import { attemptOut, questionsFor, resultsReleased } from '@/lib/attempts';
 import { testEngagementLater } from '@/lib/engagement/rules';
@@ -7,7 +7,7 @@ import { mustBeAllowed, testFor, withQuestions } from '@/lib/tests';
 
 export const dynamic = 'force-dynamic';
 export const POST = route<{ params: { id: string } }>(async (req, { params }) => {
-  const actor = await requireUser(req, 'student');
+  const actor = await requireMember(req, 'student');
   // Every student, every few seconds: the room without its questions.
   const { test, access } = await testFor(actor, params.id, undefined, { exam: true, withAttempt: false });
   mustBeAllowed(access);

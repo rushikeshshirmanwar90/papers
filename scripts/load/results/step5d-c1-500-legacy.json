@@ -1,0 +1,162 @@
+{
+  "at": "2026-12-12T08:14:45.474Z",
+  "server": "http://127.0.0.1:3090",
+  "students": 500,
+  "seconds": 145.105,
+  "testBytes": 130894,
+  "options": {
+    "WRITING_MS": 120000,
+    "RAMP_MS": 10000,
+    "HEARTBEAT_MS": 2000,
+    "STATUS_MS": 5000,
+    "ANSWER_MS": 20000,
+    "QUESTIONS": 60,
+    "APP_2E": false,
+    "LEGACY_TEST": true
+  },
+  "outcomes": {
+    "submitted": 497,
+    "submit failed (no answer)": 3
+  },
+  "endpoints": [
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "GET /tests (Tests tab)",
+      "requests": 500,
+      "perSecond": 3.4,
+      "ok": 500,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 6665.593699999999,
+      "p95": 10155.794399999999,
+      "p99": 10539.363199999998,
+      "max": 10732.9418,
+      "serverP50": 5792.8,
+      "serverP95": 7550.5,
+      "dbPerRequest": 9,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "POST start",
+      "requests": 500,
+      "perSecond": 3.4,
+      "ok": 500,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 15144.828200000002,
+      "p95": 22122.6777,
+      "p99": 23600.7165,
+      "max": 23745.262199999997,
+      "serverP50": 13701,
+      "serverP95": 20858.6,
+      "dbPerRequest": 12,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "GET status",
+      "requests": 5153,
+      "perSecond": 35.5,
+      "ok": 5153,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 8940.609900000003,
+      "p95": 11599.495199999998,
+      "p99": 12094.506899999993,
+      "max": 13146.141400000008,
+      "serverP50": 8394.2,
+      "serverP95": 10879.5,
+      "dbPerRequest": 3.1,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "POST visibility (heartbeat)",
+      "requests": 3696,
+      "perSecond": 25.5,
+      "ok": 3668,
+      "otherErrors": 0,
+      "timeouts": 28,
+      "p50": 11984.4581,
+      "p95": 24195.074100000005,
+      "p99": 29731.821300000003,
+      "max": 30015.4868,
+      "serverP50": 11283.5,
+      "serverP95": 20843,
+      "dbPerRequest": 4.8,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "PUT answers",
+      "requests": 1069,
+      "perSecond": 7.4,
+      "ok": 1039,
+      "otherErrors": 0,
+      "timeouts": 30,
+      "p50": 23642.1106,
+      "p95": 27985.220600000008,
+      "p99": 30006.849200000004,
+      "max": 30015.693099999997,
+      "serverP50": 22267.8,
+      "serverP95": 25643.5,
+      "dbPerRequest": 8.1,
+      "lockTriesPerRequest": 0.06,
+      "lockWaitP95": 6371
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "POST submit",
+      "requests": 500,
+      "perSecond": 3.4,
+      "ok": 497,
+      "otherErrors": 0,
+      "timeouts": 3,
+      "p50": 18304.427599999995,
+      "p95": 27278.17839999999,
+      "p99": 29366.1357,
+      "max": 30010.4213,
+      "serverP50": 17239.2,
+      "serverP95": 25492.9,
+      "dbPerRequest": 18.4,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    }
+  ],
+  "errors": {
+    "PUT answers timeout: The operation was aborted due to timeout": 30,
+    "POST visibility (heartbeat) timeout: The operation was aborted due to timeout": 28,
+    "POST submit timeout: The operation was aborted due to timeout": 3
+  },
+  "machines": [
+    {
+      "name": "quest-load-web-1",
+      "cpuAvg": 119,
+      "cpuMax": 167.09,
+      "memMaxMiB": 295
+    },
+    {
+      "name": "quest-load-mongo-1",
+      "cpuAvg": 58,
+      "cpuMax": 157.61,
+      "memMaxMiB": 258
+    },
+    {
+      "name": "quest-load-redis-cache-1",
+      "cpuAvg": 4,
+      "cpuMax": 9.6,
+      "memMaxMiB": 6
+    }
+  ]
+}

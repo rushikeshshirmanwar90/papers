@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { isObjectId, notFound, readJson, route, text } from "@/lib/http";
 import { PROGRAM_INFO, programOf, type Program, type Track } from "@/lib/school";
 import { weeklyMinutes } from "@/lib/tuition";
+import { forgetTuition } from "@/lib/session-cache";
 import Batch, { type BatchDoc } from "@/models/Batch";
 import TestAttempt from "@/models/TestAttempt";
 import TestRoom from "@/models/TestRoom";
@@ -89,6 +90,7 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
   if (body.email !== undefined) tuition.email = (text(body, "email", { max: 200 }) ?? "").toLowerCase();
   if (body.active !== undefined) tuition.active = body.active === true;
   await tuition.save();
+  await forgetTuition(tuition._id);
   // The admin's own name is separate from the tuition's.
   if (body.adminName !== undefined) {
     await User.updateOne({ tuitionId: tuition._id, role: "tuition" }, { name: text(body, "adminName", { required: true, max: 100, label: "the admin's name" })! });

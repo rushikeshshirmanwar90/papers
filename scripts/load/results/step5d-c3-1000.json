@@ -1,0 +1,180 @@
+{
+  "at": "2026-12-12T08:17:37.884Z",
+  "server": "http://127.0.0.1:3090",
+  "students": 1000,
+  "seconds": 151.539,
+  "testBytes": 192868,
+  "options": {
+    "WRITING_MS": 120000,
+    "RAMP_MS": 10000,
+    "HEARTBEAT_MS": 2000,
+    "STATUS_MS": 5000,
+    "ANSWER_MS": 20000,
+    "QUESTIONS": 60,
+    "APP_2E": false,
+    "LEGACY_TEST": false
+  },
+  "outcomes": {
+    "submitted": 900,
+    "submit failed (no answer)": 97,
+    "submit failed (409)": 3
+  },
+  "endpoints": [
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "GET /tests (Tests tab)",
+      "requests": 1000,
+      "perSecond": 6.6,
+      "ok": 1000,
+      "otherErrors": 0,
+      "timeouts": 0,
+      "p50": 7809.9305,
+      "p95": 18829.9633,
+      "p99": 20188.5058,
+      "max": 21362.930699999997,
+      "serverP50": 5497,
+      "serverP95": 11290.5,
+      "dbPerRequest": 8,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "POST start",
+      "requests": 1215,
+      "perSecond": 8,
+      "ok": 1000,
+      "otherErrors": 0,
+      "timeouts": 215,
+      "p50": 21283.5797,
+      "p95": 30006.798300000002,
+      "p99": 30012.478300000002,
+      "max": 30017.8535,
+      "serverP50": 17719.4,
+      "serverP95": 26142.3,
+      "dbPerRequest": 9.7,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 0,
+      "endpoint": "GET status",
+      "requests": 7796,
+      "perSecond": 51.4,
+      "ok": 7763,
+      "otherErrors": 0,
+      "timeouts": 33,
+      "p50": 9047.851600000002,
+      "p95": 17693.7399,
+      "p99": 28015.29430000001,
+      "max": 30021.709400000007,
+      "serverP50": 8337.6,
+      "serverP95": 13690.5,
+      "dbPerRequest": 2.2,
+      "lockTriesPerRequest": 0,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 6,
+      "endpoint": "POST visibility (heartbeat)",
+      "requests": 4910,
+      "perSecond": 32.4,
+      "ok": 4255,
+      "otherErrors": 0,
+      "timeouts": 649,
+      "p50": 14963.989699999991,
+      "p95": 30005.221700000002,
+      "p99": 30010.674900000013,
+      "max": 30034.301900000006,
+      "serverP50": 13286.7,
+      "serverP95": 21909.5,
+      "dbPerRequest": 3.8,
+      "lockTriesPerRequest": 0.06,
+      "lockWaitP95": 0
+    },
+    {
+      "409": 0,
+      "503": 96,
+      "endpoint": "PUT answers",
+      "requests": 1810,
+      "perSecond": 11.9,
+      "ok": 828,
+      "otherErrors": 0,
+      "timeouts": 886,
+      "p50": 29765.084799999982,
+      "p95": 30009.829700000002,
+      "p99": 30014.548500000004,
+      "max": 30019.6829,
+      "serverP50": 20532.5,
+      "serverP95": 27618.3,
+      "dbPerRequest": 7.4,
+      "lockTriesPerRequest": 0.69,
+      "lockWaitP95": 8886
+    },
+    {
+      "409": 3,
+      "503": 0,
+      "endpoint": "POST submit",
+      "requests": 1000,
+      "perSecond": 6.6,
+      "ok": 900,
+      "otherErrors": 0,
+      "timeouts": 97,
+      "p50": 16416.66320000001,
+      "p95": 30007.406699999992,
+      "p99": 30014.6069,
+      "max": 30017.0965,
+      "serverP50": 14380.9,
+      "serverP95": 26196.4,
+      "dbPerRequest": 17.7,
+      "lockTriesPerRequest": 0.34,
+      "lockWaitP95": 0
+    }
+  ],
+  "errors": {
+    "POST start timeout: The operation was aborted due to timeout": 215,
+    "PUT answers 503: This test is busy. Please try again.": 96,
+    "POST visibility (heartbeat) timeout: The operation was aborted due to timeout": 649,
+    "PUT answers timeout: The operation was aborted due to timeout": 886,
+    "POST visibility (heartbeat) 503: This test is busy. Please try again.": 6,
+    "GET status timeout: The operation was aborted due to timeout": 33,
+    "POST submit 409: This attempt is paused or has ended.": 3,
+    "POST submit timeout: The operation was aborted due to timeout": 97
+  },
+  "machines": [
+    {
+      "name": "quest-load-web-1",
+      "cpuAvg": 84,
+      "cpuMax": 132.52,
+      "memMaxMiB": 179
+    },
+    {
+      "name": "quest-load-web-2",
+      "cpuAvg": 95,
+      "cpuMax": 128.85,
+      "memMaxMiB": 235
+    },
+    {
+      "name": "quest-load-web-3",
+      "cpuAvg": 95,
+      "cpuMax": 131.2,
+      "memMaxMiB": 240
+    },
+    {
+      "name": "quest-load-mongo-1",
+      "cpuAvg": 89,
+      "cpuMax": 157.9,
+      "memMaxMiB": 294
+    },
+    {
+      "name": "quest-load-redis-cache-1",
+      "cpuAvg": 6,
+      "cpuMax": 14.61,
+      "memMaxMiB": 6
+    }
+  ]
+}

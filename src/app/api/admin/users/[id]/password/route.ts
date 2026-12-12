@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin";
 import { hashPassword } from "@/lib/auth";
 import { isObjectId, notFound, password, readJson, route } from "@/lib/http";
+import { forgetSession } from "@/lib/session-cache";
 import User from "@/models/User";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +17,6 @@ export const POST = route<{ params: { id: string } }>(async (req, { params }) =>
   user.failedLogins = 0;
   user.lockedUntil = null;
   await user.save();
+  await forgetSession(user._id);
   return { ok: true };
 });

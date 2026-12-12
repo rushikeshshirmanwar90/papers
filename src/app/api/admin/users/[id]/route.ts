@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin";
 import { isObjectId, notFound, readJson, route } from "@/lib/http";
+import { forgetSession } from "@/lib/session-cache";
 import User from "@/models/User";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +17,6 @@ export const PATCH = route<{ params: { id: string } }>(async (req, { params }) =
     if (!user.active) user.tokenVersion += 1;
   }
   await user.save();
+  await forgetSession(user._id);
   return { ok: true, active: user.active };
 });

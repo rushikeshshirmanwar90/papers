@@ -1,4 +1,5 @@
 import { isObjectId, notFound, readJson, route, text } from "@/lib/http";
+import { forgetTuition } from "@/lib/session-cache";
 import Batch from "@/models/Batch";
 import TestAttempt from "@/models/TestAttempt";
 import TestRoom from "@/models/TestRoom";
@@ -30,6 +31,7 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
   if (body.email !== undefined) tuition.email = (text(body, "email", { max: 200 }) ?? "").toLowerCase();
   if (body.active !== undefined) tuition.active = body.active === true;
   await tuition.save();
+  await forgetTuition(tuition._id);
 
   if (body.adminName !== undefined) {
     const adminName = text(body, "adminName", { required: true, max: 100, label: "the admin's name" });
@@ -72,6 +74,7 @@ export const DELETE = route<Ctx>(async (req, { params }) => {
   ]);
 
   await Tuition.deleteOne({ _id: tid });
+  await forgetTuition(tid);
 
   return { ok: true };
 });

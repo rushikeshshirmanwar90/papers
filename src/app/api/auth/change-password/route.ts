@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { hashPassword, publicUser, requireAccount, signToken } from "@/lib/auth";
 import { HttpError, password, readJson, route } from "@/lib/http";
+import { forgetSession } from "@/lib/session-cache";
 import User from "@/models/User";
 
 export const dynamic = "force-dynamic";
@@ -28,5 +29,6 @@ export const POST = route(async (req) => {
   user.mustChangePassword = false;
   if (wasInvited && user.accountStatus === "invited") user.accountStatus = "active";
   await user.save();
+  await forgetSession(user._id);
   return { token: await signToken(user), user: await publicUser(user) };
 });

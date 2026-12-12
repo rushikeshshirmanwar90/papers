@@ -1,4 +1,4 @@
-import { requireUser } from '@/lib/auth';
+import { requireMember } from '@/lib/auth';
 import { attemptOut, currentAttempt, questionsFor, resultsReleased } from '@/lib/attempts';
 import { route } from '@/lib/http';
 import { forgetUnreleased, type ReleaseDecisions } from '@/lib/test-completion';
@@ -7,7 +7,7 @@ import { mustBeAllowed, testFor, withQuestions } from '@/lib/tests';
 export const dynamic = 'force-dynamic';
 /** No question payload, scoring analytics, or client-controlled resumption. */
 export const GET = route<{ params: { id: string } }>(async (req, { params }) => {
-  const actor = await requireUser(req, 'student');
+  const actor = await requireMember(req, 'student');
   const decisions: ReleaseDecisions = new Map();
   // Polled every few seconds by every student: the room without its questions.
   const { test, access, attempt: known } = await testFor(actor, params.id, decisions, { exam: true });

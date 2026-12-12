@@ -58,6 +58,8 @@ export function readInfraConfig(env: Env = process.env) {
       enabled: !!cacheUrl && env.CACHE_DISABLED !== "true",
       /** A cache read slower than this counts as a miss, so Redis can never hold a request up. */
       timeoutMs: number(env, "CACHE_TIMEOUT_MS", 300, 50),
+      /** How long a login's checks are reused by the exam routes (requireMember); writers forget them at once. */
+      sessionSeconds: number(env, "SESSION_CACHE_SECONDS", 30, 1),
     },
     queues: {
       /** QUEUES_DISABLED=true sends nothing to the queues: the work is done in the request, as before. */

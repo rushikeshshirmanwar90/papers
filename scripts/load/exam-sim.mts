@@ -20,6 +20,8 @@
 //   --app-2e         the app after plan step 2e: heartbeat 5 s, and the status poll
 //                    skipped while a heartbeat answered in the last 6 s
 //   --questions 60   --question-chars 600 (question text; the solution is twice that)
+//   --legacy-test    a test without a roster, as the simulator seeded one before step 5d
+//                    (the app gives every new test a row per student of its batches)
 //   --stats a,b      docker containers to sample CPU and memory from
 //   --out file.json  the full report   --keep  leave the seeded data in the database
 import { spawn } from "node:child_process";
@@ -69,6 +71,7 @@ const STUDENTS = Math.round(count("students", 100));
 const WRITING_MS = count("minutes", 5) * 60_000;
 const RAMP_MS = count("ramp", 10) * 1000;
 const APP_2E = argv.includes("--app-2e");
+const LEGACY_TEST = argv.includes("--legacy-test");
 const HEARTBEAT_MS = count("heartbeat", APP_2E ? 5 : 2) * 1000;
 const STATUS_MS = count("status", 5) * 1000;
 const ANSWER_MS = count("answer", 20) * 1000;
@@ -190,6 +193,8 @@ async function seed() {
       answerType: "MCQ", explanation: filler(QUESTION_CHARS * 2), diagramUrls: [],
     })),
     marksPerQuestion: 4, negativeMarks: 1,
+    // As POST /api/tests sets one: everyone in the batch allowed.
+    ...(LEGACY_TEST ? {} : { accessVersion: 1, batchIds: [batch._id], audienceMode: "all", roster: students.map((s) => ({ studentId: s._id, allowed: true, started: false, request: null })) }),
     // Long enough that nobody runs out of time: submits are the students' own.
     durationMinutes: Math.ceil((WRITING_MS + RAMP_MS) / 60_000) + 5,
     opensAt: new Date(Date.now() - 60_000), closesAt: new Date(Date.now() + 3 * 3600_000),
@@ -311,7 +316,7 @@ if (!probe) {
 
 console.log(`Seeding ${STUDENTS} students and a ${QUESTIONS}-question test in ${dbName}…`);
 const seeded = await seed();
-console.log(`Test ${seeded.testId}: ${(seeded.testBytes / 1024).toFixed(0)} KB in MongoDB. Writing for ${WRITING_MS / 60_000} min, heartbeat ${HEARTBEAT_MS / 1000} s${APP_2E ? ", status only when heartbeats fail (2e)" : ""}.`);
+console.log(`Test ${seeded.testId}: ${(seeded.testBytes / 1024).toFixed(0)} KB in MongoDB. ${LEGACY_TEST ? "No roster (legacy test). " : ""}Writing for ${WRITING_MS / 60_000} min, heartbeat ${HEARTBEAT_MS / 1000} s${APP_2E ? ", status only when heartbeats fail (2e)" : ""}.`);
 
 const docker = sampleDocker(option("stats", "").split(",").filter(Boolean));
 const t0 = Date.now() + 1000;
@@ -364,7 +369,7 @@ for (const m of machines) console.log(`${m.name}: CPU avg ${m.cpuAvg}%, max ${m.
 
 const out = option("out", "");
 if (out) {
-  writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), server, students: STUDENTS, seconds, testBytes: seeded.testBytes, options: { WRITING_MS, RAMP_MS, HEARTBEAT_MS, STATUS_MS, ANSWER_MS, QUESTIONS }, outcomes: Object.fromEntries(tally), endpoints: rows, errors: Object.fromEntries(errors), machines }, null, 2));
+  writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), server, students: STUDENTS, seconds, testBytes: seeded.testBytes, options: { WRITING_MS, RAMP_MS, HEARTBEAT_MS, STATUS_MS, ANSWER_MS, QUESTIONS, APP_2E, LEGACY_TEST }, outcomes: Object.fromEntries(tally), endpoints: rows, errors: Object.fromEntries(errors), machines }, null, 2));
   console.log(`Report: ${out}`);
 }
 

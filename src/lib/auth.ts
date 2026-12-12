@@ -3,13 +3,15 @@ import { SignJWT, jwtVerify } from "jose";
 import type { NextRequest } from "next/server";
 import { HttpError, isObjectId } from "@/lib/http";
 import { programOf, type Role } from "@/lib/school";
+import { sessionUser, tuitionActive } from "@/lib/session-cache";
 import Tuition from "@/models/Tuition";
 import User, { type UserDoc } from "@/models/User";
 
 // Logins for the tuition app. Passwords are stored as bcrypt hashes; a login
 // returns a signed token (JWT) the app sends as "Authorization: Bearer …".
 // Every request re-reads the user, so removing a teacher, disabling a tuition
-// or changing a password takes effect at once.
+// or changing a password takes effect at once. The exam routes' requireMember
+// reads it through a short cache instead; the writers of those fields forget it.
 
 const TOKEN_LIFETIME = "30d";
 const MAX_FAILED_LOGINS = 5;
@@ -74,6 +76,9 @@ export async function checkLogin(email: string, password: string): Promise<UserD
   return user;
 }
 
+/** The user fields every request's checks need: all a cached session (requireMember) carries. */
+export type SessionUser = Pick<UserDoc, "_id" | "role" | "tuitionId" | "batchId" | "active" | "accountStatus" | "mustChangePassword" | "tokenVersion">;
+
 /** A logged-in account, which may not belong to a tuition yet. */
 export interface AccountSession {
   user: UserDoc;
@@ -82,45 +87,79 @@ export interface AccountSession {
   tuitionId: string | null;
 }
 
-/** A member of a tuition: a role and a tuition are guaranteed. */
-export interface Session extends AccountSession {
+/** A member of a tuition, from requireMember: only the session fields of the user. */
+export interface MemberSession {
+  user: SessionUser;
+  userId: string;
   role: Role;
   tuitionId: string;
 }
+
+/** A member of a tuition: a role and a tuition are guaranteed. */
+export interface Session extends AccountSession, MemberSession {
+  user: UserDoc;
+  role: Role;
+  tuitionId: string;
+}
+
+type TokenClaims = { sub?: string; v?: unknown; tid?: unknown };
+
+async function verifiedToken(req: NextRequest): Promise<TokenClaims> {
+  const header = req.headers.get("authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!token) throw new HttpError(401, "Log in to continue.");
+  try {
+    return (await jwtVerify(token, secretKey(), { algorithms: ["HS256"] })).payload;
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw new HttpError(401, "Your login has expired. Log in again.");
+  }
+}
+
+/**
+ * Loads the token's user and checks the login is still good. The token names the
+ * tuition it was issued for: it is checked alongside loading the user (one round
+ * trip instead of two). It only counts if it is still the user's tuition;
+ * otherwise the user's own tuition is checked as before.
+ */
+async function checkedUser<U extends SessionUser>(
+  payload: TokenClaims,
+  loadUser: (id: string) => Promise<U | null>,
+  tuitionOn: (id: string) => Promise<boolean>
+): Promise<U> {
+  const tokenTuition = typeof payload.tid === "string" && isObjectId(payload.tid) ? payload.tid : null;
+  const [user, tokenTuitionActive] = await Promise.all([
+    payload.sub ? loadUser(payload.sub) : null,
+    tokenTuition ? tuitionOn(tokenTuition) : null,
+  ]);
+  if (!user || !user.active || user.tokenVersion !== payload.v) {
+    throw new HttpError(401, "Your login has expired. Log in again.");
+  }
+  if (user.tuitionId) {
+    const active = String(user.tuitionId) === tokenTuition ? !!tokenTuitionActive : await tuitionOn(String(user.tuitionId));
+    if (!active) throw new HttpError(401, "This tuition's account is turned off.");
+  }
+  return user;
+}
+
+const accountOf = <U extends SessionUser>(user: U) => ({
+  user,
+  userId: String(user._id),
+  role: user.role ?? null,
+  tuitionId: user.tuitionId ? String(user.tuitionId) : null,
+});
 
 /**
  * Anyone logged in, including people who registered but haven't joined a
  * tuition yet. Only their own account and join requests use this.
  */
 export async function requireAccount(req: NextRequest): Promise<AccountSession> {
-  const header = req.headers.get("authorization") ?? "";
-  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!token) throw new HttpError(401, "Log in to continue.");
-
-  let payload;
-  try {
-    ({ payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"] }));
-  } catch (error) {
-    if (error instanceof HttpError) throw error;
-    throw new HttpError(401, "Your login has expired. Log in again.");
-  }
-
-  // The token names the tuition it was issued for: check it alongside loading the
-  // user (one database round trip instead of two). It only counts if it is still
-  // the user's tuition; otherwise the user's own tuition is checked as before.
-  const tokenTuition = typeof payload.tid === "string" && isObjectId(payload.tid) ? payload.tid : null;
-  const [user, tokenTuitionActive] = await Promise.all([
-    payload.sub ? User.findById(payload.sub) : null,
-    tokenTuition ? Tuition.exists({ _id: tokenTuition, active: true }) : null,
-  ]);
-  if (!user || !user.active || user.tokenVersion !== payload.v) {
-    throw new HttpError(401, "Your login has expired. Log in again.");
-  }
-  if (user.tuitionId) {
-    const active = String(user.tuitionId) === tokenTuition ? !!tokenTuitionActive : !!(await Tuition.exists({ _id: user.tuitionId, active: true }));
-    if (!active) throw new HttpError(401, "This tuition's account is turned off.");
-  }
-  return { user, userId: String(user._id), role: user.role ?? null, tuitionId: user.tuitionId ? String(user.tuitionId) : null };
+  const user = await checkedUser<UserDoc>(
+    await verifiedToken(req),
+    (id) => User.findById(id),
+    async (id) => !!(await Tuition.exists({ _id: id, active: true }))
+  );
+  return accountOf(user);
 }
 
 /** Header the app sends to say which workspace a request is made from. */
@@ -138,14 +177,28 @@ export const workspacesOf = (role: Role | null): Role[] => (role === "tuition" ?
  * header can only narrow what the account may do; for every other role it is ignored.
  */
 export async function requireUser(req: NextRequest, ...roles: Role[]): Promise<Session> {
-  const account = await requireAccount(req);
+  return asMember(await requireAccount(req), req, roles) as Session;
+}
+
+/**
+ * requireUser for the routes every student calls every few seconds during a
+ * test. The checks are the same, but they reuse what the last few seconds'
+ * requests read (see session-cache.ts), and `user` carries only SessionUser's
+ * fields. Changes that must take effect at once call forgetSession/forgetTuition.
+ */
+export async function requireMember(req: NextRequest, ...roles: Role[]): Promise<MemberSession> {
+  const user = await checkedUser(await verifiedToken(req), sessionUser, tuitionActive);
+  return asMember(accountOf(user), req, roles);
+}
+
+function asMember<A extends { user: SessionUser; role: Role | null; tuitionId: string | null }>(account: A, req: NextRequest, roles: Role[]) {
   if (!account.role || !account.tuitionId) throw new HttpError(403, "Join a tuition first.");
   if (account.role === "tuition" && req.headers.get(WORKSPACE_HEADER) === "teacher") account.role = "teacher";
   if (roles.length && !roles.includes(account.role)) throw new HttpError(403, "Your account can't do this.");
   if (account.user.mustChangePassword && account.role === "student") {
     throw new HttpError(403, "Change your password first.");
   }
-  return account as Session;
+  return account as A & { role: Role; tuitionId: string };
 }
 
 /** What the app gets to know about a user. */

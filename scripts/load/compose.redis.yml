@@ -1,0 +1,25 @@
+# The load stack with the cache Redis, as production has it (step 5d: the
+# exam routes' session cache). Add it to either stack:
+#
+#   docker compose -f scripts/load/compose.yml -f scripts/load/compose.redis.yml up -d --build --wait
+#   (with compose.replicas.yml too for several web processes)
+#   npx tsx scripts/load/exam-sim.mts --students 500 --stats quest-load-web-1,quest-load-mongo-1,quest-load-redis-cache-1
+#
+# Only the cache: no queue Redis and no worker, so queued work (XP, mail) still
+# runs in the request, as in the stack without Redis.
+services:
+  redis-cache:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru", "--save", "", "--appendonly", "no"]
+    cpuset: "${LOAD_CPUS:-0-3}"
+    mem_limit: 640m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 10
+
+  web:
+    depends_on:
+      redis-cache: { condition: service_healthy }
+    environment:
+      REDIS_CACHE_URL: redis://redis-cache:6379

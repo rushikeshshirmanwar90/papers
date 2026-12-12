@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ClientSession, Types } from 'mongoose';
+import { Types, type ClientSession } from 'mongoose';
 import { HttpError } from '@/lib/http';
 import { lockWaited } from '@/lib/perf';
 import { questionsOf } from '@/lib/test-content';
@@ -141,8 +141,9 @@ async function withLeaseHeld<T>(_id: Types.ObjectId, test: LockTarget, run: Lock
  * The student writes the hold and then reads the room; withTestLock writes
  * the room and then reads the holds, so one always sees the other and they
  * never run together (EXAM_LOCKING_DESIGN.md §4.4).
- * `fresh` has no `roster` unless asked for (only starting needs it), and is
- * never saved. Off (EXAM_STUDENT_LOCKS) or with transactions: withTestLock.
+ * `fresh` has no `roster` unless asked for (only starting needs it, and only
+ * the student's own row), and is never saved. Off (EXAM_STUDENT_LOCKS) or with
+ * transactions: withTestLock.
  */
 export async function withStudentLock<T>(test: LockTarget, studentId: unknown, run: LockedRun<T>, { roster = false } = {}): Promise<T> {
   if (!studentLocksOn() || await supportsTransactions()) return withTestLock(test, run);
@@ -159,10 +160,11 @@ export async function withStudentLock<T>(test: LockTarget, studentId: unknown, r
         continue;
       }
       try {
-        const raw = await TestRoom.collection.findOne(
-          { _id, ...(test.tuitionId ? { tuitionId: test.tuitionId } : {}) },
-          { projection: { questions: 0, ...(roster ? {} : { roster: 0 }) } },
-        );
+        const filter = { _id, ...(test.tuitionId ? { tuitionId: test.tuitionId } : {}) };
+        // Starting needs only this student's roster row (a roster has one per student).
+        let raw = await TestRoom.collection.findOne(filter, { projection: { questions: 0, roster: roster ? { $elemMatch: { studentId: new Types.ObjectId(String(studentId)) } } : 0 } });
+        // No row for them: a test managed only by having a roster (no accessVersion) must still look managed (see studentRooms).
+        if (raw && roster && !raw.roster && raw.accessVersion !== 1 && raw.audienceMode !== 'selected') raw = await TestRoom.collection.findOne(filter, { projection: { questions: 0 } });
         if (!raw) throw new HttpError(404, 'Test not found.');
         if (raw.lockedUntil instanceof Date && raw.lockedUntil > new Date()) {
           await ExamHold.deleteOne({ _id: key, token });

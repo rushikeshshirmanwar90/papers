@@ -1,6 +1,7 @@
 import { hashPassword } from "@/lib/auth";
 import { checkCode } from "@/lib/email-codes";
 import { HttpError, email, password, readJson, route } from "@/lib/http";
+import { forgetSession } from "@/lib/session-cache";
 import User from "@/models/User";
 
 export const dynamic = "force-dynamic";
@@ -22,5 +23,6 @@ export const POST = route(async (req) => {
   user.lockedUntil = null;
   user.emailVerified = true;
   await user.save();
+  await forgetSession(user._id);
   return { ok: true };
 });
