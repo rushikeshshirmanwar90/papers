@@ -1,0 +1,325 @@
+# Quest AI: using the AI model after every test
+
+**Goal.** After each test, sort every student's topics into **Weak**, **Getting there** and
+**Strong**. Then use the AI model to explain each student's weak topics, and the questions
+they got wrong, in a way that fits their level. Do this for every student, without slowing
+the server down during live tests.
+
+**Scope.** "The website" here means the whole Quest product: the API in `papers` and the
+student and teacher app in `pcmb-paper`. The `papers` web pages are only the admin console
+and public pages; students and teachers use the app.
+
+**Status.** This is a plan only; nothing in it is built yet. It extends Phase 7 of
+`docs/redis-bullmq/PLAN.md` ("AI explanations, pre-generated first and then queued") and
+does not replace it: Phase 2 below *is* that Phase 7.
+
+---
+
+## 1. What exists today (analysis)
+
+### 1.1 Test results already have topic data
+| What | Where | Notes |
+|---|---|---|
+| Each test question carries `subject`, `standard`, `chapter`, `topic`, `difficulty`, `correctAnswer`, `explanation` (the worked solution) and `sourceId` (its bank question) | `src/models/TestRoom.ts` | This is enough to classify by topic and to ground a "why was I wrong" explanation in the real solution. |
+| Each answer stores `selected` and `correct` | `src/models/TestAttempt.ts` | **No time per question**: only `timeTakenSeconds` for the whole attempt. |
+| After results are released, the student gets their rank, accuracy, topic list and weak topics | `ownAnalytics()` → `topicPerformance()` / `weakTopics()` in `src/lib/test-results.ts`; returned by `GET /api/tests/:id` | The advice for a weak topic is a fixed sentence: *"Revise X concepts and practise more questions from this topic."* |
+| The app shows it on the test review screen | `TopicPerformanceList` and `WeakTopicsSection` in `pcmb-paper/src/screens/student/test-runner.tsx` | **This is the main place to plug the AI in.** |
+| Results are released by the worker's `close` job when the test ends | `TEST_HANDLERS.close` in `src/lib/test-jobs.ts` | **This is the trigger for "after the test".** |
+
+### 1.2 Three different rules decide "weak" and "strong"
+| Where it's used | File | Needs before judging | Weak | Middle | Strong |
+|---|---|---|---|---|---|
+| One test's result (student and teacher) | `src/lib/test-results.ts` | 2 answers (student), 5 (batch) | < 40 % | "average" | ≥ 70 % |
+| Roadmap and teacher analysis (all tests + practice) | `src/lib/topic-stats.ts` | 3 answers | < 40 % | "average" | ≥ 70 % |
+| AI Learning profile and companion | `src/lib/ai-learning/intelligence.mjs` + `companion.mjs` | 10 answers, 5 questions, 2 sessions | < 40 % | "developing" | ≥ 70 % |
+
+The percentages are the same everywhere, but the minimum evidence and the names differ. So
+the same topic can be "weak" on the test screen, "not enough" on the AI Learning screen and
+"average" on the roadmap. This has to be fixed first (Phase 0), or students will see
+contradictory messages.
+
+### 1.3 The AI engine is already good, and already aware of the student's level
+- `src/lib/ai-learning/explain.ts` builds a prompt from the **NCERT passage** for the topic,
+  the student's **level** (Foundation / Developing / Proficient / Advanced, from
+  `understandingOf()` in `companion.mjs`) and a **mode** (simpler / example / detailed).
+- **No student data goes into the prompt**, only curriculum names, the level and the
+  passage. Every answer is therefore shareable between students.
+- Answers are saved in `ai_topic_explanations` (`explanation-store.ts`) and reused, so each
+  is generated only once.
+- **Limits today:** one generation at a time per web process; a throttle of 6 per minute
+  per student, kept **in memory**; the phone waits **up to 330 s** on one HTTP request.
+
+### 1.4 The background-job infrastructure is ready, with an empty `ai` queue
+- `src/lib/infra/config.ts` already defines the `ai` queue: concurrency 1, and **heavy**,
+  meaning it takes no new jobs while 50+ students are in a live test (`HEAVY_QUEUES`,
+  `LIVE_TEST_PAUSE_AT`).
+- `src/worker/registry.ts` has `ai: {}`: the queue exists, but no jobs are written for it yet.
+- The redis-bullmq plan puts Ollama on the same 4-core KVM 4 as the API and MongoDB, at
+  the lowest CPU priority and capped at 3 cores.
+
+### 1.5 Capacity: this is the main constraint
+`qwen3.5:4b-q4_K_M` on a CPU takes roughly **1–2 minutes per explanation**, so about
+**30–50 an hour**, one at a time. With hundreds of students, **almost everything must be
+generated ahead of time and shared**. Live generation can only fill gaps.
+
+### 1.6 Gaps this plan closes
+1. Weak topics after a test get fixed text, not an explanation.
+2. A student never learns *why their chosen option was wrong*.
+3. Three different classifiers give conflicting labels.
+4. Explanations are generated while the student waits (up to 5½ minutes) and can't be
+   prepared in advance.
+5. Teachers get no AI help with what to re-teach.
+6. There is no feedback loop: nobody can report a bad explanation, and quality isn't measured.
+
+---
+
+## 2. Design decisions
+
+**D1. Code classifies; the AI explains.** Topic levels are computed by plain, testable code
+from answer counts. The model never decides whether a student is weak: that has to be
+repeatable, explainable to parents and teachers, and free.
+
+**D2. One classifier, four labels, two views.**
+
+| Label (shown to the student) | Rule (on answered questions) | AI level it maps to |
+|---|---|---|
+| **Weak** | accuracy < 40 % | Foundation |
+| **Getting there** | 40 % – 69 % | Developing |
+| **Strong** | ≥ 70 % | Proficient (Advanced only with the existing "hard questions" rule) |
+| **Not enough yet** | fewer answers than the minimum | not known: start simply |
+
+- **This test:** computed from this attempt only, with a minimum of 2 answered questions
+  per topic (as today).
+- **Overall:** computed from all released tests and practice, with the stricter
+  `intelligence.mjs` evidence rule.
+- The screen shows both: *"Weak in this test · Getting there overall"*. The explanation's
+  level comes from **Overall** when that is confident, otherwise from **This test**.
+- All three current places call the new shared module, so the labels agree everywhere.
+
+**D3. Content is made per topic, level and mode, never per student.** One explanation of
+"Projectile motion, Foundation, simpler" serves every weak student in every tuition. This
+is what makes pre-generation possible, and it keeps student data out of the model.
+
+**D4. Mistake explanations are made per question, not per student.** One generation per
+bank question (`sourceId`) explains the correct answer and **why each wrong option is
+wrong**. A student who picked B is shown the B part first. It is grounded in the question's
+own `correctAnswer` and worked `explanation`, and reused in every later test that uses the
+question.
+
+**D5. Nobody waits for the model.** A stored answer is shown instantly. If none exists, the
+app says *"Your explanation is being prepared"* and the student gets a push notification
+when it is ready. The 330-second wait goes away (it stays only for old app builds).
+
+**D6. Never disagree with the answer key.** A question explanation that names a different
+correct option than `correctAnswer` is rejected and never shown. Every AI text carries the
+existing notice ("AI-generated … may contain mistakes").
+
+**D7. Teachers stay in control.** A teacher sees exactly what their students see and can
+hide a bad explanation, which removes it and queues a new one.
+
+---
+
+## 3. What the student experiences
+
+### 3.1 Right after results are released (test review screen)
+A new **"Your topics from this test"** card replaces the fixed weak-topic text:
+
+```
+Weak (2)           Projectile motion  · 1 of 4 correct   [Study now]
+                   Work-energy theorem · 0 of 2 correct  [Study now]
+Getting there (1)  Newton's laws       · 3 of 5 correct  [Practise]
+Strong (2)         Kinematics, Units                     [Go deeper]
+```
+
+### 3.2 What each label leads to
+| Label | What the AI does | Then |
+|---|---|---|
+| **Weak** | Explains from the basics (`simpler` mode, Foundation level, from NCERT), then shows **"Your mistakes in this test"**: each wrong question with *why your option was wrong* and the correct method | 3 easy practice questions on the topic, then *"Check again"* (a 5-question re-check). A pass moves the topic up. |
+| **Getting there** | A worked example (`example` mode, Developing level) plus the common traps, then the student's own mistakes | Mixed practice at medium difficulty |
+| **Strong** | No automatic explanation. *"Go deeper"* (`detailed` mode) is optional | Harder questions, plus a revision reminder after 3 weeks (the existing `revisionUrgency`) |
+| **Not enough yet** | *"Explain simply"* is available on request | A short diagnostic check (the existing self-assessment flow) |
+
+### 3.3 After the test
+- **Home → Today's plan.** The companion's roadmap (`buildCompanion`) puts weak topics from
+  the latest test first: *"Study now: Projectile motion (from Physics Test 3)"*.
+- **Push notification** when results are out: *"Your results and study plan are ready"*.
+  This uses the existing `TEST_RESULTS_PUSH` flag.
+- **Progress.** After practice or a re-check, the topic is classified again and the student
+  sees it move: *Weak → Getting there*.
+
+---
+
+## 4. What the teacher experiences
+- **Test results → class topics.** Uses the batch's weak topics (already computed for the
+  batch analysis). For each weak topic, **AI re-teaching notes**: the likely misconceptions,
+  drawn from *which wrong options were chosen most*, plus a short plan for re-teaching it.
+  Only counts go to the model (for example "Q4: 18 chose B, 5 chose C"), never names.
+- **See what the students see.** Teachers can open the explanation of any topic or question.
+  *Hide* removes a bad one and queues it to be made again.
+- **Optional setting per tuition:** "Teachers approve AI explanations before students see
+  them." Off by default, because it would slow things down.
+
+---
+
+## 5. Backend design (`papers`)
+
+### 5.1 New modules
+| File | Purpose |
+|---|---|
+| `src/lib/quest-ai/classify.ts` | The one classifier (D2). `test-results.ts`, `topic-stats.ts` and `intelligence.mjs` all call it. |
+| `src/lib/quest-ai/test-insights.ts` | For one released test: each student's topics with both views, their wrong questions, and the content that is needed. Pure code, no model. |
+| `src/lib/quest-ai/question-explain.ts` | Prompt, output check (D6) and store for per-question mistake explanations |
+| `src/lib/quest-ai/teacher-notes.ts` | Prompt and store for class re-teaching notes |
+| `src/lib/quest-ai/jobs.ts` | The `ai` queue handlers, registered in `src/worker/registry.ts` |
+
+### 5.2 The flow after a test
+```
+test ends ── tests:close job (exists) ── results released
+                    │
+                    └─► tests:insights {testId}          (new, light, runs at once)
+                           • classify every student (code only)
+                           • save to ai_test_insights
+                           • list the content that is missing:
+                               topic × level × mode   (weak + getting there)
+                               question explanations  (every wrongly answered sourceId)
+                               teacher notes          (the batch's weak topics)
+                           • enqueue each missing item on the ai queue
+                    │
+                    ▼
+            ai queue (concurrency 1, paused while 50+ students are in a live test)
+              ai:topic     {nodeId, level, mode}     jobId = store id  (duplicates merge)
+              ai:question  {sourceId}                jobId = hash(prompt version, model, question)
+              ai:teacher   {testId, topic}
+                    │
+                    ▼
+            saved ─► push notification "Your study plan is ready" (once per student per test)
+```
+
+### 5.3 Job priorities (BullMQ `priority`, lower runs first)
+1. A student is waiting on screen (a live request that missed the store).
+2. Weak-topic explanations for a test just released, ordered by **how many students are weak** in the topic.
+3. Question explanations, ordered by **how many students got the question wrong**.
+4. Teacher notes.
+5. Background pre-generation of the whole syllabus (night-time filler).
+
+### 5.4 API
+| Endpoint | Who | Returns |
+|---|---|---|
+| `GET /api/tests/:id/insights` | student: their own; teacher: the class | Topics with both labels and the content status (`ready` / `preparing`) |
+| `POST /api/ai-learning/me/explain` with `Prefer: async` | student | `200` with the stored answer, or `202 {jobId, position}` |
+| `GET /api/ai-learning/jobs/:id` | student | State, place in line, or the result |
+| `GET /api/tests/:id/questions/:index/explanation` | a student who took the test, after release; its teachers | The mistake explanation, with the student's chosen option first |
+| `POST /api/ai-learning/feedback` | student, teacher | Helpful / not helpful, plus a reason |
+| `POST /api/ai-learning/content/:id/hide` | teacher, tuition | Hides it and queues a new one |
+
+Old app builds keep the current synchronous behaviour: without the `Prefer: async`
+header, the API waits for the result as it does today.
+
+### 5.5 Storage (MongoDB)
+| Collection | Key | Notes |
+|---|---|---|
+| `ai_topic_explanations` | exists | Unchanged; also filled by jobs now |
+| `ai_question_explanations` | hash(prompt version, model, question text + options + answer + solution) | Editing a question in the bank changes the hash, so a new explanation is made |
+| `ai_test_insights` | `{testId, studentId}` | The classification snapshot shown on the review screen |
+| `ai_teacher_notes` | `{testId, topic}` | |
+| `ai_feedback` | `{contentId, userId}` | One vote per person |
+
+### 5.6 The question-explanation prompt (outline)
+Input: question text, options, **correct answer**, the **worked solution** and the topic's
+NCERT passage when one exists. Instructions:
+1. State the correct option and the key idea in one line.
+2. Solve it step by step, following the given worked solution (LaTeX for maths).
+3. For each wrong option: the mistake that leads to it, in one or two lines.
+4. Give one tip for avoiding the trap next time.
+
+**Checks before saving:** the output names the same correct option as `correctAnswer`,
+includes every wrong option, and passes the existing format parser (`explanation-format.ts`)
+and length cap. A question with no worked solution gets a "general" label, like ungrounded
+topics today.
+
+### 5.7 Limits
+- Move the throttle and in-flight map to Redis, so they hold across web processes (Phase 7 of
+  the redis-bullmq plan).
+- **Daily cap per student on new generations** (suggested: 15). Stored answers are unlimited.
+
+---
+
+## 6. App changes (`pcmb-paper`)
+| Where | Change |
+|---|---|
+| `screens/student/test-runner.tsx` (Review) | Replace `WeakTopicsSection` with the "Your topics from this test" card (§3.1); each row opens the Learn page |
+| `features/syllabus/subtopic-learning-screen.tsx` | Accept `?from=test:<id>` and the level; add a **"Your mistakes in this test"** section |
+| New `features/ai-learning/mistake-card.tsx` | One wrong question: the student's option, why it's wrong, the correct method (reuses `ExplanationView`) |
+| `features/ai-learning/api.ts` / `use-explanation.ts` | Handle `202`, poll every 3 s, show "Being prepared, you're #3 in line" or "We'll notify you" |
+| Teacher test results screen | Class topics with re-teaching notes; *Hide* on any explanation |
+| Push notification handler | "Your study plan is ready" opens the test review |
+
+---
+
+## 7. Phases
+
+Each phase ships on its own and is useful without the next.
+
+| # | Phase | Main work | Done when |
+|---|---|---|---|
+| **0** | **Measure and unify** | Build `quest-ai/classify.ts` and switch the three call sites to it, with tests. Measure seconds per generation on the KVM 4. Count the syllabus topics. Build a 30-item evaluation set (topics + questions, with expected key points). | All screens show the same label for a topic; real generation time and topic count are known. |
+| **1** | **Topic insights after a test (no AI yet)** | `tests:insights` job, `ai_test_insights`, `GET /tests/:id/insights`, the new review-screen card linking to the Learn page at the right level | A student sees Weak / Getting there / Strong after every test and can open a stored explanation in one tap. |
+| **2** | **Background AI queue** (= redis-bullmq Phase 7) | `ai:topic` handler, priorities, `202` + polling, Redis throttle, daily cap, night-time pre-generation of Foundation-simpler and Developing-example for every topic | No student waits on an open request; weak-topic explanations from a test are ready within the hour after release. |
+| **3** | **Mistake explanations** | `ai:question` handler, prompt and checks (§5.6), store, endpoint, `mistake-card.tsx` | Every wrongly answered question in a released test has a checked explanation; none contradicts the answer key in the evaluation set. |
+| **4** | **Study plan and follow-up** | Companion puts test weak topics first; results push; 5-question re-check; re-classification after practice | A weak topic visibly moves up after the student practises and passes the re-check. |
+| **5** | **Teacher AI** | `ai:teacher` notes, teacher views, *Hide* + regenerate, optional approval setting | A teacher sees re-teaching notes for the class's weak topics the day results are released. |
+| **6** | **Quality loop** | Feedback buttons, weekly report (helpful %, hidden count, worst topics), evaluation set run on each prompt or model change (bumping `PROMPT_VERSION` regenerates) | Quality is measured, and a model upgrade can be tested before it goes live. |
+
+**Order: 0 → 1 → 2 → 3 → 4 → 5 → 6.** Phase 1 delivers value before any AI work. Phase 2
+must come before 3, because question explanations depend on the queue.
+
+---
+
+## 8. Capacity budget (check against the Phase 0 measurements)
+Assume **90 s per generation** and **~40 per hour** when there is no live test.
+
+| Workload | How many | Time |
+|---|---|---|
+| One 30-question test, mistake explanations | ≤ 30 (one per question, reused later) | ≤ 45 min, once |
+| Weak topics of one test | usually 5–15 (shared by all students) | 10–25 min |
+| Teacher notes for one test | 3–8 | 5–12 min |
+| Whole syllabus, 2 recipes per topic (pre-generation) | 2 × number of topics | spread over nights |
+
+Over time, most requests are answered from the store. If the queue keeps falling behind,
+the options in order are: (1) pre-generate more at night; (2) a second Ollama machine (the
+queue already supports more workers); (3) a GPU box or a hosted model. A hosted model would
+mean question text leaves your servers, so it needs your decision.
+
+---
+
+## 9. Safety and quality rules
+1. **No personal data in prompts:** no names, IDs or individual answers. Teacher notes get
+   counts only.
+2. **The answer key always wins** (D6). Grounded texts name their NCERT source; ungrounded
+   ones say they are general.
+3. **Every AI text is labelled** with the existing notice and can be reported.
+4. **No AI work during big live tests:** the heavy-queue pause stays.
+5. **Fail safe:** if Ollama or Redis is down, students still see their classification and
+   the bank's own worked solution. Only the AI text is missing.
+6. **The repo is public:** the Ollama URL, model and keys stay in `.env` and are never committed.
+
+---
+
+## 10. How success is measured
+- % of weak topics with a ready explanation within 1 hour of results being released (target: 95 %).
+- % of explanations marked helpful (target: 80 %+), and the number hidden by teachers.
+- Re-check pass rate on weak topics after studying, and how many topics move up a level per student per month.
+- Median wait for an explanation that was not stored yet.
+- Server: no increase in exam request latency during live tests (the redis-bullmq simulator).
+
+---
+
+## 11. Decisions needed from you
+| # | Question | Recommendation |
+|---|---|---|
+| 1 | Do skipped questions count against a topic? Today `topic-stats.ts` ignores them, but `intelligence.mjs` counts them in mastery. | **Count them as not yet shown:** a topic the student skipped entirely shows as *Weak: not attempted*, not as "not enough". |
+| 2 | Thresholds: Weak < 40 %, Strong ≥ 70 %. | Keep them; they match all three current rules. |
+| 3 | Daily cap on new AI generations per student. | 15 |
+| 4 | Do teachers approve explanations before students see them? | Off by default, on per tuition if wanted |
+| 5 | Pre-generate the whole syllabus, or only topics that tests actually use? | Topics used in tests first, then the rest at night |
+| 6 | If the CPU model can't keep up: a second CPU box, a GPU box, or a hosted model? | Decide after measuring Phase 2 |
