@@ -9,8 +9,9 @@ the server down during live tests.
 student and teacher app in `pcmb-paper`. The `papers` web pages are only the admin console
 and public pages; students and teachers use the app.
 
-**Status (13 Dec 2026).** Phases 0–6 are built on branch `feature/quest-ai` in both repos
-(not merged or deployed). It extends Phase 7 of `docs/redis-bullmq/PLAN.md` ("AI
+**Status (13 Dec 2026).** Phases 0–6 are built and merged into local `main` in both repos
+(not pushed or deployed). The AI itself is not switched on anywhere yet: **§13 lists the
+steps to turn it on**, from this Mac to the server. It extends Phase 7 of `docs/redis-bullmq/PLAN.md` ("AI
 explanations, pre-generated first and then queued") and does not replace it: Phase 2 below
 *is* that Phase 7. See **§12 What was built** at the end for what is done, what still needs
 the server, and the decisions taken.
@@ -352,10 +353,82 @@ no teacher approval step; pre-generation of tested topics first; no hosted model
   some topics that were "Not enough data" or "Strong" become "Weak".
 - Words: "Average" → "Getting there", "Needs work" → "Weak", "Doing well" → "Strong".
 
-**Still to do on the server**
-- Run `npm run quest-ai:eval -- --limit 3` on the KVM 4 to measure real seconds per
-  generation, and `--count-topics` for the topic count, then check §8 against them.
-- Run the whole evaluation set once and keep its report as the baseline.
-- Run a worker with the `ai` queue (`WORKER_QUEUES` includes `ai`) and set
-  `TEST_RESULTS_PUSH=true` to turn on the notifications.
-- Not built: the optional per-tuition "teachers approve first" setting (§4, decision 4: off).
+**Still to do:** switch the AI on (§13). Not built: the optional per-tuition "teachers
+approve first" setting (§4, decision 4: off).
+
+---
+
+## 13. Turning the AI on (integration steps)
+
+The code is in place; what is missing is a running model, a worker and a test with real
+students. Do the stages in order: each one checks the one before it. Nothing here needs a
+code change; everything is `.env`, services and checks.
+
+**Where it stands today (13 Dec 2026)**
+| | Status |
+|---|---|
+| `papers/.env` | `AI_LEARNING_OLLAMA_URL` = this Mac (`127.0.0.1:11434`), model `qwen3.5:4b-q4_K_M` |
+| Ollama on this Mac | **not installed**, so every explanation answers "not available" |
+| Redis on this Mac | not set, so the queue is off and explanations are written inside the request (the phone waits) |
+| Server | AI not configured; `TEST_RESULTS_PUSH` off |
+
+Without a model the app still works: topics are classified and the bank's worked solutions
+are shown; only the AI text is missing (§9 rule 5).
+
+### Stage A: on this Mac (about an hour)
+| # | Step | Check |
+|---|---|---|
+| A1 | Install Ollama (`brew install ollama`, or the Mac app from ollama.com) and start it (`ollama serve`, or open the app). | `curl http://127.0.0.1:11434/api/version` answers |
+| A2 | `ollama pull qwen3.5:4b-q4_K_M` (about 3 GB). The name must match `AI_LEARNING_OLLAMA_MODEL` exactly. | `ollama list` shows it |
+| A3 | Measure: `npm run quest-ai:eval -- --limit 3` in `papers`. | 3 items written, seconds per generation printed |
+| A4 | Optional, to try the background queue as on the server: `brew install redis && brew services start redis`, add `REDIS_URL=redis://127.0.0.1:6379` to `.env`, run `npm run worker:dev` beside the web server. | The worker log lists `ai×1`; `/api/health?detail=1` lists the worker |
+| A5 | Run the backend on the throwaway database (`npm run dev:local`) and the app against it (`EXPO_PUBLIC_API_URL=local`). | App logs in to the local server |
+| A6 | Walk-through: make a short test in one batch (two topics, 6–8 questions), answer it as 2–3 students (get some wrong, skip a topic), close it. | see below |
+
+What A6 must show:
+1. **Student, test review → Topics:** "Your topics from this test", with Weak / Getting there /
+   Strong groups, "1 of 4 correct" lines and a fully skipped topic as Weak.
+2. **Study now:** the Learn page explains the topic at once (simpler style), with "Your
+   mistakes in this test" below; "Why was B wrong?" names the right answer and the chosen
+   option's mistake.
+3. **Check again:** opens a self assessment on that topic, already set to 5 questions.
+4. **Teacher, test results:** "Topics to re-teach" with the option counts and AI notes; Hide
+   removes a note and a new one appears.
+5. **Helpful / not helpful** saves, and the explanation's place in line shows while it is
+   written (with Redis on).
+
+### Stage B: the server (KVM 4, as in `docs/redis-bullmq/DEPLOY.md`)
+| # | Step | Check |
+|---|---|---|
+| B1 | Choose where Ollama runs: in compose on the KVM 4 (`COMPOSE_PROFILES=mongo,ollama`, `AI_LEARNING_OLLAMA_URL=http://ollama:11434`, `AI_LEARNING_OLLAMA_THREADS=3`), or on its own box over Tailscale (`http://100.x.x.x:11434`, threads empty). Never a public address: the app refuses one. | — |
+| B2 | Pull the model there: `docker compose exec ollama ollama pull qwen3.5:4b-q4_K_M`. | `ollama list` inside the container |
+| B3 | `.env`: `AI_LEARNING_OLLAMA_MODEL=qwen3.5:4b-q4_K_M`, `WORKER_QUEUES=all` (or a list that includes `ai`), `REDIS_PASSWORD` set. Leave `QUEST_AI_*` empty for the defaults (cap 15/day, 60 pre-generated a night at 01:00). | — |
+| B4 | Push both `main` branches, build and deploy the image, `docker compose up -d web worker`. | `/api/health?detail=1`: the worker runs `ai`; `ai` counts are listed |
+| B5 | Measure on the real CPU: `docker compose exec worker npx tsx scripts/quest-ai/eval.mts --limit 3`, then `--count-topics`. Put the numbers into §8. | Median seconds and topics per night known |
+| B6 | Run the whole evaluation set once and keep its report as the baseline. | Every question "agrees with the key" |
+| B7 | If a generation takes over ~3 minutes, lower `QUEST_AI_PREGEN_PER_NIGHT` (or the model size) before going on. | §8 budget still fits |
+
+### Stage C: the app
+| # | Step | Check |
+|---|---|---|
+| C1 | The app changes are JavaScript only (no native module), so they can go out as an EAS update to current builds: `bunx eas-cli update` / `npx eas-cli@latest update` on the production channel. | A phone on the update sees the new topics card |
+| C2 | Older builds keep working: without `Prefer: respond-async` the server still writes the explanation inside the request, as before. | An old build still gets explanations |
+
+### Stage D: the first real test
+1. Pick one batch's next test. Keep `TEST_RESULTS_PUSH` off.
+2. When results are released, watch the worker log: one `tests/insights` job, then `ai`
+   topic, question and teacher jobs. The heavy-queue pause holds them while a big test is live.
+3. Within the hour, open the review as a student and the results as the teacher (A6 list).
+4. If it looks right, set `TEST_RESULTS_PUSH=true` and restart `web worker`: students get
+   "Results are out", then "Your study plan is ready" once their explanations exist.
+5. Every week: `npm run quest-ai:report` (helpful %, hidden, worst topics, % of weak topics
+   ready within an hour; targets in §10).
+
+### Switches if something goes wrong
+| Problem | Switch |
+|---|---|
+| The AI writes bad text | Teachers hide it; or empty `AI_LEARNING_OLLAMA_MODEL`: AI text stops, classification and worked solutions stay |
+| The server is slow during tests | Already: `ai` is a heavy queue, held while `LIVE_TEST_PAUSE_AT` (50) students are in a test |
+| Night-time generation is too much | `QUEST_AI_PREGEN=false`, or a lower `QUEST_AI_PREGEN_PER_NIGHT` |
+| Redis or the worker is down | Nothing to do: explanations are written inside the request, as before the queue |
+| Too many notifications | `TEST_RESULTS_PUSH` empty |
