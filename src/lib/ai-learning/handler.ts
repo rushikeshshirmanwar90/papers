@@ -7,10 +7,14 @@ import { personalProfile, syntheticProfile, syntheticStudents } from './profiles
 import { buildCompanion, examOf, subjectsFor } from './companion.mjs';
 import { learningActivity, diagnosticReadiness } from './activity';
 import { explain, readExplainRequest } from './explain';
-import { combineContexts, passageContext, retrieveTextbookContext, type TextbookContext } from './textbook-context';
-import { explanationEvidence, explanationSections, readNodeId, type BankNode } from '@/lib/syllabus-mapping/resolve';
+import { contextFor, isLevel } from './explain-cell';
+import { readNodeId, type BankNode } from '@/lib/syllabus-mapping/resolve';
 import { schoolSubject } from '@/lib/syllabus-mapping/build';
 import { outOfSyllabus } from '@/lib/exam-scope';
+import { takeGeneration } from '@/lib/quest-ai/limits';
+import { PRIORITY, aiQueueReady, contentStatus, queueTopic, topicJobKey } from '@/lib/quest-ai/queue';
+import { latestTestFocus } from '@/lib/quest-ai/test-insights';
+import { promoteJob } from '@/lib/infra/queues';
 
 const views: Record<string, string | null> = {
   profile: null, subjects: 'subjects', topics: 'topics', mastery: 'subtopics', subtopics: 'subtopics',
@@ -43,41 +47,50 @@ export async function learningRequest(req: NextRequest, parts: string[]) {
       database = connection.db;
       const account = await requireUser(req, 'student');
       profile = await personalProfile(connection, account);
+      // Quest AI: weak topics of the latest test go first in the study plan (companion.mjs).
+      if (profile && connection.db) profile = { ...(profile as object), testFocus: await latestTestFocus(connection.db, account.userId) } as typeof profile;
     }
     if (!profile) throw new HttpError(404, 'Learning profile not found. Run the additive fixture migration for local demos.');
     if (selectedView === 'companion') return response(buildCompanion(profile));
     if (selectedView === 'explain' || asking) {
       if (!asking || selectedView !== 'explain') return response({ error: 'Method not allowed.' }, 405);
-      const { cell, mode } = readExplainRequest(await req.json().catch(() => null));
+      const body = await req.json().catch(() => null);
+      const { cell, mode } = readExplainRequest(body);
+      // From a test's review (Quest AI): the level for this topic in that test, used only while the
+      // student's overall level isn't known yet. A level name only; nothing else of theirs.
+      const hint = isLevel(body?.level) ? body.level : null;
+      const wantsAsync = /respond-async/i.test(req.headers.get('prefer') ?? '');
       const plan = buildCompanion(profile), parsed = readNodeId(cell);
       // What the exams no longer ask is not part of anyone's syllabus (exam-scope.ts).
       if (parsed.status === 'ok' && outOfSyllabus(`${parsed.node.standard}th`, parsed.node.chapter, parsed.node.topic)) throw new HttpError(404, 'Choose a topic from your syllabus.');
       // A topic of the student's own syllabus can be explained before they have
       // practised it (the Syllabus learning page); it has no level yet.
-      const area = plan.areas.find((a: { key: string }) => a.key === cell) ?? (parsed.status === 'ok' ? syllabusArea(cell, parsed.node, profile.student) : null);
-      if (!area) throw new HttpError(404, 'Choose a topic from your syllabus.');
+      const found = plan.areas.find((a: { key: string }) => a.key === cell) ?? (parsed.status === 'ok' ? syllabusArea(cell, parsed.node, profile.student) : null);
+      if (!found) throw new HttpError(404, 'Choose a topic from your syllabus.');
+      const area = { ...found, exam: plan.exam, understanding: found.understanding ?? (hint ? { name: hint } : null) };
       const identity = [...profile.subtopics, ...(profile.foundationAreas || [])].find((a: { key: string }) => a.key === cell);
-      // Topic evidence first: the NCERT passages that teach the topic, taken straight from the PDFs and
-      // found by search whatever heading they sit under (a topic spread over several sections gets them all).
-      const found = parsed.status === 'ok' && database ? await explanationEvidence(database, parsed.node) : null;
-      const evidence = found ? passageContext(found.passages, found.facts) : null;
-      if (evidence) return response(await explain(`${root}:${profile.student.studentId}`, { ...area, exam: plan.exam }, mode, evidence, fetch, database));
-      // Otherwise bank labels are not NCERT names ("1 Motion in a Plane: Vectors"). A
-      // verified syllabus mapping names the NCERT section(s) by number instead:
-      // the crosswalk gives a primary section and, when it also matches, a second one.
-      const mapped = parsed.status === 'ok' && database ? await explanationSections(database, parsed.node) : [];
-      // NCERT books are per school subject: Botany and Zoology topics read the Biology book, exactly as
-      // their mapping identities are built (schoolSubject in build.ts).
-      const book = { exam: plan.exam || '', standard: area.standard, subject: schoolSubject(area.subject) };
-      // No reliable textbook section (422): a general explanation, labelled as one,
-      // rather than none. An unconfirmed section is never used as its source.
-      const unreliable = (error: unknown) => { if (error instanceof HttpError && error.status === 422) return null; throw error; };
-      // Each mapped section is retrieved and validated on its own; one that fails is left out.
-      const context = mapped.length
-        ? combineContexts((await Promise.all(mapped.map(m => retrieveTextbookContext({ ...book, chapter: { number: m.chapterNumber }, topic: { number: m.sectionNumber } }, database).catch(unreliable))))
-          .filter((c): c is TextbookContext => !!c))
-        : await retrieveTextbookContext({ ...book, chapter: area.chapter, topic: area.topic, subtopic: identity?.subtopic || undefined }, database).catch(unreliable);
-      return response(await explain(`${root}:${profile.student.studentId}`, { ...area, exam: plan.exam }, mode, context, fetch, database));
+      // The NCERT passages that teach the topic, or a verified section, or none (a general explanation): explain-cell.ts.
+      const context = database ? await contextFor(database, parsed.status === 'ok' ? parsed.node : null, area, identity?.subtopic) : null;
+      const studentKey = `${root}:${profile.student.studentId}`;
+      if (!wantsAsync || !database) return response(await explain(studentKey, area, mode, context, fetch, database));
+      // Newer apps (Prefer: respond-async) never wait on the model: a stored explanation comes at once,
+      // otherwise the job is queued and the app polls GET /api/ai-learning/jobs/<id> (Quest AI plan D5).
+      const stored = await explain(studentKey, area, mode, context, fetch, database, 'live', { storeOnly: true });
+      if (stored) return response(stored);
+      if (!(await aiQueueReady())) return response(await explain(studentKey, area, mode, context, fetch, database));
+      const level = area.understanding?.name ?? null;
+      const key = topicJobKey(cell, level, mode);
+      let status = await contentStatus(database, key);
+      if (status.status === 'ready') return response(status.explanation);
+      if (status.status === 'failed') throw new HttpError(503, "We couldn't write this explanation just now. Try again later, or use your class notes.");
+      if (status.status === 'preparing') await promoteJob('ai', key, PRIORITY.live); // a student is waiting now
+      else {
+        await takeGeneration(studentKey); // a new generation counts against the student's limits
+        const added = await queueTopic({ cell, level, mode }, PRIORITY.live);
+        if (!added.queued) return response(await explain(studentKey, area, mode, context, fetch, database));
+        status = await contentStatus(database, key);
+      }
+      return response({ status: 'preparing', jobId: key, position: status.status === 'preparing' ? status.position : null }, 202);
     }
     if (selectedView === 'diagnostic') return response(await diagnosticReadiness(profile));
     if (selectedView === 'activity') return response(await learningActivity(database, profile, req.nextUrl.searchParams.get('cell')));

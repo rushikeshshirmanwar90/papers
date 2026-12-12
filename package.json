@@ -10,6 +10,8 @@
     "dev:local": "node scripts/dev-local.mjs",
     "ai:migrate": "tsx scripts/migrate-ai-learning.ts",
     "ai:verify": "tsx scripts/verify-ai-learning.mjs",
+    "quest-ai:eval": "tsx scripts/quest-ai/eval.mts",
+    "quest-ai:report": "tsx scripts/quest-ai/report.mts",
     "test:ai-learning": "tsx --test tests/ai-learning*.test.*",
     "build": "next build",
     "start": "next start",

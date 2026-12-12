@@ -75,6 +75,13 @@ const KINDS: Record<string, SectionKind> = {
   'common mistakes': 'mistakes', 'common mistake': 'mistakes', 'mistakes to avoid': 'mistakes',
   'exam tip': 'tip', 'exam tips': 'tip', 'tip': 'tip',
   'remember': 'remember', 'remember this': 'remember', 'key takeaway': 'remember',
+  // Mistake explanations of one question (quest-ai/question-explain.ts) and teacher notes (quest-ai/teacher-notes.ts).
+  'correct answer': 'answer', 'the correct answer': 'answer',
+  'why the other options are wrong': 'mistakes', 'why other options are wrong': 'mistakes', 'why the wrong options are wrong': 'mistakes',
+  'avoid the trap': 'tip', 'how to avoid the trap': 'tip',
+  'likely misconceptions': 'mistakes', 'misconceptions': 'mistakes',
+  're teaching plan': 'steps', 'reteaching plan': 'steps', 'teaching plan': 'steps',
+  'quick check': 'problem', 'quick check question': 'problem',
 };
 const headingKey = (s: string) => s.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
 // The heading as the student sees it: the template wording when known, else the model's own.

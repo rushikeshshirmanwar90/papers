@@ -5,7 +5,7 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { infra, type QueueName } from "@/lib/infra/config";
 import { presenceKey, PRESENCE_TTL_SECONDS, type WorkerPresence } from "@/lib/infra/presence";
-import { queuePrefix, repeatEvery } from "@/lib/infra/queues";
+import { queuePrefix, repeatCron, repeatEvery } from "@/lib/infra/queues";
 import { SWEEP_EVERY_MS } from "@/lib/test-jobs";
 import { logRedisError } from "@/lib/infra/redis";
 import { startLiveGuard } from "./guard";
@@ -59,6 +59,13 @@ async function main() {
   if (workers.has("tests")) {
     await repeatEvery("tests", "tests-sweep", SWEEP_EVERY_MS, "sweep", {}).catch((error) =>
       console.warn("[worker] couldn't set the tests sweep:", error instanceof Error ? error.message : error)
+    );
+  }
+
+  // Quest AI: every night, queue explanations of the topics tests use, then the rest of the syllabus.
+  if (workers.has("ai") && process.env.QUEST_AI_PREGEN !== "false") {
+    await repeatCron("ai", "ai-pregenerate", process.env.QUEST_AI_PREGEN_CRON || "0 1 * * *", "Asia/Kolkata", "pregenerate", {}).catch((error) =>
+      console.warn("[worker] couldn't set the AI pre-generation:", error instanceof Error ? error.message : error)
     );
   }
 

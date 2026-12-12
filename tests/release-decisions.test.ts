@@ -174,10 +174,15 @@ describe("student home", () => {
     // The pending test was submitted more recently but its marks stay hidden.
     assert.equal(body.insight.lastResult.title, "Released test");
     assert.equal(body.insight.lastResult.score, 12);
-    // Topic stats count only the released test: three right answers, so Motion is strong.
-    assert.deepEqual(body.insight.strong.map((s: any) => [s.topic, s.answered, s.correct]), [["Motion", 3, 3]]);
+    // Topic stats count only the released test: three right answers in one test. Overall needs 10 answers
+    // from 2 sessions (quest-ai/classify.ts), so Motion isn't rated yet, and the pending test adds nothing.
+    assert.deepEqual(body.insight.strong, []);
+    assert.deepEqual(body.insight.weak, []);
     assert.deepEqual(ticks(before, await revisions(rooms.released, rooms.pending, rooms.unattempted)), { [rooms.released]: releasedOnce, [rooms.pending]: 1, [rooms.unattempted]: 0 });
     assert.ok(await isMarked(rooms.released));
+    const { topicStatsByStudent } = await import("@/lib/topic-stats");
+    const stats = (await topicStatsByStudent([new (await import("mongoose")).Types.ObjectId(ids.s1)])).get(String(ids.s1))!;
+    assert.deepEqual(stats.map((s) => [s.topic, s.answered, s.correct, s.level]), [["Motion", 3, 3, "not-enough"]]);
   });
 });
 

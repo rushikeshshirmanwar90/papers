@@ -54,8 +54,24 @@ export interface JobData {
     remind: { testId: string };
     /** Every few minutes: schedules whatever the jobs above missed (Redis lost, a deploy, tests from before). */
     sweep: Record<string, never>;
+    /** Once results are released: every student's topics, and the AI content they need (lib/quest-ai/test-insights.ts). Light: code only. */
+    insights: { testId: string };
   };
-  ai: Record<never, never>;
+  /**
+   * Quest AI content (lib/quest-ai/jobs.ts). Every job is keyed by what it makes, never by who asked,
+   * so students asking for the same thing share one generation. Runs one at a time, and not while a
+   * big test is live (a heavy queue).
+   */
+  ai: {
+    /** A topic explanation at a level and mode. jobId: its topic key (explanation-store.ts topicKey). */
+    topic: { cell: string; level: string | null; mode: string; force?: boolean };
+    /** The mistake explanation of one question of a test. jobId: its question key (question-explain.ts). */
+    question: { testId: string; index: number; force?: boolean };
+    /** Re-teaching notes for a class's weak topic. jobId: notes id (teacher-notes.ts). */
+    teacher: { testId: string; subject: string; chapter: string; topic: string; force?: boolean };
+    /** At night: queues explanations of the topics tests use, then the rest of the syllabus, at the lowest priority. */
+    pregenerate: Record<string, never>;
+  };
   pdf: Record<never, never>;
 }
 export type JobName<Q extends QueueName> = keyof JobData[Q] & string;
@@ -80,6 +96,9 @@ const QUEUE_JOB_OPTIONS: Partial<Record<QueueName, JobsOptions>> = {
   // A finished job is removed at once so its id is free: the same test can be
   // scheduled again (the sweep re-adds any that is still needed).
   tests: { attempts: 5, backoff: { type: "exponential", delay: 5000 }, removeOnComplete: true, removeOnFail: { age: DAY, count: 1000 } },
+  // A generation takes minutes: two tries (a reply that fails its checks is tried once more). A finished
+  // job is kept a day so a student polling it gets its result; its content is stored for good anyway.
+  ai: { attempts: 2, backoff: { type: "fixed", delay: 60_000 }, removeOnComplete: { age: DAY, count: 5000 }, removeOnFail: { age: DAY, count: 2000 } },
 };
 
 /** Where every queue's keys live in Redis; the worker uses the same. */
@@ -225,6 +244,14 @@ export async function repeatEvery<Q extends QueueName, N extends JobName<Q>>(que
   return true;
 }
 
+/** A job on a cron schedule (`pattern`, in time zone `tz`), kept in Redis under `id` like repeatEvery. */
+export async function repeatCron<Q extends QueueName, N extends JobName<Q>>(queue: Q, id: string, pattern: string, tz: string, name: N, data: JobData[Q][N]) {
+  const target = await queueOf(queue);
+  if (!target) return false;
+  await target.upsertJobScheduler(id, { pattern, tz }, { name, data });
+  return true;
+}
+
 /** Removes a job that hasn't started, by id. Never throws. */
 export async function unschedule(queue: QueueName, jobId: string) {
   const target = infra.queues.enabled ? await queueOf(queue) : null;
@@ -252,6 +279,47 @@ export async function waitForJob(queue: QueueName, id: string, timeoutMs: number
     }
     if (Date.now() >= deadline) return { state };
     await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
+export type JobInfo = { state: string; position?: number; result?: unknown; failedReason?: string; data?: unknown };
+
+/**
+ * A job's state, and its place in line while it waits (1: next; counts the job running now).
+ * "missing" when it was never added or has been removed; "unreachable" without Redis.
+ */
+export async function jobInfo(queue: QueueName, id: string): Promise<JobInfo> {
+  const target = await queueOf(queue);
+  if (!target) return { state: "unreachable" };
+  try {
+    const job = await Job.fromId(target, id);
+    if (!job) return { state: "missing" };
+    const state = await job.getState();
+    if (state === "completed") return { state, result: job.returnvalue, data: job.data };
+    if (state === "failed") return { state, failedReason: job.failedReason, data: job.data };
+    if (state === "active") return { state, position: 0, data: job.data };
+    const waiting = await target.getJobs(["prioritized", "wait"], 0, 499, true);
+    const index = waiting.findIndex((j) => j?.id === id);
+    const active = await target.getActiveCount();
+    return { state, position: (index < 0 ? waiting.length : index) + active + 1, data: job.data };
+  } catch (error) {
+    logRedisError("queue", error);
+    return { state: "unreachable" };
+  }
+}
+
+/** Moves a waiting job up to `priority` (lower runs sooner), e.g. when a student starts waiting for it. Never throws. */
+export async function promoteJob(queue: QueueName, id: string, priority: number) {
+  const target = await queueOf(queue);
+  if (!target) return false;
+  try {
+    const job = await Job.fromId(target, id);
+    if (!job || (job.opts.priority ?? Infinity) <= priority || !["prioritized", "waiting"].includes(await job.getState())) return false;
+    await job.changePriority({ priority });
+    return true;
+  } catch (error) {
+    logRedisError("queue", error);
+    return false;
   }
 }
 

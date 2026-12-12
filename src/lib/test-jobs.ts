@@ -109,6 +109,7 @@ export const TEST_HANDLERS = {
     // The close moved later (a request changed it and this job wasn't replaced): wait for it.
     if (!room.manuallyEndedAt && room.closesAt.getTime() > now) return later(job, token, room.closesAt.getTime() + SLACK_MS);
     if (await completionReleased(room)) {
+      await queueInsights(testId);
       if (resultsPushOn()) await resultsAreOut(room);
       return { released: true };
     }
@@ -152,10 +153,24 @@ export const TEST_HANDLERS = {
     return { students: students.length };
   },
 
+  /** Quest AI: every student's topics, and the AI content to prepare (lib/quest-ai/test-insights.ts). */
+  insights: async ({ testId }: JobData["tests"]["insights"]) => {
+    const { computeTestInsights } = await import("@/lib/quest-ai/test-insights");
+    return computeTestInsights(testId);
+  },
+
   sweep: async () => {
     const now = Date.now();
     let ensured = 0; // jobs added, or already there
     const add = async (out: Promise<{ queued: boolean }>) => void ((await out).queued && ensured++);
+
+    // Released in the last week (by a job or by a request) without Quest AI insights yet.
+    const released = await TestRoom.find({ resultsReleasedAt: { $gt: new Date(now - SWEEP_CLOSED_DAYS * 86_400_000) } }).select("_id").limit(500).lean<{ _id: Types.ObjectId }[]>();
+    if (released.length) {
+      const { INSIGHT_RUNS } = await import("@/lib/quest-ai/test-insights");
+      const done = new Set((await TestRoom.db.collection(INSIGHT_RUNS).find({ _id: { $in: released.map((r) => String(r._id)) } as never }, { projection: { _id: 1 } }).toArray()).map((d) => String(d._id)));
+      for (const room of released) if (!done.has(String(room._id))) await add(queueInsights(String(room._id)));
+    }
 
     // Closed in the last week with results not marked: decide now.
     const closed = await TestRoom.find({ resultsReleasedAt: null, closesAt: { $lte: new Date(now), $gt: new Date(now - SWEEP_CLOSED_DAYS * 86_400_000) } })
@@ -186,12 +201,17 @@ export const TEST_HANDLERS = {
   },
 };
 
+/** Quest AI insights for a released test, once (fixed id). */
+function queueInsights(testId: string) {
+  return enqueue("tests", "insights", { testId }, { jobId: `insights-${testId}` });
+}
+
 /** "Results are out" for the students who wrote the test (TEST_RESULTS_PUSH=true), once per test. */
 async function resultsAreOut(room: TestRoomDoc) {
   const students = await TestAttempt.distinct("studentId", { testId: room._id, submittedAt: { $ne: null } });
   await pushOnce(`results:${String(room._id)}`, students, {
     title: `Results are out: ${room.title}`,
-    body: "See your score and the solutions in your Tests tab.",
+    body: "See your score, your topics and what to study next in your Tests tab.",
     data: { tab: "tests", kind: "test", testId: String(room._id) },
   });
 }

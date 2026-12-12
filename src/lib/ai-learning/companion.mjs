@@ -63,13 +63,17 @@ export function buildCompanion(profile) {
   const recommendations = new Map(profile.recommendations.map(r => [r.key, r]));
   const mistakes = new Map([...profile.mistakes, ...(profile.foundationMistakes || [])].map(m => [m.key, m]));
   const inScope = area => allowed.includes(subjectOf(area.subject)) && area.examVersion === profile.student.examVersion;
+  // Quest AI: topics the student was weak in on their latest test come first (test-insights.ts latestTestFocus).
+  const focus = profile.testFocus || null, fromTest = new Set(focus?.cells || []);
   const makeArea = area => {
     const r = recommendations.get(area.key), mistake = mistakes.get(area.key);
-    const priority = priorityFor(area, r);
+    const priority = fromTest.has(area.key) ? 'Focus first' : priorityFor(area, r);
     const review = priority === 'Focus first' || priority === 'Revise soon';
     return {
       key: area.key, title: titleOf(area), subject: subjectOf(area.subject), chapter: area.chapter || '', topic: area.topic || '',
-      standard: area.standard, priority, reason: reasonFor(area, mistake, r),
+      standard: area.standard, priority,
+      reason: fromTest.has(area.key) ? `You found this hard in ${focus.title}. ${reasonFor(area, mistake, r)}` : reasonFor(area, mistake, r),
+      fromTest: fromTest.has(area.key) ? { testId: focus.testId, title: focus.title } : null,
       understanding: understandingOf(area, mistake),
       progress: { attempted: area.attempted || 0, correct: area.correct || 0, mistakes: mistake?.incorrect || 0 },
       level: !sufficient(area) ? null : LEVEL_LABELS[fromLegacy(area.classification)],
@@ -82,7 +86,7 @@ export function buildCompanion(profile) {
   };
   const rawAreas = [...profile.subtopics.filter(a => a.standard === profile.student.standard), ...(profile.foundationAreas || []).filter(a => profile.student.standard === '12' && a.standard === '11')].filter(inScope);
   const order = ['Focus first', 'Practice next', 'Revise soon', 'Needs assessment', 'Not yet studied', 'Doing well'];
-  const ranked = rawAreas.map(makeArea).sort((a, b) => order.indexOf(a.priority) - order.indexOf(b.priority)
+  const ranked = rawAreas.map(makeArea).sort((a, b) => Number(!a.fromTest) - Number(!b.fromTest) || order.indexOf(a.priority) - order.indexOf(b.priority)
     || (recommendations.get(b.key)?.score || 0) - (recommendations.get(a.key)?.score || 0) || a.key.localeCompare(b.key));
   // A named prerequisite is used only when its relationship is explicitly reviewed
   // and the exact prerequisite is present in the student's scoped evidence.
@@ -99,7 +103,7 @@ export function buildCompanion(profile) {
   const starting = !rawAreas.some(sufficient);
   const priorities = ranked.slice(0, 3);
   const roadmap = priorities.map((area, index) => ({ id: `topic:${area.key}`, cell: area.key,
-    label: index === 0 ? 'Study now' : 'Study next', title: `${area.priority === 'Focus first' || area.priority === 'Revise soon' ? 'Revise' : area.priority === 'Needs assessment' || area.priority === 'Not yet studied' ? 'Explore' : 'Practise'} ${area.title}`,
+    label: index === 0 ? 'Study now' : 'Study next', title: `${area.priority === 'Focus first' || area.priority === 'Revise soon' ? 'Revise' : area.priority === 'Needs assessment' || area.priority === 'Not yet studied' ? 'Explore' : 'Practise'} ${area.title}${area.fromTest ? ` (from ${area.fromTest.title})` : ''}`,
     reason: area.reason, action: 'Start Learning', kind: 'topic' }));
   if (priorities[0]) {
     if (roadmap.length < 3) roadmap.push({ id: 'review', cell: priorities[0].key, label: 'After studying', title: priorities[0].hasMistakes ? 'Review your mistakes' : 'Find related practice', reason: 'Use a question to check what you can apply without your notes.', action: priorities[0].hasMistakes ? 'Review Mistakes' : 'Find practice', kind: priorities[0].hasMistakes ? 'mistakes' : 'topic' });

@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { before, test } from "node:test";
 import { AI_LEVEL, LEVEL_LABELS, RULES, bothViews, classify, explanationLevel, fromLegacy, legacyLevel, levelForShare, profileClassification } from "@/lib/quest-ai/classify";
 import { levelFromPercent } from "@/lib/assessment-pick";
-// @ts-expect-error -- plain JavaScript module
 import { summarize } from "@/lib/ai-learning/intelligence.mjs";
 
 process.env.MONGODB_URI ||= "mongodb://127.0.0.1:1/unused"; // module-load check only; nothing connects

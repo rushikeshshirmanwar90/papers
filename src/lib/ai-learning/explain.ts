@@ -1,6 +1,7 @@
 import type { Db } from 'mongodb';
 import { HttpError } from '@/lib/http';
-import { explanationId, findExplanation, saveExplanation } from './explanation-store';
+import { explanationId, findExplanation, recordTopicIndex, saveExplanation } from './explanation-store';
+import { resetLimits, takeGeneration } from '@/lib/quest-ai/limits';
 import { SOURCE_UNAVAILABLE, type TextbookContext, type TextbookSource } from './textbook-context';
 import { FORMAT, TEMPLATE, parseExplanation, plainVersion, type Section } from './explanation-format';
 
@@ -14,7 +15,7 @@ export const EXPLAIN_NOTICE = 'AI-generated explanation based on the textbook se
 export const GENERAL_NOTICE = 'AI-generated general explanation. This topic is not linked to a textbook section yet, so it is not based on your NCERT book and may contain mistakes. Check it with your textbook or teacher.';
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
-const LIMIT = 6, WINDOW_MS = 60_000, MAX_CHARS = 4000;
+const MAX_CHARS = 4000;
 // A 4B model on CPU produces only a few tokens a second, so replies stay short enough to finish
 // within the generation timeout even after a long prompt. Markdown sections, LaTeX and the
 // symbols under each formula need more room than plain prose; Go deeper has the most sections.
@@ -25,7 +26,6 @@ export const PROMPT_VERSION = 12; // grounding and source changes invalidate old
 const GENERATION_TIMEOUT_MS = 300_000, CACHE_MS = 30 * 60_000, CACHE_MAX = 200;
 // Keeps the model loaded between requests; reloading it takes as long as an answer.
 const KEEP_ALIVE = '30m';
-const recent = new Map<string, number[]>();
 // Content depends on source fingerprint, curriculum, level and mode, never student data.
 const cache = new Map<string, { at: number; value: Generated }>();
 const inflight = new Map<string, Promise<Generated>>();
@@ -59,7 +59,7 @@ export function readExplainRequest(body: unknown): { cell: string; mode: Explain
  * grounded: built on a validated textbook passage (source names it); otherwise a general explanation.
  * sections: the explanation's headed parts, for the app to lay out; text: the same as plain text.
  */
-type Generated = { mode: ExplainMode; text: string; sections: Section[]; notice: string; generated: true; grounded: boolean; source?: TextbookSource; related?: TextbookSource[] };
+type Generated = { mode: ExplainMode; text: string; sections: Section[]; notice: string; generated: true; grounded: boolean; source?: TextbookSource; related?: TextbookSource[]; contentId?: string };
 type Topic = { key?: string; exam?: string | null; standard?: string; title: string; subject: string; chapter: string; topic: string; understanding: { name: string } | null };
 // Only curriculum names, level and validated passages enter the prompt; no student evidence or IDs.
 // With no passage (null) the explanation is general, from standard knowledge only.
@@ -119,12 +119,7 @@ function endpoint() {
   if (!isPrivateHost(url.hostname) || !['http:', 'https:'].includes(url.protocol)) throw new HttpError(503, 'Study explanations are not available right now.');
   return url;
 }
-function throttle(key: string, now = Date.now()) {
-  const hits = (recent.get(key) || []).filter(t => now - t < WINDOW_MS);
-  if (hits.length >= LIMIT) throw new HttpError(429, 'Please wait a minute before asking for another explanation.');
-  recent.set(key, [...hits, now]);
-}
-export const resetExplainLimits = () => { recent.clear(); cache.clear(); inflight.clear(); };
+export const resetExplainLimits = () => { resetLimits(); cache.clear(); inflight.clear(); };
 
 // Models may return reasoning in a separate field or inline tags; students only ever see the answer.
 // truncated: the reply ran out of tokens, so its unfinished last part is cut (see parseExplanation).
@@ -134,16 +129,33 @@ export function cleanOutput(raw: unknown, truncated: boolean) {
   return { text: plainVersion(sections), sections };
 }
 
-async function generate(model: string, area: Topic, mode: ExplainMode, context: TextbookContext | null, fetchImpl: typeof fetch, unavailable: HttpError): Promise<Generated> {
+/**
+ * One call to the configured Ollama model on our own network: the raw reply and whether it ran out of tokens.
+ * Shared by topic explanations, mistake explanations (quest-ai/question-explain.ts) and teacher notes.
+ */
+export async function ollamaGenerate(prompt: string, numPredict: number, fetchImpl: typeof fetch = fetch, temperature = 0.3): Promise<{ response: unknown; truncated: boolean }> {
+  const model = process.env.AI_LEARNING_OLLAMA_MODEL;
+  const unavailable = new HttpError(503, 'Study explanations are not available right now. Use your class notes or ask your teacher.');
+  if (!model) throw unavailable;
   try {
     const res = await fetchImpl(new URL('/api/generate', endpoint()), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(GENERATION_TIMEOUT_MS),
       // think:false keeps the model from spending its token budget on hidden reasoning.
-      body: JSON.stringify({ model, prompt: buildPrompt(area, mode, context), stream: false, think: false, keep_alive: KEEP_ALIVE, options: { num_predict: TOKENS[mode], temperature: 0.3, ...threads() } }),
+      body: JSON.stringify({ model, prompt, stream: false, think: false, keep_alive: KEEP_ALIVE, options: { num_predict: numPredict, temperature, ...threads() } }),
     });
     if (!res.ok) throw unavailable;
     const data = await res.json() as { response?: unknown; done_reason?: unknown };
-    const { text, sections } = cleanOutput(data.response, data.done_reason === 'length');
+    return { response: data.response, truncated: data.done_reason === 'length' };
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
+    throw unavailable;
+  }
+}
+
+async function generate(model: string, area: Topic, mode: ExplainMode, context: TextbookContext | null, fetchImpl: typeof fetch, unavailable: HttpError): Promise<Generated> {
+  try {
+    const data = await ollamaGenerate(buildPrompt(area, mode, context), TOKENS[mode], fetchImpl);
+    const { text, sections } = cleanOutput(data.response, data.truncated);
     if (!text) throw unavailable;
     return context
       ? { mode, text, sections, notice: EXPLAIN_NOTICE, generated: true, grounded: true, source: context.source, ...(context.related?.length ? { related: context.related } : {}) }
@@ -154,19 +166,31 @@ async function generate(model: string, area: Topic, mode: ExplainMode, context: 
   }
 }
 
+export type ExplainOptions = {
+  /** Only what is already stored (or cached): null instead of asking the model. */
+  storeOnly?: boolean;
+  /** Ask the model even when one is stored, and replace it (a teacher hid the old one). */
+  force?: boolean;
+};
+
 /**
  * context null asks for a general explanation; a context must be a complete, validated one. With a database,
  * an explanation already stored (ai_topic_explanations: for the student's level, else level-neutral) is served
  * without the model, and a new one is stored once generated, so each is generated only once.
+ * A live request counts against the student's limits (quest-ai/limits.ts) only when the model has to work;
+ * a background job ('batch') never does.
  */
-export async function explain(studentKey: string, area: Topic, mode: ExplainMode, context: TextbookContext | null, fetchImpl: typeof fetch = fetch, db?: Db | null, origin: 'live' | 'batch' = 'live'): Promise<Generated> {
+export async function explain(studentKey: string, area: Topic, mode: ExplainMode, context: TextbookContext | null, fetchImpl?: typeof fetch, db?: Db | null, origin?: 'live' | 'batch', opts?: ExplainOptions & { storeOnly?: false }): Promise<Generated>;
+export async function explain(studentKey: string, area: Topic, mode: ExplainMode, context: TextbookContext | null, fetchImpl: typeof fetch, db: Db | null | undefined, origin: 'live' | 'batch', opts: ExplainOptions): Promise<Generated | null>;
+export async function explain(studentKey: string, area: Topic, mode: ExplainMode, context: TextbookContext | null, fetchImpl: typeof fetch = fetch, db?: Db | null, origin: 'live' | 'batch' = 'live', opts: ExplainOptions = {}): Promise<Generated | null> {
   if (context !== null && (!context?.passages || !context.fingerprint)) throw new HttpError(422, SOURCE_UNAVAILABLE);
   const model = process.env.AI_LEARNING_OLLAMA_MODEL;
   const unavailable = new HttpError(503, 'Study explanations are not available right now. Use your class notes or ask your teacher.');
   if (!model) throw unavailable;
   endpoint(); // reject a public endpoint before anything else
   const key = JSON.stringify([PROMPT_VERSION, model, context?.fingerprint ?? 'general', area.key ?? area.title, area.exam ?? null, area.standard, area.subject, area.chapter, area.topic, area.understanding?.name ?? null, mode]);
-  const hit = cache.get(key);
+  // With a database the store is the cache: it is read every time, so a teacher's hide takes effect at once.
+  const hit = opts.force || db ? undefined : cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value; // no inference, no throttle
   const remember = (value: Generated) => {
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
@@ -175,17 +199,28 @@ export async function explain(studentKey: string, area: Topic, mode: ExplainMode
   };
   const level = area.understanding?.name ?? null;
   const storeId = (lvl: string | null) => explanationId(PROMPT_VERSION, model, mode, lvl, context?.fingerprint ?? null, area);
-  if (db) {
-    const stored = await findExplanation(db, level ? [storeId(level), storeId(null)] : [storeId(null)]);
-    if (stored) return remember(stored as Generated); // no inference, no throttle
+  // The topic, level and mode it answers, so a test's insights can tell it is ready (quest-ai/test-insights.ts).
+  const index = (contentId: string) => (db && area.key ? recordTopicIndex(db, { cell: area.key, level, mode, model, promptVersion: PROMPT_VERSION, contentId }) : undefined);
+  if (db && !opts.force) {
+    const ids = level ? [storeId(level), storeId(null)] : [storeId(null)];
+    const stored = await findExplanation(db, ids, true);
+    if (stored) {
+      await index(stored.id);
+      return remember({ ...(stored.value as Generated), contentId: stored.id }); // no inference, no throttle
+    }
   }
-  throttle(studentKey);
+  if (opts.storeOnly) return null;
+  if (origin === 'live') await takeGeneration(studentKey);
   let pending = inflight.get(key);
   if (!pending) {
     const run = queue.then(() => generate(model, area, mode, context, fetchImpl, unavailable));
     queue = run.catch(() => undefined);
-    pending = run.then(async value => {
-      if (db) await saveExplanation(db, { id: storeId(level), value, promptVersion: PROMPT_VERSION, model, level, fingerprint: context?.fingerprint ?? null, area, exam: area.exam ?? null, origin });
+    pending = run.then(async generated => {
+      const value = db ? { ...generated, contentId: storeId(level) } : generated;
+      if (db) {
+        await saveExplanation(db, { id: storeId(level), value: generated, promptVersion: PROMPT_VERSION, model, level, fingerprint: context?.fingerprint ?? null, area, exam: area.exam ?? null, origin, cell: area.key ?? null });
+        await index(storeId(level));
+      }
       return remember(value);
     }).finally(() => inflight.delete(key));
     inflight.set(key, pending);
