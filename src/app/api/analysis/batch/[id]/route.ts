@@ -39,12 +39,15 @@ export const GET = route<{ params: { id: string } }>(async (req, { params }) => 
     const tests = attempts.filter((a) => String(a.studentId) === String(s._id));
     const answered = mine.reduce((n, x) => n + x.answered, 0);
     const correct = mine.reduce((n, x) => n + x.correct, 0);
+    const asked = mine.reduce((n, x) => n + x.asked, 0);
+    const questions = mine.reduce((n, x) => n + x.questions, 0);
+    const sessions = mine.reduce((n, x) => Math.max(n, x.sessions), 0);
     return {
       student: { id: String(s._id), name: s.name },
       testsTaken: tests.length,
       averagePercent: tests.length ? Math.round(tests.reduce((n, a) => n + (a.maxScore ? (a.score / a.maxScore) * 100 : 0), 0) / tests.length) : null,
       accuracy: answered ? Math.round((correct / answered) * 100) : null,
-      level: levelOf(answered, correct),
+      level: levelOf({ answered, correct, asked, questions, sessions }),
       strongTopics: mine.filter((x) => x.level === "strong").length,
       weakTopics: mine.filter((x) => x.level === "weak").length,
       weakest: mine.filter((x) => x.level === "weak").sort((a, b) => a.accuracy - b.accuracy).slice(0, 3).map((x) => x.topic || x.chapter),

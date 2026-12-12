@@ -6,6 +6,7 @@ import { ANSWER_FIELDS, low, QUESTION_FIELDS } from "@/lib/practice";
 import { poolFilter, practiceBankOf, QUESTION_POOLS, readSubject, type QuestionPool } from "@/lib/pyq";
 import { PROGRAM_INFO, programOf, STANDARDS, type Program, type QuestionBank, type SchoolSubject, type Track } from "@/lib/school";
 import { levelOf, schoolSubjectOf } from "@/lib/topic-stats";
+import { RULES } from "@/lib/quest-ai/classify";
 import {
   allocate,
   buildReport,
@@ -227,7 +228,7 @@ async function bankFor(session: Session, setup: Setup) {
     u.answered += 1;
     if (a.correct) u.correct += 1;
   }
-  for (const u of units.values()) u.level = levelOf(u.answered, u.correct);
+  for (const u of units.values()) u.level = levelOf({ answered: u.answered, correct: u.correct }, undefined, RULES.picking);
 
   // Seen questions in these topics, with their level (looked up for the ones answered in practice).
   const seen = new Map<string, Seen>();

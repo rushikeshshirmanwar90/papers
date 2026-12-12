@@ -412,8 +412,10 @@ describe("one student's performance (teacher)", () => {
     assert.equal(d.questions[0].question.correctAnswer, "A");
     assert.equal(d.questions[0].question.explanation, "Solution 0");
     assert.equal(d.questions[0].question.chapter, "Electrostatics");
-    // Two questions answered wrong in one topic: weak for this student.
-    assert.deepEqual(d.weakTopics.map((t: any) => [t.label, t.accuracy, t.correct, t.attempted]), [["Electric Field", 0, 0, 2]]);
+    // Two questions answered wrong in one topic: weak for this student. Every question of another topic
+    // skipped: weak too, as not attempted (skips count as not yet shown, quest-ai/classify.ts).
+    assert.deepEqual(d.weakTopics.map((t: any) => [t.label, t.accuracy, t.correct, t.attempted, t.notAttempted]), [["Electric Field", 0, 0, 2, false], ["Ohm's Law", null, 0, 0, true]]);
+    assert.match(d.weakTopics[1].recommendation, /skipped every question on Ohm's Law/);
   });
 
   test("a tied student gets the shared rank; a numerical answer shows as given", async () => {

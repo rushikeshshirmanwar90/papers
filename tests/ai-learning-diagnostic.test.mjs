@@ -48,7 +48,7 @@ test('every synthetic profile builds a plan whose levels are subtopic-specific a
     const plan = buildCompanion(calculate(s, data.assessments, data.mappings, AS_OF));
     for (const a of plan.areas) {
       assert(allowed.has(a.understanding?.name));
-      assert.equal(a.understanding === null, !['Building your basics', 'Getting better', 'Doing well'].includes(a.level));
+      assert.equal(a.understanding === null, !['Weak', 'Getting there', 'Strong'].includes(a.level));
     }
   }
 });

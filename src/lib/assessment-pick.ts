@@ -17,6 +17,7 @@
 // 4. Within a topic and level, questions never answered come first, then ones
 //    answered wrongly before, then ones answered right; random within each.
 // 5. The paper runs easy → medium → hard, with topics interleaved in each band.
+import { STRONG_FROM, WEAK_BELOW, legacyLevel, levelForShare } from "@/lib/quest-ai/classify";
 
 export const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
@@ -49,9 +50,8 @@ export const SMART_SPLIT = {
 /** Answers needed in the topics picked before Smart goes by the student's accuracy. */
 export const SMART_MIN_ANSWERS = 5;
 
-/** Strength (correct of all asked) from which a topic counts as strong, and below which weak. */
-export const STRONG_FROM = 70;
-export const WEAK_BELOW = 40;
+/** Strength (correct of all asked) from which a topic counts as strong, and below which weak: the shared rule (quest-ai/classify.ts). */
+export { STRONG_FROM, WEAK_BELOW };
 
 /** How much more of the test a topic gets in the Smart mix, by how the student has done in it. */
 export const SMART_WEIGHT = { weak: 2, average: 1.5, strong: 0.75, "not-enough": 1 } as const;
@@ -65,8 +65,7 @@ export function difficultyOf(value: unknown): Difficulty {
 }
 
 /** "strong" | "average" | "weak", from the share right (0–100). */
-export const levelFromPercent = (percent: number): Exclude<Level, "not-enough"> =>
-  percent >= STRONG_FROM ? "strong" : percent < WEAK_BELOW ? "weak" : "average";
+export const levelFromPercent = (percent: number): Exclude<Level, "not-enough"> => legacyLevel(levelForShare(percent)) as Exclude<Level, "not-enough">;
 
 /** The difficulty split for a mix; Smart reads the student's accuracy (null: no history). */
 export function splitFor(mix: Mix, history: { answered: number; correct: number }): { split: Split; basis: SmartBasis } {

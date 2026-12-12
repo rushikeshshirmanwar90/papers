@@ -39,6 +39,9 @@ export const GET = route(async (req) => {
     const chapterStats = mine.filter((s) => low(s.chapter) === low(c.chapter));
     const answered = chapterStats.reduce((n, s) => n + s.answered, 0);
     const correct = chapterStats.reduce((n, s) => n + s.correct, 0);
+    const asked = chapterStats.reduce((n, s) => n + s.asked, 0);
+    const questions = chapterStats.reduce((n, s) => n + s.questions, 0);
+    const sessions = chapterStats.reduce((n, s) => Math.max(n, s.sessions), 0);
     const topics = c.topics.map((topic) => {
       const stat = chapterStats.find((s) => low(s.topic) === low(topic));
       const done = covered.find((p) => low(p.topic) === low(topic));
@@ -58,7 +61,7 @@ export const GET = route(async (req) => {
       coveredTopics: topics.filter((t) => t.coveredOn).length,
       answered,
       accuracy: answered ? Math.round((correct / answered) * 100) : null,
-      level: levelOf(answered, correct),
+      level: levelOf({ answered, correct, asked, questions, sessions }),
       strong: topics.filter((t) => t.level === "strong").map((t) => t.topic || c.chapter),
       weak: topics.filter((t) => t.level === "weak").map((t) => t.topic || c.chapter),
     };

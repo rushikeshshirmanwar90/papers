@@ -1,4 +1,5 @@
 import { scoreAnswers } from '../marking.ts';
+import { RULES, classify, profileClassification } from '../quest-ai/classify.ts';
 
 export const ALGORITHM = 'phase2b-v2';
 const DAY = 86400000;
@@ -41,7 +42,8 @@ export function summarize(rows, asOf) {
   const questions = new Set(answered.map(r => r.sourceId)).size;
   const sessions = new Set(answered.map(r => r.assessmentId)).size;
   const accuracy = pct(correct, answered.length);
-  const sufficient = answered.length >= 10 && questions >= 5 && sessions >= 2;
+  // The shared rule (quest-ai/classify.ts, Overall): skipped questions count as asked and not yet shown.
+  const rated = classify({ answered: answered.length, correct, asked: rows.length, questions: new Set(rows.map(r => r.sourceId)).size, sessions: new Set(rows.map(r => r.assessmentId)).size }, RULES.overall);
   const recent = answered.filter(r => asOf - Date.parse(r.at) <= 14 * DAY);
   const early = answered.filter(r => asOf - Date.parse(r.at) > 14 * DAY);
   const recentAccuracy = pct(recent.filter(r => r.correct).length, recent.length);
@@ -53,7 +55,7 @@ export function summarize(rows, asOf) {
   const hard = answered.filter(r => r.difficulty === 'Hard');
   return { hardAttempted: hard.length, hardCorrect: hard.filter(r => r.correct).length, asked: rows.length, attempted: answered.length, skipped: rows.length - answered.length, correct, wrong: answered.length - correct, accuracy,
     mastery: answered.length ? pct(correct, rows.length) : null, distinctQuestions: questions, assessmentCount: sessions,
-    classification: !answered.length && !rows.length ? 'not studied' : !sufficient ? 'needs diagnosis' : accuracy >= 70 ? 'strong' : accuracy < 40 ? 'weak' : 'developing',
+    classification: profileClassification(rated.level, rows.length > 0), shown: rated.shown, notAttempted: rated.notAttempted,
     confidence: Math.min(1, answered.length / 30, questions / 10, sessions / 3), recentAccuracy, recentAttempted: recent.length, historicalAccuracy: earlyAccuracy, improvement: delta,
     trend: delta === null ? 'insufficient data' : delta >= 15 ? 'improving' : delta <= -15 ? 'declining' : 'stable',
     lastEvidenceAt: last, daysSinceEvidence: last ? Math.max(0, Math.floor((asOf - Date.parse(last)) / DAY)) : null };

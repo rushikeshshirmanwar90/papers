@@ -25,7 +25,7 @@ test('all ten scenarios get scoped, manageable plans without technical scores', 
 });
 test('strong, weak, improving, declining and sparse students receive different guidance', () => {
   const strong = buildCompanion(profile('synthetic-01')), weak = buildCompanion(profile('synthetic-02'));
-  assert(strong.areas.every(a => a.level === 'Doing well'));
+  assert(strong.areas.every(a => a.level === 'Strong'));
   assert(weak.priorities.every(a => a.priority === 'Focus first'));
   assert.notEqual(strong.roadmap[0].title, weak.roadmap[0].title);
   assert.match(buildCompanion(profile('synthetic-03')).trend, /improving/);

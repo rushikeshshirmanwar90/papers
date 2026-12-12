@@ -1,3 +1,4 @@
+import { LEVEL_LABELS, fromLegacy } from '../quest-ai/classify.ts';
 // Presentation over the existing intelligence engine. No scoring, inference,
 // assessment writes, or guessed textbook/official-syllabus joins happen here.
 export function examOf(student) {
@@ -27,13 +28,14 @@ const UNDERSTANDING_HINTS = {
   Advanced: 'You answer consistently well. Try harder mixed questions.',
 };
 export function understandingOf(area, mistake) {
-  if (!sufficient(area) || area.accuracy === null) return null;
+  if (!sufficient(area)) return null;
   const repeated = mistake?.repeatedQuestions?.length || 0;
   // Advanced also needs reliable difficulty evidence: enough explicitly Hard questions answered well.
   const hardOk = (area.hardAttempted ?? 0) >= 5 && area.hardCorrect / area.hardAttempted >= 0.7;
   const steady = area.confidence >= 0.7 && area.accuracy >= 85 && (area.recentAccuracy === null || area.recentAccuracy >= 80)
     && !repeated && area.trend !== 'declining' && (area.daysSinceEvidence ?? 0) <= 30 && hardOk;
-  const name = area.accuracy < 40 ? 'Foundation' : area.accuracy < 70 ? 'Developing' : steady ? 'Advanced' : 'Proficient';
+  // The level follows the shared classification (quest-ai/classify.ts), so it always agrees with the label.
+  const name = area.classification === 'weak' ? 'Foundation' : area.classification === 'developing' ? 'Developing' : steady ? 'Advanced' : 'Proficient';
   return { name, hint: UNDERSTANDING_HINTS[name] };
 }
 
@@ -70,7 +72,7 @@ export function buildCompanion(profile) {
       standard: area.standard, priority, reason: reasonFor(area, mistake, r),
       understanding: understandingOf(area, mistake),
       progress: { attempted: area.attempted || 0, correct: area.correct || 0, mistakes: mistake?.incorrect || 0 },
-      level: !sufficient(area) ? null : area.classification === 'weak' ? 'Building your basics' : area.classification === 'developing' ? 'Getting better' : 'Doing well',
+      level: !sufficient(area) ? null : LEVEL_LABELS[fromLegacy(area.classification)],
       next: !area.asked || !sufficient(area) ? 'Check your understanding with an assessment.' : review ? `Revisit ${titleOf(area)} in your class notes, then try related questions.` : 'Solve a question without looking at the solution, then review your steps.',
       trend: trendText(area, area.subject), repeated: !!mistake?.repeatedQuestions?.length,
       hasMistakes: !!mistake?.incorrect, lastEvidenceAt: area.lastEvidenceAt || null,
@@ -112,7 +114,7 @@ export function buildCompanion(profile) {
     subjects: allowed.map(subject => {
       const areas = ranked.filter(a => a.subject === subject && !a.foundation);
       const stats = profile.subjects.find(a => a.subject === subject && a.standard === profile.student.standard);
-      return { subject, trend: trendText(stats, subject), strengths: areas.filter(a => a.level === 'Doing well').map(a => a.title),
+      return { subject, trend: trendText(stats, subject), strengths: areas.filter(a => a.level === LEVEL_LABELS.strong).map(a => a.title),
         attention: areas.filter(a => ['Focus first', 'Practice next'].includes(a.priority)).map(a => a.title),
         unattempted: areas.filter(a => a.priority === 'Not yet studied').map(a => a.title),
         needsAssessment: areas.filter(a => a.priority === 'Needs assessment').map(a => a.title),

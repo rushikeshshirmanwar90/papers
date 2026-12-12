@@ -41,7 +41,8 @@ export function practiceCopy(row, question, student) {
   return { ...questionCopy({ ...question, sourceId: row.questionId, subject: row.subject, standard: row.standard, chapter: row.chapter, topic: row.topic }, student, String(row.questionId)),
     studentId: student.studentId, at: new Date(row.answeredAt).toISOString(), selected: row.selected,
     correct: row.correct, hasPersistedCorrect: true,
-    // Latest-state practice is not an independent assessment-session history.
-    assessmentId: 'practice:latest-state',
+    // Practice keeps each question's latest answer, not a history; a day of practice counts as one
+    // session, as in lib/topic-stats.ts, so practice alone can reach the Overall evidence rule.
+    assessmentId: `practice:${new Date(row.answeredAt).toISOString().slice(0, 10)}`,
   };
 }

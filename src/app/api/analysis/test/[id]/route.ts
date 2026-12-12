@@ -4,6 +4,7 @@ import { HttpError, route } from "@/lib/http";
 import { requireUser } from "@/lib/auth";
 import { testFor } from "@/lib/tests";
 import { combine, topicStatsByStudent } from "@/lib/topic-stats";
+import { RULES } from "@/lib/quest-ai/classify";
 import TestAttempt from "@/models/TestAttempt";
 
 export const dynamic = "force-dynamic";
@@ -33,9 +34,9 @@ export const GET = route<{ params: { id: string } }>(async (req, { params }) => 
 
   const stats = await topicStatsByStudent(
     attempts.map((a) => a.studentId),
-    { testIds: [test._id as Types.ObjectId], decisions }
+    { testIds: [test._id as Types.ObjectId], decisions, rule: RULES.testClass }
   );
-  const topics = combine([...stats.values()]).sort((a, b) => a.accuracy - b.accuracy);
+  const topics = combine([...stats.values()], RULES.testClass).sort((a, b) => a.accuracy - b.accuracy);
 
   const questions = test.questions
     .map((q, index) => {

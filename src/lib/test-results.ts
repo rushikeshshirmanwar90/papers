@@ -3,7 +3,8 @@ import { HttpError, notFound } from "@/lib/http";
 import { finalizeExpired } from "@/lib/attempts";
 import { monitorTest, stateOf, type MonitorRow, type MonitorState } from "@/lib/test-monitor";
 import { maxScoreOf } from "@/lib/tests";
-import { STRONG_FROM, WEAK_BELOW, schoolSubjectOf } from "@/lib/topic-stats";
+import { schoolSubjectOf } from "@/lib/topic-stats";
+import { RULES, STRONG_FROM, WEAK_BELOW, classify, legacyLevel, type QuestLevel, type Rule } from "@/lib/quest-ai/classify";
 import TestAttempt from "@/models/TestAttempt";
 import type { TestRoomDoc } from "@/models/TestRoom";
 import User from "@/models/User";
@@ -21,11 +22,11 @@ import User from "@/models/User";
 // - unanswered: questions that are neither right nor wrong (skipped, or answered but with no answer key).
 // - rank: 1 + the number of attempted students with a higher score. Equal scores share a rank.
 
-/** A topic needs this many distinct questions answered by someone before it is called weak or strong. */
-export const MIN_TOPIC_QUESTIONS = 2;
-/** ...and this many answers in all: for a batch, and for one student. */
-export const MIN_TOPIC_ANSWERS_BATCH = 5;
-export const MIN_TOPIC_ANSWERS_STUDENT = 2;
+/** A topic needs this many of its questions put to the students before it is called weak or strong (quest-ai/classify.ts RULES). */
+export const MIN_TOPIC_QUESTIONS = RULES.test.minQuestions;
+/** ...and this many questions asked in all (answered or skipped): for a batch, and for one student. */
+export const MIN_TOPIC_ANSWERS_BATCH = RULES.testClass.minAnswers;
+export const MIN_TOPIC_ANSWERS_STUDENT = RULES.test.minAnswers;
 
 type Answer = { index: number; selected: string | null; correct: boolean | null };
 
@@ -209,20 +210,29 @@ export interface TopicRow {
   incorrect: number;
   unanswered: number;
   accuracy: number | null;
+  /** Right out of the questions put to the students (skips count as not yet shown): what decides the level. */
+  shown: number | null;
+  /** Every question of the topic was skipped. */
+  notAttempted: boolean;
   marks: number;
   maxMarks: number;
   level: TopicLevel;
+  /** The shared label (quest-ai/classify.ts); `level` is the same with its older name for the middle ("average"). */
+  questLevel: QuestLevel;
 }
 
 /**
- * Accuracy per topic across the given attempts (one student's, or a batch's).
+ * Accuracy and level per topic across the given attempts (one student's, or a batch's), by the shared
+ * rule (quest-ai/classify.ts): RULES.test for one student, RULES.testClass for a batch.
  * Groups come from the metadata the test's questions already carry (subject, chapter,
  * topic); a question without a chapter and topic goes to "Unclassified", never guessed
  * from its text. The test's questions have no subtopic, so there is no level below topic.
  */
-export function topicPerformance(test: TestForResults, attempts: AttemptRow[], minAnswers: number): TopicRow[] {
+export function topicPerformance(test: TestForResults, attempts: AttemptRow[], ruleOrMinimum: Rule | number): TopicRow[] {
+  // A bare number is the older form: the minimum questions asked, with the usual two distinct questions.
+  const rule: Rule = typeof ruleOrMinimum === "number" ? { minAnswers: ruleOrMinimum, minQuestions: MIN_TOPIC_QUESTIONS, minSessions: 1 } : ruleOrMinimum;
   const maps = attempts.map(answersByIndex);
-  const groups = new Map<string, TopicRow & { seen: Set<number> }>();
+  const groups = new Map<string, Omit<TopicRow, "shown" | "notAttempted" | "questLevel"> & { seen: Set<number>; asked: number }>();
   test.questions.forEach((q, index) => {
     const chapter = (q.chapter ?? "").trim();
     const topic = (q.topic ?? "").trim();
@@ -231,11 +241,13 @@ export function topicPerformance(test: TestForResults, attempts: AttemptRow[], m
     const key = classified ? `${subject}|${chapter.toLowerCase()}|${topic.toLowerCase()}` : "unclassified";
     let g = groups.get(key);
     if (!g) {
-      g = { subject, chapter, topic, label: topic || chapter || "Unclassified", classified, questions: 0, questionsAnswered: 0, possible: 0, attempted: 0, correct: 0, incorrect: 0, unanswered: 0, accuracy: null, marks: 0, maxMarks: 0, level: "not-enough", seen: new Set() };
+      g = { subject, chapter, topic, label: topic || chapter || "Unclassified", classified, questions: 0, questionsAnswered: 0, possible: 0, attempted: 0, correct: 0, incorrect: 0, unanswered: 0, accuracy: null, marks: 0, maxMarks: 0, level: "not-enough", seen: new Set(), asked: 0 };
       groups.set(key, g);
     }
     g.questions++;
     g.possible += attempts.length;
+    // A question with no answer key can't be got right, so skipping it isn't held against anyone.
+    const markable = !!(q.correctAnswer ?? "").trim();
     g.maxMarks += attempts.length * test.marksPerQuestion;
     for (const map of maps) {
       const status = statusOfAnswer(map.get(index));
@@ -243,22 +255,24 @@ export function topicPerformance(test: TestForResults, attempts: AttemptRow[], m
       else if (status === "incorrect") g.incorrect++;
       else g.unanswered++;
       if (status === "correct" || status === "incorrect") g.seen.add(index);
+      if (status === "correct" || status === "incorrect" || (status === "unanswered" && markable)) g.asked++;
     }
   });
   return [...groups.values()]
-    .map(({ seen, ...g }) => {
+    .map(({ seen, asked, ...g }) => {
       const attempted = g.correct + g.incorrect;
-      const accuracy = ratio(g.correct, attempted);
-      const enough = seen.size >= MIN_TOPIC_QUESTIONS && attempted >= minAnswers;
-      const level: TopicLevel = !enough || accuracy === null ? "not-enough" : accuracy < WEAK_BELOW ? "weak" : accuracy >= STRONG_FROM ? "strong" : "average";
+      const rated = classify({ answered: attempted, correct: g.correct, asked, questions: g.questions }, rule);
       return {
         ...g,
         attempted,
         questionsAnswered: seen.size,
-        accuracy,
+        accuracy: rated.accuracy,
+        shown: rated.shown,
+        notAttempted: rated.notAttempted,
+        questLevel: rated.level,
+        level: legacyLevel(rated.level) as TopicLevel,
         marks: round2(g.correct * test.marksPerQuestion - g.incorrect * test.negativeMarks),
         maxMarks: round2(g.maxMarks),
-        level,
       };
     })
     .sort((a, b) => Number(!a.classified) - Number(!b.classified) || a.subject.localeCompare(b.subject) || a.chapter.localeCompare(b.chapter) || a.topic.localeCompare(b.topic));
@@ -268,8 +282,13 @@ export function topicPerformance(test: TestForResults, attempts: AttemptRow[], m
 export function weakTopics(topics: TopicRow[]) {
   return topics
     .filter((t) => t.classified && t.level === "weak")
-    .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0) || b.attempted - a.attempted || a.label.localeCompare(b.label))
-    .map((t) => ({ ...t, recommendation: `Revise ${t.label} concepts and practise more questions from this topic.` }));
+    .sort((a, b) => (a.shown ?? 0) - (b.shown ?? 0) || b.attempted - a.attempted || a.label.localeCompare(b.label))
+    .map((t) => ({
+      ...t,
+      recommendation: t.notAttempted
+        ? `You skipped every question on ${t.label}. Start with the basics, then try a few easy questions.`
+        : `Revise ${t.label} concepts and practise more questions from this topic.`,
+    }));
 }
 
 // ─── The teacher's results ─────────────────────────────────────────────────
@@ -296,7 +315,7 @@ export function buildResults(
   const percentages = rankings.map((r) => r.percentage).filter((p): p is number => p !== null);
   const scores = rankings.map((r) => r.score);
   const stats = questionStats(test, used);
-  const topics = topicPerformance(test, used, MIN_TOPIC_ANSWERS_BATCH);
+  const topics = topicPerformance(test, used, RULES.testClass);
 
   return {
     summary: {
@@ -374,7 +393,7 @@ export async function studentResultOf(test: TestRoomDoc, studentId: string) {
 
   const m = measuresOf(test, attempt);
   const answers = answersByIndex(attempt);
-  const topics = topicPerformance(test, [attempt], MIN_TOPIC_ANSWERS_STUDENT);
+  const topics = topicPerformance(test, [attempt], RULES.test);
   return {
     student: { id: String(attempt.studentId), name: student?.name ?? "Former student" },
     state: stateOf(test, attempt),
@@ -421,7 +440,7 @@ export async function studentResultOf(test: TestRoomDoc, studentId: string) {
 export async function ownAnalytics(test: TestRoomDoc, attempt: AttemptRow & { tuitionId: Types.ObjectId }) {
   const scores = await TestAttempt.find({ testId: test._id, tuitionId: attempt.tuitionId, submittedAt: { $ne: null } }).select("score").lean<{ score: number }[]>();
   const m = measuresOf(test, attempt);
-  const topics = topicPerformance(test, [attempt], MIN_TOPIC_ANSWERS_STUDENT);
+  const topics = topicPerformance(test, [attempt], RULES.test);
   return {
     rank: rankOf(m.score, scores.map((s) => s.score)),
     ranked: scores.length,
