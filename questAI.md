@@ -400,8 +400,8 @@ What A6 must show:
 ### Stage B: the server (KVM 4, as in `docs/redis-bullmq/DEPLOY.md`)
 | # | Step | Check |
 |---|---|---|
-| B1 | Choose where Ollama runs: in compose on the KVM 4 (`COMPOSE_PROFILES=mongo,ollama`, `AI_LEARNING_OLLAMA_URL=http://ollama:11434`, `AI_LEARNING_OLLAMA_THREADS=3`), or on its own box over Tailscale (`http://100.x.x.x:11434`, threads empty). Never a public address: the app refuses one. | — |
-| B2 | Pull the model there: `docker compose exec ollama ollama pull qwen3.5:4b-q4_K_M`. | `ollama list` inside the container |
+| B1 | Ollama is not in `docker-compose.yml`: run it on its own machine and set `AI_LEARNING_OLLAMA_URL` to its private address (Tailscale, `http://100.x.x.x:11434`). Never a public address: the app refuses one. | `curl <url>/api/version` from the server |
+| B2 | Pull the model on that machine: `ollama pull qwen3.5:4b-q4_K_M`. | `ollama list` there |
 | B3 | `.env`: `AI_LEARNING_OLLAMA_MODEL=qwen3.5:4b-q4_K_M`, `WORKER_QUEUES=all` (or a list that includes `ai`), `REDIS_PASSWORD` set. Leave `QUEST_AI_*` empty for the defaults (cap 15/day, 60 pre-generated a night at 01:00). | — |
 | B4 | Push both `main` branches, build and deploy the image, `docker compose up -d web worker`. | `/api/health?detail=1`: the worker runs `ai`; `ai` counts are listed |
 | B5 | Measure on the real CPU: `docker compose exec worker npx tsx scripts/quest-ai/eval.mts --limit 3`, then `--count-topics`. Put the numbers into §8. | Median seconds and topics per night known |

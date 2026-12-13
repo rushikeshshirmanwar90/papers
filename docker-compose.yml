@@ -2,26 +2,25 @@
 # Docker Compose Configuration for Quest (Papers) API
 # ============================================================================
 #
-# This file defines 6 services:
+# This file defines 5 services:
 #   1. web          - Next.js API (host port 3010, behind the host's nginx)
 #   2. worker       - background jobs: the same image, run as `node dist/worker.js`
 #   3. redis-cache  - copies of MongoDB data; may evict, never saved to disk
 #   4. redis-queue  - BullMQ jobs; never evicts, saved to disk (AOF)
-#   5. mongo        - MongoDB          } only with COMPOSE_PROFILES=mongo,ollama in .env:
-#   6. ollama       - the AI model     } the all-in-one KVM 4 (API + MongoDB + Ollama)
+#   5. mongo        - MongoDB, only with COMPOSE_PROFILES=mongo in .env
 #
-# Without those profiles MongoDB and Ollama are hosted elsewhere - set
-# MONGODB_URI and AI_LEARNING_OLLAMA_URL to them, as on the KVM 1 today.
+# Without that profile MongoDB is hosted elsewhere: set MONGODB_URI to it.
+# Ollama (the AI model) is never in this file: it runs on its own machine,
+# and AI_LEARNING_OLLAMA_URL points the API and the worker at it.
 #
 # CHANGING SERVER: everything that depends on the server's size (memory
 # limits, Redis sizes, how many jobs at once, when heavy work waits for a
 # live test) is a variable below with a default for the target server
-# (Hostinger KVM 4: 4 vCPU, 16 GB, shared by the API, MongoDB and Ollama).
+# (Hostinger KVM 4: 4 vCPU, 16 GB, shared by the API and MongoDB).
 # infra.env.example lists every one, with the values for the KVM 1.
 #
-# CPU on the shared KVM 4: students' requests and MongoDB come first
-# (cpu_shares 1024), Redis next (512), the worker (256), Ollama last (128) and
-# never more than OLLAMA_CPUS cores, so one core is always left for the API.
+# CPU: students' requests and MongoDB come first (cpu_shares 1024), Redis next
+# (512), the worker last (256).
 #
 # ENVIRONMENT VARIABLES:
 #   This file reads variables from the .env file in the same directory.
@@ -64,7 +63,7 @@ x-app-env: &app-env
   PDF_FIGURE_HOSTS: ${PDF_FIGURE_HOSTS:-}
   AI_LEARNING_OLLAMA_URL: ${AI_LEARNING_OLLAMA_URL:-}
   AI_LEARNING_OLLAMA_MODEL: ${AI_LEARNING_OLLAMA_MODEL:-}
-  # CPU threads per explanation: OLLAMA_CPUS when Ollama runs here (unset: Ollama uses every core it sees).
+  # CPU threads per explanation on the Ollama machine (unset: Ollama uses every core it sees).
   AI_LEARNING_OLLAMA_THREADS: ${AI_LEARNING_OLLAMA_THREADS:-}
   # Redis and the queues (src/lib/infra/config.ts). An empty value keeps the
   # default written in the code.
@@ -99,7 +98,7 @@ x-redis: &redis
   restart: always
   cpu_shares: 512
   healthcheck:
-    test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+    test: [ "CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG" ]
     interval: 10s
     timeout: 3s
     retries: 5
@@ -134,7 +133,7 @@ services:
   # --------------------------------------------------------------------------
   worker:
     image: exponentor/quest:latest
-    command: ["node", "dist/worker.js"]
+    command: [ "node", "dist/worker.js" ]
     environment:
       <<: *app-env
       WORKER_QUEUES: ${WORKER_QUEUES:-all}
@@ -153,7 +152,7 @@ services:
   # --------------------------------------------------------------------------
   redis-cache:
     <<: *redis
-    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory \"$$REDIS_MAXMEMORY\" --maxmemory-policy allkeys-lru --save '' --appendonly no"]
+    command: [ "sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory \"$$REDIS_MAXMEMORY\" --maxmemory-policy allkeys-lru --save '' --appendonly no" ]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
       REDIS_MAXMEMORY: ${REDIS_CACHE_MAXMEMORY:-512mb}
@@ -165,7 +164,7 @@ services:
   # --------------------------------------------------------------------------
   redis-queue:
     <<: *redis
-    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory \"$$REDIS_MAXMEMORY\" --maxmemory-policy noeviction --appendonly yes --appendfsync everysec"]
+    command: [ "sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory \"$$REDIS_MAXMEMORY\" --maxmemory-policy noeviction --appendonly yes --appendfsync everysec" ]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
       REDIS_MAXMEMORY: ${REDIS_QUEUE_MAXMEMORY:-256mb}
@@ -181,9 +180,9 @@ services:
   # MONGO_ROOT_PASSWORD on the first start with an empty volume only.
   # --------------------------------------------------------------------------
   mongo:
-    profiles: ["mongo"]
+    profiles: [ "mongo" ]
     image: mongo:${MONGO_VERSION:-7.0}
-    command: ["mongod", "--wiredTigerCacheSizeGB", "${MONGO_CACHE_GB:-2.5}"]
+    command: [ "mongod", "--wiredTigerCacheSizeGB", "${MONGO_CACHE_GB:-2.5}" ]
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-}
@@ -194,7 +193,7 @@ services:
     cpu_shares: 1024
     mem_limit: ${MONGO_MEM_LIMIT:-4g}
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -202,39 +201,6 @@ services:
     stop_grace_period: 60s
     restart: always
 
-  # --------------------------------------------------------------------------
-  # Ollama on this server (profile "ollama"). The API and worker reach it as
-  #   AI_LEARNING_OLLAMA_URL=http://ollama:11434
-  # It gets the CPU only when the API, MongoDB and the worker leave some
-  # (cpu_shares 128), at most OLLAMA_CPUS cores, and makes one explanation at
-  # a time. Set AI_LEARNING_OLLAMA_THREADS to the same number as OLLAMA_CPUS.
-  # Load the model once: docker compose exec ollama ollama pull <model>
-  # The port is bound to 127.0.0.1; set OLLAMA_BIND to the server's Tailscale
-  # IP to keep running scripts/ncert/explain-batch.mts from the dev machine.
-  # --------------------------------------------------------------------------
-  ollama:
-    profiles: ["ollama"]
-    # Pin to the version you have tested the model with (ollama --version).
-    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
-    environment:
-      OLLAMA_NUM_PARALLEL: 1
-      OLLAMA_MAX_LOADED_MODELS: 1
-      OLLAMA_KEEP_ALIVE: 30m
-    ports:
-      - "${OLLAMA_BIND:-127.0.0.1}:11434:11434"
-    volumes:
-      - ollama-models:/root/.ollama
-    cpus: ${OLLAMA_CPUS:-3}
-    cpu_shares: 128
-    mem_limit: ${OLLAMA_MEM_LIMIT:-6g}
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    restart: always
-
 volumes:
   redis-queue-data:
   mongo-data:
-  ollama-models:
