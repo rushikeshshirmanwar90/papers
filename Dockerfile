@@ -59,7 +59,7 @@ RUN npm run build:worker
 # Stage 3: Run Next.js application
 # ============================================
 
-FROM node:${NODE_VERSION} AS runner
+FROM node:${NODE_VERSION} AS app
 
 # Set working directory
 WORKDIR /app
@@ -107,3 +107,31 @@ EXPOSE 3000
 
 # Start Next.js standalone server
 CMD ["node", "server.js"]
+
+# ============================================
+# Stage 4 (optional): everything in one container
+# ============================================
+# The API, the worker and both Redis servers together, for a server without
+# docker compose:
+#   docker build --target all-in-one -t exponentor/quest:all-in-one .
+#   docker run -d --restart always -p 3010:3000 --env-file .env \
+#     -v quest-redis-queue:/data/redis-queue exponentor/quest:all-in-one
+# Don't use this image with docker-compose.yml (it already runs Redis and the
+# worker as their own containers).
+FROM app AS all-in-one
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends redis-server \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /data/redis-queue && chown -R node:node /data
+COPY --chown=node:node scripts/docker/all-in-one.sh /usr/local/bin/all-in-one
+ENV REDIS_CACHE_URL=redis://127.0.0.1:6379
+ENV REDIS_QUEUE_URL=redis://127.0.0.1:6380
+VOLUME /data/redis-queue
+USER node
+CMD ["/usr/local/bin/all-in-one"]
+
+# ============================================
+# Default image (docker build . / docker-compose.yml): the API alone
+# ============================================
+FROM app AS runner

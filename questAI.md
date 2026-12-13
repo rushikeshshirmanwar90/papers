@@ -369,7 +369,7 @@ code change; everything is `.env`, services and checks.
 |---|---|
 | `papers/.env` | `AI_LEARNING_OLLAMA_URL` = this Mac (`127.0.0.1:11434`), model `qwen3.5:4b-q4_K_M` |
 | Ollama on this Mac | **not installed**, so every explanation answers "not available" |
-| Redis | In the code since the redis-bullmq merge (cache + queue, two servers in `docker-compose.yml`). On this Mac: the same two from `docker-compose.dev.yml` (cache `127.0.0.1:6379`, queue `127.0.0.1:6380`), set in `.env` as `REDIS_CACHE_URL` / `REDIS_QUEUE_URL` |
+| Redis | In the code since the redis-bullmq merge (cache + queue, two servers in `docker-compose.yml`). On this Mac: the same two from `docker-compose.dev.yml` (cache `127.0.0.1:6381`, queue `127.0.0.1:6380`), set in `.env` as `REDIS_CACHE_URL` / `REDIS_QUEUE_URL` |
 | Server | AI not configured; `TEST_RESULTS_PUSH` off |
 
 Without a model the app still works: topics are classified and the bank's worked solutions
