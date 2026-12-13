@@ -2,25 +2,24 @@
 # Docker Compose Configuration for Quest (Papers) API
 # ============================================================================
 #
-# This file defines 5 services:
+# This file defines 4 services:
 #   1. web          - Next.js API (host port 3010, behind the host's nginx)
 #   2. worker       - background jobs: the same image, run as `node dist/worker.js`
 #   3. redis-cache  - copies of MongoDB data; may evict, never saved to disk
 #   4. redis-queue  - BullMQ jobs; never evicts, saved to disk (AOF)
-#   5. mongo        - MongoDB, only with COMPOSE_PROFILES=mongo in .env
 #
-# Without that profile MongoDB is hosted elsewhere: set MONGODB_URI to it.
-# Ollama (the AI model) is never in this file: it runs on its own machine,
-# and AI_LEARNING_OLLAMA_URL points the API and the worker at it.
+# MongoDB and Ollama (the AI model) are not in this file: they are deployed
+# separately. MONGODB_URI and AI_LEARNING_OLLAMA_URL point the API and the
+# worker at them.
 #
 # CHANGING SERVER: everything that depends on the server's size (memory
 # limits, Redis sizes, how many jobs at once, when heavy work waits for a
 # live test) is a variable below with a default for the target server
-# (Hostinger KVM 4: 4 vCPU, 16 GB, shared by the API and MongoDB).
+# (Hostinger KVM 4: 4 vCPU, 16 GB).
 # infra.env.example lists every one, with the values for the KVM 1.
 #
-# CPU: students' requests and MongoDB come first (cpu_shares 1024), Redis next
-# (512), the worker last (256).
+# CPU: students' requests come first (cpu_shares 1024), Redis next (512), the
+# worker last (256).
 #
 # ENVIRONMENT VARIABLES:
 #   This file reads variables from the .env file in the same directory.
@@ -172,35 +171,5 @@ services:
     volumes:
       - redis-queue-data:/data
 
-  # --------------------------------------------------------------------------
-  # MongoDB on this server (profile "mongo"). The API reaches it as "mongo":
-  #   MONGODB_URI=mongodb://<user>:<password>@mongo:27017/pcmb?authSource=admin
-  # Its port is bound to 127.0.0.1 only (mongodump, or Compass over an SSH
-  # tunnel); never public. The root user is created from MONGO_ROOT_USER and
-  # MONGO_ROOT_PASSWORD on the first start with an empty volume only.
-  # --------------------------------------------------------------------------
-  mongo:
-    profiles: [ "mongo" ]
-    image: mongo:${MONGO_VERSION:-7.0}
-    command: [ "mongod", "--wiredTigerCacheSizeGB", "${MONGO_CACHE_GB:-2.5}" ]
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-}
-    ports:
-      - "${MONGO_BIND:-127.0.0.1}:27017:27017"
-    volumes:
-      - mongo-data:/data/db
-    cpu_shares: 1024
-    mem_limit: ${MONGO_MEM_LIMIT:-4g}
-    healthcheck:
-      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok" ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    # Time to flush and close cleanly; a killed mongod has to recover on start.
-    stop_grace_period: 60s
-    restart: always
-
 volumes:
   redis-queue-data:
-  mongo-data:
