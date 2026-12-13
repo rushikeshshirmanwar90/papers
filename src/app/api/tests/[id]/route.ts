@@ -9,6 +9,7 @@ import { attemptOut, currentAttempt, finalizeExpired, questionsFor, resultsRelea
 import { maxScoreOf, mustEdit, readDuration, readMarking, readQuestions, readWhen, resolveSchedule, statusOf, testFor, testSummaries } from "@/lib/tests";
 import { ownAnalytics } from "@/lib/test-results";
 import { scheduleTest, testCancelled, testEnded } from "@/lib/test-jobs";
+import { scheduleBriefs } from "@/lib/topic-briefs";
 import TestAttempt from "@/models/TestAttempt";
 import User from "@/models/User";
 
@@ -130,6 +131,7 @@ export const PATCH = route<Ctx>(async (req, { params }) => {
     return fresh;
   });
   await scheduleTest(edited);
+  await scheduleBriefs(edited);
   return { test: (await testSummaries([edited]))[0], maxScore: maxScoreOf(edited) };
 });
 

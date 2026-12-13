@@ -388,6 +388,19 @@ describe("topics", () => {
     assert.equal(mixed.find((t: any) => t.topic === "T")!.level, "average");
   });
 
+  test("topic help: a weak topic's missed questions, class and overall record; topics skipped entirely are listed apart", () => {
+    const { topicPerformance, topicHelp } = m.results;
+    const q = (chapter: string, topic: string, standard = "11th") => ({ subject: "Physics", standard, chapter, topic, correctAnswer: "A", answerType: "MCQ" });
+    const test = { questions: [q("C", "T"), q("C", "T"), q("C", "T"), q("D", "U", "12th"), q("D", "U", "12th"), q("", ""), q("E", "V")], marksPerQuestion: 4, negativeMarks: 1 } as never;
+    // T: two wrong, one skipped (0% of 2 answered: weak). U: both skipped. Unclassified: skipped but never listed. V: right.
+    const attempt = { studentId: "x", answers: [{ index: 0, selected: "B", correct: false }, { index: 1, selected: "C", correct: false }, { index: 6, selected: "A", correct: true }] } as never;
+    const topics = topicPerformance(test, [attempt], 2);
+    const stats = [{ subject: "Physics", chapter: "c", topic: "t", answered: 10, correct: 6, accuracy: 60, level: "average" }];
+    const help = topicHelp(test, attempt, topics, stats as never);
+    assert.deepEqual(help.weak.map((t: any) => [t.label, t.standard, t.wrong, t.skipped, t.overall]), [["T", "11th", [0, 1], [2], { answered: 10, correct: 6, accuracy: 60, level: "average" }]]);
+    assert.deepEqual(help.skipped.map((t: any) => [t.label, t.standard, t.wrong, t.skipped, t.overall]), [["U", "12th", [], [3, 4], null]]);
+  });
+
   test("marks use the test's own positive and negative marking", () => {
     const test = { questions: [{ subject: "Physics", chapter: "C", topic: "T", correctAnswer: "A", answerType: "MCQ" }, { subject: "Physics", chapter: "C", topic: "T", correctAnswer: "A", answerType: "MCQ" }], marksPerQuestion: 2, negativeMarks: 0.5 } as never;
     const [t] = m.results.topicPerformance(test, [{ answers: [{ index: 0, selected: "A", correct: true }, { index: 1, selected: "B", correct: false }] } as never], 2);
@@ -445,6 +458,8 @@ describe("the student's own result", () => {
     assert.equal(body.attempt.result.score, 11);
     assert.equal(body.attempt.answers.find((a: any) => a.index === 3).correct, false);
     assert.ok(body.questions.every((q: any) => "correctAnswer" in q));
+    // Topic help comes with it; the overall record counts this released test.
+    assert.ok(Array.isArray(body.analytics.help.weak) && Array.isArray(body.analytics.help.skipped));
     const text = JSON.stringify(body);
     for (const other of ["s1", "s3", "s6", "s7"]) assert.ok(!text.includes(ids[other]) && !text.includes(names[other]), `leaks ${other}`);
     assert.ok(!("rankings" in body) && !("results" in body));
@@ -473,6 +488,70 @@ describe("the student's own result", () => {
     assert.equal((await own(id, "s1")).analytics, null);
     await json(await m.testRoute.PATCH(req("PATCH", `/api/tests/${id}`, "teacher", { closeNow: true }), { params: { id } }), 200);
     assert.equal((await own(id, "s1")).analytics.rank, 1);
+  });
+});
+
+describe("topic notes (AI): who may review, change and report them", () => {
+  const routes = async () => ({
+    list: await import("@/app/api/tests/[id]/briefs/route"),
+    change: await import("@/app/api/tests/[id]/briefs/[briefId]/route"),
+    report: await import("@/app/api/tests/[id]/briefs/[briefId]/report/route"),
+    TopicBrief: (await import("@/models/TopicBrief")).default,
+  });
+  const brief = (TopicBrief: any, _id: string, testIds: string[]) =>
+    TopicBrief.create({ _id, testIds, subject: "Physics", chapter: "C", topic: "T", questions: [], status: "ready", brief: { concepts: ["c"], formulas: [], traps: [], notes: [] }, model: "test-model", promptVersion: 1 });
+
+  test("the test's teachers and tuition list them; students and other teachers can't", async () => {
+    const r = await routes();
+    const id = await standardTest();
+    process.env.AI_LEARNING_OLLAMA_MODEL = "test-model";
+    try {
+      const list = (who: string) => r.list.GET(req("GET", `/api/tests/${id}/briefs`, who), { params: { id } });
+      const mine = await json(await list("teacher"), 200);
+      assert.equal(mine.available, true);
+      assert.equal(mine.canEdit, true);
+      assert.ok(mine.topics.length > 0);
+      await json(await list("admin"), 200);
+      await json(await list("s1"), 403);
+      for (const who of ["outsider", "strange"]) assert.equal((await list(who)).status, 404, who);
+    } finally {
+      delete process.env.AI_LEARNING_OLLAMA_MODEL;
+    }
+  });
+
+  test("only whoever can edit the test hides or shows a brief, and only one made for that test", async () => {
+    const r = await routes();
+    const id = await standardTest();
+    const other = await standardTest();
+    await brief(r.TopicBrief, `brief-${id}`, [id]);
+    await brief(r.TopicBrief, `brief-${other}`, [other]);
+    const change = (who: string, briefId: string, action: string) => r.change.POST(req("POST", `/api/tests/${id}/briefs/${briefId}`, who, { action }), { params: { id, briefId } });
+    await json(await change("teacher", `brief-${id}`, "hide"), 200);
+    assert.deepEqual((await r.TopicBrief.findById(`brief-${id}`).lean<any>()).hiddenFor.map(String), [id]);
+    await json(await change("teacher", `brief-${other}`, "hide"), 404);
+    await json(await change("s1", `brief-${id}`, "show"), 403);
+    assert.equal((await change("outsider", `brief-${id}`, "show")).status, 404);
+    await json(await change("teacher", `brief-${id}`, "show"), 200);
+  });
+
+  test("a student reports only a brief of a test they submitted, once its results are out", async () => {
+    const r = await routes();
+    const id = await standardTest();
+    await results(id); // releases
+    await brief(r.TopicBrief, `report-${id}`, [id]);
+    const report = (who: string, briefId = `report-${id}`) => r.report.POST(req("POST", `/api/tests/${id}/briefs/${briefId}/report`, who), { params: { id, briefId } });
+    await json(await report("s1"), 200);
+    await json(await report("s1"), 200); // counted once
+    await json(await report("s6"), 404); // never started
+    await json(await report("s1", "not-a-brief"), 404);
+    await json(await report("teacher"), 403);
+    const doc = await r.TopicBrief.findById(`report-${id}`).lean<any>();
+    assert.deepEqual(doc.reports.map((x: any) => String(x.studentId)), [ids.s1]);
+
+    const open = await room({ closesAt: new Date(Date.now() + HOUR) });
+    await attempt(open, "s1", { 0: "A" });
+    await brief(r.TopicBrief, `open-${open}`, [open]);
+    await json(await r.report.POST(req("POST", `/api/tests/${open}/briefs/open-${open}/report`, "s1"), { params: { id: open, briefId: `open-${open}` } }), 404);
   });
 });
 

@@ -3,6 +3,7 @@ import { HttpError } from '@/lib/http';
 import { explanationId, findExplanation, saveExplanation } from './explanation-store';
 import { SOURCE_UNAVAILABLE, type TextbookContext, type TextbookSource } from './textbook-context';
 import { FORMAT, TEMPLATE, parseExplanation, plainVersion, type Section } from './explanation-format';
+import { GENERATION_TIMEOUT_MS, KEEP_ALIVE, endpoint, isPrivateHost, threads } from './ollama';
 
 // On-demand study help from a local Ollama model. The mobile app only calls the
 // authenticated backend. No model is downloaded or guessed: generation stays off
@@ -13,18 +14,13 @@ export const EXPLAIN_NOTICE = 'AI-generated explanation based on the textbook se
 // A topic with no confirmed textbook section still gets an explanation, and is told plainly what it is.
 export const GENERAL_NOTICE = 'AI-generated general explanation. This topic is not linked to a textbook section yet, so it is not based on your NCERT book and may contain mistakes. Check it with your textbook or teacher.';
 
-const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 const LIMIT = 6, WINDOW_MS = 60_000, MAX_CHARS = 4000;
 // A 4B model on CPU produces only a few tokens a second, so replies stay short enough to finish
 // within the generation timeout even after a long prompt. Markdown sections, LaTeX and the
 // symbols under each formula need more room than plain prose; Go deeper has the most sections.
 const TOKENS: Record<ExplainMode, number> = { simpler: 460, example: 420, detailed: 560 };
 export const PROMPT_VERSION = 12; // grounding and source changes invalidate old replies (11: structured Markdown sections, 12: bold key words)
-// On a CPU-only machine reading the prompt alone can take two minutes or more, and
-// its speed varies with load: the limit catches a stuck model, not a slow one.
-const GENERATION_TIMEOUT_MS = 300_000, CACHE_MS = 30 * 60_000, CACHE_MAX = 200;
-// Keeps the model loaded between requests; reloading it takes as long as an answer.
-const KEEP_ALIVE = '30m';
+const CACHE_MS = 30 * 60_000, CACHE_MAX = 200;
 const recent = new Map<string, number[]>();
 // Content depends on source fingerprint, curriculum, level and mode, never student data.
 const cache = new Map<string, { at: number; value: Generated }>();
@@ -95,30 +91,7 @@ export function buildPrompt(area: Topic, mode: ExplainMode, context: TextbookCon
   ].join('\n');
 }
 
-// The model may run on this machine or on our own server over a private network (LAN or a Tailscale
-// 100.64.0.0/10 address), never on a public host, so prompts stay inside infrastructure we control.
-export function isPrivateHost(hostname: string) {
-  if (LOOPBACK.has(hostname)) return true;
-  const v4 = hostname.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/)?.slice(1).map(Number);
-  if (v4) {
-    const [a, b] = v4;
-    return v4.every(n => n <= 255) && (a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127));
-  }
-  if (/^\[f[cd][0-9a-f]{0,2}:/i.test(hostname)) return true; // IPv6 unique local (fc00::/7), Tailscale's included
-  // A one-word name such as "ollama" is a Docker Compose service on this machine: no public DNS name has no dot.
-  return /^[a-z](?:[a-z0-9-]*[a-z0-9])?$/i.test(hostname);
-}
-// CPU threads per generation. Unset, Ollama uses every core it sees, which on a box shared with the
-// API (and inside a CPU-capped container) is too many: set it to the cores Ollama may have.
-function threads() {
-  const n = Number(process.env.AI_LEARNING_OLLAMA_THREADS);
-  return Number.isInteger(n) && n > 0 ? { num_thread: n } : {};
-}
-function endpoint() {
-  const url = new URL(process.env.AI_LEARNING_OLLAMA_URL || 'http://127.0.0.1:11434');
-  if (!isPrivateHost(url.hostname) || !['http:', 'https:'].includes(url.protocol)) throw new HttpError(503, 'Study explanations are not available right now.');
-  return url;
-}
+export { isPrivateHost };
 function throttle(key: string, now = Date.now()) {
   const hits = (recent.get(key) || []).filter(t => now - t < WINDOW_MS);
   if (hits.length >= LIMIT) throw new HttpError(429, 'Please wait a minute before asking for another explanation.');

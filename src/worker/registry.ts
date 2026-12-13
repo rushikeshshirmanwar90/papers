@@ -6,6 +6,7 @@ import { MAIL_HANDLERS } from "@/lib/mail-jobs";
 import { PUSH_HANDLERS } from "@/lib/push";
 import { XP_HANDLERS } from "@/lib/engagement/rules";
 import { TEST_HANDLERS } from "@/lib/test-jobs";
+import { AI_HANDLERS } from "@/lib/topic-briefs";
 
 // What the worker does for each job: one handler per job name, per queue. A
 // step that adds a job adds its data type in lib/infra/queues.ts (JobData)
@@ -23,7 +24,7 @@ export const HANDLERS: Handlers = {
   push: PUSH_HANDLERS,
   xp: XP_HANDLERS,
   tests: TEST_HANDLERS,
-  ai: {},
+  ai: AI_HANDLERS,
   pdf: {},
 };
 

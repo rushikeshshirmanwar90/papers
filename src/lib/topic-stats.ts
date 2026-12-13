@@ -57,11 +57,13 @@ function add(tally: Tally, bankSubject: string, chapter: string, topic: string, 
 /**
  * Each student's accuracy per topic. With testIds, only those tests count
  * (and no practice), e.g. for one test's analysis. `decisions` shares the
- * request's release decisions (see releasedOnly).
+ * request's release decisions (see releasedOnly). With markedOnly, only tests
+ * already marked released count, so the read writes nothing (deciding a
+ * release can lock and mark the room).
  */
 export async function topicStatsByStudent(
   studentIds: Types.ObjectId[],
-  { testIds, includePractice = true, decisions }: { testIds?: Types.ObjectId[]; includePractice?: boolean; decisions?: Map<string, Promise<boolean>> } = {}
+  { testIds, includePractice = true, decisions, markedOnly = false }: { testIds?: Types.ObjectId[]; includePractice?: boolean; decisions?: Map<string, Promise<boolean>>; markedOnly?: boolean } = {}
 ): Promise<Map<string, TopicStat[]>> {
   const attempts = await TestAttempt.find({
     studentId: { $in: studentIds },
@@ -71,9 +73,10 @@ export async function topicStatsByStudent(
     .select("studentId testId answers")
     .lean<{ studentId: Types.ObjectId; testId: Types.ObjectId; answers: { index: number; correct: boolean | null }[] }[]>();
 
-  const tests = await releasedOnly(await TestRoom.find({ closesAt: { $lte: new Date() }, _id: { $in: [...new Set(attempts.map((a) => String(a.testId)))] } })
+  const rooms = await TestRoom.find({ closesAt: { $lte: new Date() }, _id: { $in: [...new Set(attempts.map((a) => String(a.testId)))] }, ...(markedOnly ? { resultsReleasedAt: { $ne: null } } : {}) })
     .select("questions.subject questions.chapter questions.topic resultsReleasedAt")
-    .lean<{ _id: Types.ObjectId; questions: { subject: string; chapter: string; topic: string }[]; resultsReleasedAt?: Date | null }[]>(), decisions);
+    .lean<{ _id: Types.ObjectId; questions: { subject: string; chapter: string; topic: string }[]; resultsReleasedAt?: Date | null }[]>();
+  const tests = markedOnly ? rooms : await releasedOnly(rooms, decisions);
   const questionsOf = new Map(tests.map((t) => [String(t._id), t.questions]));
 
   const tallies = new Map<string, Tally>();
@@ -134,6 +137,16 @@ export function combine(lists: TopicStat[][]): TopicStat[] {
     tally.set(key, entry);
   }
   return [...tally.values()].map((t) => finish(t.subject, t.chapter, t.topic, t.answered, t.correct));
+}
+
+/** The topic group a question belongs to: school subject, chapter and topic, ignoring case. A question with neither chapter nor topic is "unclassified". */
+export function topicGroupOf(q: { subject?: string; chapter?: string; topic?: string }) {
+  const chapter = (q.chapter ?? "").trim();
+  const topic = (q.topic ?? "").trim();
+  const classified = !!(chapter || topic);
+  const subject = classified ? schoolSubjectOf((q.subject ?? "").trim()) : "";
+  const key = classified ? `${subject}|${chapter.toLowerCase()}|${topic.toLowerCase()}` : "unclassified";
+  return { key, subject, chapter, topic, classified };
 }
 
 /** Bank subjects (Botany, Zoology) under the school subject the app shows. */

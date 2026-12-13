@@ -3,7 +3,8 @@ import { HttpError, notFound } from "@/lib/http";
 import { finalizeExpired } from "@/lib/attempts";
 import { monitorTest, stateOf, type MonitorRow, type MonitorState } from "@/lib/test-monitor";
 import { maxScoreOf } from "@/lib/tests";
-import { STRONG_FROM, WEAK_BELOW, schoolSubjectOf } from "@/lib/topic-stats";
+import { STRONG_FROM, WEAK_BELOW, topicGroupOf, topicStatsByStudent, type TopicStat } from "@/lib/topic-stats";
+import { briefsFor, type BriefView } from "@/lib/topic-briefs";
 import TestAttempt from "@/models/TestAttempt";
 import type { TestRoomDoc } from "@/models/TestRoom";
 import User from "@/models/User";
@@ -224,11 +225,7 @@ export function topicPerformance(test: TestForResults, attempts: AttemptRow[], m
   const maps = attempts.map(answersByIndex);
   const groups = new Map<string, TopicRow & { seen: Set<number> }>();
   test.questions.forEach((q, index) => {
-    const chapter = (q.chapter ?? "").trim();
-    const topic = (q.topic ?? "").trim();
-    const classified = !!(chapter || topic);
-    const subject = classified ? schoolSubjectOf((q.subject ?? "").trim()) : "";
-    const key = classified ? `${subject}|${chapter.toLowerCase()}|${topic.toLowerCase()}` : "unclassified";
+    const { key, subject, chapter, topic, classified } = topicGroupOf(q);
     let g = groups.get(key);
     if (!g) {
       g = { subject, chapter, topic, label: topic || chapter || "Unclassified", classified, questions: 0, questionsAnswered: 0, possible: 0, attempted: 0, correct: 0, incorrect: 0, unanswered: 0, accuracy: null, marks: 0, maxMarks: 0, level: "not-enough", seen: new Set() };
@@ -270,6 +267,60 @@ export function weakTopics(topics: TopicRow[]) {
     .filter((t) => t.classified && t.level === "weak")
     .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0) || b.attempted - a.attempted || a.label.localeCompare(b.label))
     .map((t) => ({ ...t, recommendation: `Revise ${t.label} concepts and practise more questions from this topic.` }));
+}
+
+/** A topic one student should go back to after a test: its questions they missed and their record on it overall. */
+export interface TopicHelp {
+  subject: string;
+  /** The class of the topic's questions ("11th", "12th"), or "" when they don't say. */
+  standard: string;
+  chapter: string;
+  topic: string;
+  label: string;
+  /** Indexes of the topic's questions in this test that they got wrong, and that they left unanswered. */
+  wrong: number[];
+  skipped: number[];
+  /** Every released test and practice answer they have given on the topic, this test included; null when there are none. */
+  overall: Pick<TopicStat, "answered" | "correct" | "accuracy" | "level"> | null;
+  /** The topic's AI brief (lib/topic-briefs.ts); null when it has none (no usable question, no model, or it failed). */
+  brief: BriefView | null;
+}
+
+/**
+ * The student's weak topics (in weakTopics order) and the topics whose every question they left unanswered.
+ * Skipped answers don't count towards accuracy, so a topic skipped entirely is never weak and is listed apart.
+ * `stats` is the student's own topic record (topicStatsByStudent); `briefs` the test's briefs (briefsFor). Pure.
+ */
+export function topicHelp(test: TestForResults, attempt: AttemptRow, topics: TopicRow[], stats: TopicStat[], briefs: Map<string, BriefView> = new Map()): { weak: TopicHelp[]; skipped: TopicHelp[] } {
+  const answers = answersByIndex(attempt);
+  const groups = new Map<string, { standard: string; questions: number; wrong: number[]; skipped: number[] }>();
+  test.questions.forEach((q, index) => {
+    const { key, classified } = topicGroupOf(q);
+    if (!classified) return;
+    const g = groups.get(key) ?? { standard: "", questions: 0, wrong: [], skipped: [] };
+    g.standard ||= (q.standard ?? "").trim();
+    g.questions++;
+    const status = statusOfAnswer(answers.get(index));
+    if (status === "incorrect") g.wrong.push(index);
+    else if (status === "unanswered") g.skipped.push(index);
+    groups.set(key, g);
+  });
+  const record = new Map(stats.map((s) => [`${s.subject}|${s.chapter.toLowerCase()}|${s.topic.toLowerCase()}`, s]));
+  const help = (t: TopicRow): TopicHelp => {
+    const key = topicGroupOf(t).key;
+    const g = groups.get(key)!;
+    const r = record.get(key);
+    return {
+      subject: t.subject, standard: g.standard, chapter: t.chapter, topic: t.topic, label: t.label, wrong: g.wrong, skipped: g.skipped,
+      overall: r ? { answered: r.answered, correct: r.correct, accuracy: r.accuracy, level: r.level } : null,
+      brief: briefs.get(key) ?? null,
+    };
+  };
+  const allSkipped = (t: TopicRow) => {
+    const g = t.classified ? groups.get(topicGroupOf(t).key) : undefined;
+    return !!g && g.skipped.length === g.questions;
+  };
+  return { weak: weakTopics(topics).map(help), skipped: topics.filter(allSkipped).map(help) };
 }
 
 // ─── The teacher's results ─────────────────────────────────────────────────
@@ -353,12 +404,18 @@ export async function resultsOf(test: TestRoomDoc) {
       if (state === "violation") counts.violations++;
       return { student: { id: String(a.studentId), name: nameOf.get(String(a.studentId)) ?? "Former student" }, state, answered: 0, total: test.questions.length, startedAt: a.startedAt, submittedAt: a.submittedAt, remainingSeconds: null };
     });
-    const built = buildResults(test, { counts, students: [...monitor.students, ...rows] }, attempts);
+    const built = withBriefs(buildResults(test, { counts, students: [...monitor.students, ...rows] }, attempts), await briefsFor(test, { teacher: true }));
     return { status: monitor.status, ...built, summary: { ...built.summary, former: rows.length } };
   }
-  const built = buildResults(test, monitor, attempts);
+  const built = withBriefs(buildResults(test, monitor, attempts), await briefsFor(test, { teacher: true }));
   return { status: monitor.status, ...built, summary: { ...built.summary, former: 0 } };
 }
+
+/** The batch's weak topics with their briefs, for the teacher to read (and, later, review). */
+const withBriefs = <R extends { weakTopics: TopicRow[] }>(built: R, briefs: Map<string, BriefView>) => ({
+  ...built,
+  weakTopics: built.weakTopics.map((t) => ({ ...t, brief: briefs.get(topicGroupOf(t).key) ?? null })),
+});
 
 /** One student's attempt in full, for a teacher: the headline figures, rank and every question with the answer given. */
 export async function studentResultOf(test: TestRoomDoc, studentId: string) {
@@ -419,7 +476,13 @@ export async function studentResultOf(test: TestRoomDoc, studentId: string) {
  * the requester's; nothing about any other student is returned, only how many were ranked.
  */
 export async function ownAnalytics(test: TestRoomDoc, attempt: AttemptRow & { tuitionId: Types.ObjectId }) {
-  const scores = await TestAttempt.find({ testId: test._id, tuitionId: attempt.tuitionId, submittedAt: { $ne: null } }).select("score").lean<{ score: number }[]>();
+  const [scores, stats, briefs] = await Promise.all([
+    TestAttempt.find({ testId: test._id, tuitionId: attempt.tuitionId, submittedAt: { $ne: null } }).select("score").lean<{ score: number }[]>(),
+    // The overall record counts tests already marked released, so reading a result writes nothing.
+    topicStatsByStudent([attempt.studentId], { markedOnly: true }),
+    // Only reached once the results are released (the route checks), like the solutions the briefs come from.
+    briefsFor(test),
+  ]);
   const m = measuresOf(test, attempt);
   const topics = topicPerformance(test, [attempt], MIN_TOPIC_ANSWERS_STUDENT);
   return {
@@ -431,5 +494,6 @@ export async function ownAnalytics(test: TestRoomDoc, attempt: AttemptRow & { tu
     negativeDeducted: m.negativeDeducted,
     topics,
     weakTopics: weakTopics(topics),
+    help: topicHelp(test, attempt, topics, stats.get(String(attempt.studentId)) ?? [], briefs),
   };
 }

@@ -55,7 +55,11 @@ export interface JobData {
     /** Every few minutes: schedules whatever the jobs above missed (Redis lost, a deploy, tests from before). */
     sweep: Record<string, never>;
   };
-  ai: Record<never, never>;
+  /** The local model's work (lib/topic-briefs.ts). Heavy: held while a test is live on a shared server. */
+  ai: {
+    /** Writes the test's missing topic briefs, one per run. */
+    briefs: { testId: string };
+  };
   pdf: Record<never, never>;
 }
 export type JobName<Q extends QueueName> = keyof JobData[Q] & string;
@@ -80,6 +84,8 @@ const QUEUE_JOB_OPTIONS: Partial<Record<QueueName, JobsOptions>> = {
   // A finished job is removed at once so its id is free: the same test can be
   // scheduled again (the sweep re-adds any that is still needed).
   tests: { attempts: 5, backoff: { type: "exponential", delay: 5000 }, removeOnComplete: true, removeOnFail: { age: DAY, count: 1000 } },
+  // 1, 2 min: rides out Ollama restarting or loading the model. Done jobs go at once (their work is in MongoDB).
+  ai: { attempts: 3, backoff: { type: "exponential", delay: 60_000 }, removeOnComplete: true, removeOnFail: { age: DAY, count: 1000 } },
 };
 
 /** Where every queue's keys live in Redis; the worker uses the same. */

@@ -5,6 +5,7 @@ import { badRequest, HttpError, isObjectId, readJson, route, text } from "@/lib/
 import { batchIdsOf } from "@/lib/members";
 import { pushToUsers } from "@/lib/push";
 import { scheduleTest } from "@/lib/test-jobs";
+import { scheduleBriefs } from "@/lib/topic-briefs";
 import { batchForTest } from "@/lib/teaching";
 import { SUBJECTS, programOf, questionBankOf, type SchoolSubject } from "@/lib/school";
 import { questionCountsOf, readDuration, readMarking, readQuestions, readWhen, resolveSchedule, studentRooms, testSummaries } from "@/lib/tests";
@@ -140,8 +141,9 @@ export const POST = route(async (req) => {
     throw error;
   })) as TestRoomDoc;
   if (!created) return { test: (await testSummaries([test]))[0] };
-  // Closes and releases its results on time, in the worker.
+  // Closes and releases its results on time, in the worker; its topic briefs are written there too.
   await scheduleTest(test);
+  await scheduleBriefs(test);
 
   const opensNow = test.opensAt.getTime() <= Date.now() + 60 * 1000;
   await pushToUsers(roster.filter(r => r.allowed).map(r => r.studentId as Types.ObjectId), {
