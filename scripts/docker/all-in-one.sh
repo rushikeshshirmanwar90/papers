@@ -9,6 +9,11 @@
 set -e
 mkdir -p /data/redis-queue
 
+# Always the Redis servers in this container, even if --env-file sets others.
+export REDIS_CACHE_URL=redis://127.0.0.1:6379
+export REDIS_QUEUE_URL=redis://127.0.0.1:6380
+unset REDIS_URL
+
 redis-server --bind 127.0.0.1 --port 6379 --maxmemory "${REDIS_CACHE_MAXMEMORY:-256mb}" \
   --maxmemory-policy allkeys-lru --save '' --appendonly no &
 CACHE=$!

@@ -125,8 +125,6 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /data/redis-queue && chown -R node:node /data
 COPY --chown=node:node scripts/docker/all-in-one.sh /usr/local/bin/all-in-one
-ENV REDIS_CACHE_URL=redis://127.0.0.1:6379
-ENV REDIS_QUEUE_URL=redis://127.0.0.1:6380
 VOLUME /data/redis-queue
 USER node
 CMD ["/usr/local/bin/all-in-one"]
