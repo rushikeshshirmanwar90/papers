@@ -77,6 +77,23 @@ curl -H "X-Admin-Key: <ADMIN_API_KEY>" "http://127.0.0.1:3010/api/health?detail=
 Expect both Redis `ok`, one worker listed, `roundTrip.state: "completed"`. Then watch
 `docker stats` for a day (Redis + worker add ~70 MB at idle).
 
+## Explaining every topic ahead of time (optional)
+
+The `explain-all` service (`src/worker/explain-all.ts`, profile `explain`) explains every
+syllabus topic with the Ollama model and stores it in `ai_topic_explanations`, so a
+student's "Explain" is served at once. It is not started by `docker compose up -d`:
+
+```sh
+docker compose --profile explain run --rm explain-all node dist/explain-all.js --status    # counts only
+docker compose --profile explain run --rm explain-all node dist/explain-all.js --limit 3   # a trial
+docker compose --profile explain up -d explain-all                                        # everything
+docker compose logs -f explain-all                                                        # progress
+```
+
+One topic at a time, simpler → example → detailed; already-stored topics are skipped, so
+stopping and starting again carries on. It waits while the model is down or a test is
+live, and exits by itself when done. `EXPLAIN_ALL_MODES=simpler` in `.env` limits the modes.
+
 ## If something goes wrong
 
 - `CACHE_DISABLED=true` and/or `QUEUES_DISABLED=true` in `.env`, then
