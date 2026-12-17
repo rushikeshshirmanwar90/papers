@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin";
 import { HttpError, isObjectId } from "@/lib/http";
 import { programOf, type Role } from "@/lib/school";
 import { sessionUser, tuitionActive } from "@/lib/session-cache";
+import { TUITION_COOKIE } from "@/lib/tuition-session";
 import Tuition from "@/models/Tuition";
 import User, { type UserDoc } from "@/models/User";
 
@@ -105,16 +106,35 @@ export interface Session extends AccountSession, MemberSession {
 
 type TokenClaims = { sub?: string; v?: unknown; tid?: unknown };
 
+/**
+ * The login token: the app's "Authorization: Bearer …" header, or else the
+ * tuition web console's cookie. The cookie only ever carries a tuition owner's
+ * token, and as the browser sends it on its own, changes made with it must
+ * come from this site.
+ */
 async function verifiedToken(req: NextRequest): Promise<TokenClaims> {
   const header = req.headers.get("authorization") ?? "";
-  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  const bearer = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  const cookie = header ? "" : req.cookies.get(TUITION_COOKIE)?.value ?? "";
+  const token = bearer || cookie;
   if (!token) throw new HttpError(401, "Log in to continue.");
+  let claims: TokenClaims & { role?: unknown };
   try {
-    return (await jwtVerify(token, secretKey(), { algorithms: ["HS256"] })).payload;
+    claims = (await jwtVerify(token, secretKey(), { algorithms: ["HS256"] })).payload;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw new HttpError(401, "Your login has expired. Log in again.");
   }
+  if (!bearer) {
+    if (claims.role !== "tuition") throw new HttpError(401, "Log in to continue.");
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      const origin = req.headers.get("origin");
+      if (!origin || !URL.canParse(origin) || new URL(origin).host !== req.headers.get("host")) {
+        throw new HttpError(403, "That request didn't come from the tuition console.");
+      }
+    }
+  }
+  return claims;
 }
 
 /**

@@ -30,8 +30,10 @@ export async function adminFetch<T>(path: string, init: { method?: string; body?
     cache: "no-store",
   });
   const data = await res.json().catch(() => null);
-  if (res.status === 401 && path !== "/api/admin/session") {
-    window.location.href = `/admin/login?next=${encodeURIComponent(window.location.pathname)}`;
+  if (res.status === 401 && path !== "/api/admin/session" && path !== "/api/tuition/session") {
+    // The same screens run in the admin console and the tuition console: back to the right login.
+    const login = window.location.pathname.startsWith("/tuition") ? "/tuition/login" : "/admin/login";
+    window.location.href = `${login}?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
   }
   if (!res.ok) throw new AdminError(res.status, (data && typeof data.error === "string" && data.error) || `The server couldn't do that (${res.status}).`);
   return data as T;

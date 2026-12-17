@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import {
   Button,
@@ -26,9 +25,11 @@ import {
   timeAgo,
   useAdminData,
 } from "../../../ui";
+import { PersonLink, useConsole } from "../../../console-mode";
 import { ALL_SUBJECTS, errorText, type Subject, type Teacher } from "./shared";
 
 export function TeachersTab({ tuitionId, tuitionName, onChanged }: { tuitionId: string; tuitionName: string; onChanged: () => void }) {
+  const console_ = useConsole();
   const { data, error, loading, reload } = useAdminData<{ teachers: Teacher[] }>("/api/tuition/teachers", tuitionId);
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
@@ -59,7 +60,7 @@ export function TeachersTab({ tuitionId, tuitionName, onChanged }: { tuitionId: 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchBox value={search} onChange={setSearch} placeholder="Search name or email" label="Search teachers" />
         <div className="flex flex-wrap gap-2">
-          <DownloadButton href={`/api/admin/users/export?role=teacher&tuitionId=${tuitionId}`} label="Download CSV" />
+          <DownloadButton href={console_.exportHref("teacher", tuitionId)} label="Download CSV" />
           <Button onClick={() => setAdding(true)}>Add a teacher</Button>
         </div>
       </div>
@@ -75,9 +76,7 @@ export function TeachersTab({ tuitionId, tuitionName, onChanged }: { tuitionId: 
             {list.map((t) => (
               <tr key={t.id} className="hover:bg-omr-paper/60">
                 <Td>
-                  <Link href={`/admin/people/${t.id}`} className="font-semibold hover:text-omr-pink">
-                    {t.name}
-                  </Link>
+                  <PersonLink id={t.id}>{t.name}</PersonLink>
                   <p className="text-xs text-omr-lead">{t.email}</p>
                 </Td>
                 <Td className="whitespace-nowrap">
@@ -109,7 +108,7 @@ export function TeachersTab({ tuitionId, tuitionName, onChanged }: { tuitionId: 
         open={!!resetting}
         name={resetting?.name ?? ""}
         email={resetting?.email ?? ""}
-        endpoint={resetting ? `/api/admin/users/${resetting.id}/password` : ""}
+        endpoint={resetting ? console_.passwordEndpoint("teacher", resetting.id) : ""}
         onClose={() => setResetting(null)}
       />
       <ConfirmDialog

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import {
   Badge,
@@ -28,11 +27,13 @@ import {
   useAdminData,
   useDebounced,
 } from "../../../ui";
+import { PersonLink, useConsole } from "../../../console-mode";
 import { OFFERED, PROGRAM_LABEL, errorText, fits, programLabel, type Batch, type ProgramKey, type Student } from "./shared";
 
 type StatusFilter = "all" | "active" | "invited";
 
 export function StudentsTab({ tuitionId, tuitionName, onChanged }: { tuitionId: string; tuitionName: string; onChanged: () => void }) {
+  const console_ = useConsole();
   const [search, setSearch] = useState("");
   const query = useDebounced(search);
   const [batchFilter, setBatchFilter] = useState("all");
@@ -101,7 +102,7 @@ export function StudentsTab({ tuitionId, tuitionName, onChanged }: { tuitionId: 
         </div>
         <div className="flex flex-wrap gap-2">
           <DownloadButton
-            href={`/api/admin/users/export?role=student&tuitionId=${tuitionId}${batchFilter !== "all" ? `&batchId=${batchFilter}` : ""}${status === "invited" ? "&status=invited" : ""}`}
+            href={console_.exportHref("student", tuitionId, { ...(batchFilter !== "all" ? { batchId: batchFilter } : {}), ...(status === "invited" ? { status: "invited" } : {}) })}
             label="Download CSV"
           />
           <Button onClick={() => setAdding(true)}>Add a student</Button>
@@ -120,9 +121,7 @@ export function StudentsTab({ tuitionId, tuitionName, onChanged }: { tuitionId: 
             {list.map((s) => (
               <tr key={s.id} className="hover:bg-omr-paper/60">
                 <Td>
-                  <Link href={`/admin/people/${s.id}`} className="font-semibold hover:text-omr-pink">
-                    {s.name}
-                  </Link>
+                  <PersonLink id={s.id}>{s.name}</PersonLink>
                   <p className="text-xs text-omr-lead">{s.email}</p>
                 </Td>
                 <Td className="whitespace-nowrap">
@@ -181,7 +180,7 @@ export function StudentsTab({ tuitionId, tuitionName, onChanged }: { tuitionId: 
         open={!!resetting}
         name={resetting?.name ?? ""}
         email={resetting?.email ?? ""}
-        endpoint={resetting ? `/api/admin/users/${resetting.id}/password` : ""}
+        endpoint={resetting ? console_.passwordEndpoint("student", resetting.id) : ""}
         onClose={() => {
           setResetting(null);
           reload();
