@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/admin";
+import { aiStatus } from "@/lib/ai-learning/explain";
 import { route } from "@/lib/http";
 import { cacheStats } from "@/lib/infra/cache";
 import { infra } from "@/lib/infra/config";
@@ -33,12 +34,13 @@ const detailed = route(async (req) => {
   await mongoose.connection.db!.admin().ping();
   const mongo = { ok: true, ms: Math.round(performance.now() - mongoStarted) };
 
-  const [cache, queue, workers, queues, live] = await Promise.all([
+  const [cache, queue, workers, queues, live, ai] = await Promise.all([
     pingRedis(cacheRedis()),
     pingRedis(queueRedis()),
     readPresence(queueRedis()),
     queueCounts(),
     liveLoad(),
+    aiStatus(),
   ]);
 
   let roundTrip: unknown;
@@ -62,6 +64,7 @@ const detailed = route(async (req) => {
         holdHeavyFromStudents: infra.liveTests.pauseAt,
       },
       live,
+      ai,
       workers,
       queues,
       cacheStats,

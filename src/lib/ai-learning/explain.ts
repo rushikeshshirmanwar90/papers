@@ -119,6 +119,20 @@ function endpoint() {
   if (!isPrivateHost(url.hostname) || !['http:', 'https:'].includes(url.protocol)) throw new HttpError(503, 'Study explanations are not available right now.');
   return url;
 }
+/**
+ * Whether the AI is on, for /api/health?detail=1: a model is set, and Ollama answers /api/version within
+ * 2 seconds. Only the model's name is returned, never the address. An address the app would refuse is not called.
+ */
+export async function aiStatus(fetchImpl: typeof fetch = fetch) {
+  const model = process.env.AI_LEARNING_OLLAMA_MODEL || null;
+  if (!model) return { configured: false, model: null, reachable: false };
+  try {
+    const res = await fetchImpl(new URL('/api/version', endpoint()), { signal: AbortSignal.timeout(2000) });
+    return { configured: true, model, reachable: res.ok };
+  } catch {
+    return { configured: true, model, reachable: false };
+  }
+}
 export const resetExplainLimits = () => { resetLimits(); cache.clear(); inflight.clear(); };
 
 // Models may return reasoning in a separate field or inline tags; students only ever see the answer.
