@@ -503,3 +503,47 @@ describe("preparing a test's explanations in the background", () => {
   });
 });
 
+describe("the teacher reads what students read", () => {
+  const cell = JSON.stringify(["unversioned:JEE", "Physics", "11", "Motion in a Plane", "Projectile Motion", ""]);
+  const contentId = "c".repeat(64);
+
+  test("the explanations students were given are listed on the class's topics with how many, open, and can be hidden", async () => {
+    process.env.AI_LEARNING_OLLAMA_MODEL = "teacher-view-model";
+    const db = m.mongoose.connection.db!;
+    const { EXPLANATIONS, recordTopicIndex } = await import("@/lib/ai-learning/explanation-store");
+    const { PROMPT_VERSION } = await import("@/lib/ai-learning/explain");
+    const id = await room();
+    for (const who of ["s1", "s2", "s3"]) await attempt(id, who, { 0: "B", 1: "A", 2: "C", 3: "D" });
+    await m.TestRoom.updateOne({ _id: id }, { $set: { resultsReleasedAt: new Date() } });
+    await m.insights.computeTestInsights(id); // each student's snapshot says which explanation they are given
+    const listed = async (who = "teacher") => (await insights(id, who)).topics.find((t: any) => t.topic === "Projectile Motion").studentExplanations;
+    // Not written yet: listed with how many students wait for it, no text to open.
+    const [waiting, ...rest] = await listed();
+    assert.deepEqual([waiting.level, waiting.mode, waiting.students, waiting.status, rest.length], ["Foundation", "simpler", 3, "on-request", 0]);
+    assert.equal(waiting.contentId, undefined);
+    await db.collection(EXPLANATIONS).insertOne({ _id: contentId as never, value: { mode: "simpler", text: "A ball moves in a curve.", sections: [], notice: "AI", generated: true, grounded: false }, mode: "simpler", level: null, cell, hiddenAt: null });
+    await recordTopicIndex(db, { cell, level: "Foundation", mode: "simpler", model: "teacher-view-model", promptVersion: PROMPT_VERSION, contentId });
+    const [item] = await listed();
+    assert.deepEqual([item.status, item.students, item.contentId, item.jobId], ["ready", 3, contentId, waiting.jobId]);
+    const open = await json(await m.jobsRoute.GET(req("GET", `/api/ai-learning/jobs/${item.jobId}`, "teacher"), { params: { id: item.jobId } }));
+    assert.equal(open.explanation.text, "A ball moves in a curve.");
+    assert.doesNotMatch(JSON.stringify(await listed()), /s1|s2|s3/, "no student is named");
+    await json(await m.hideRoute.POST(req("POST", `/api/ai-learning/content/${contentId}/hide`, "teacher", { kind: "topic" }), { params: { id: contentId } }));
+    assert.equal((await listed())[0].status, "on-request", "hidden: nothing to open");
+    // A student's own view never lists them.
+    assert.doesNotMatch(JSON.stringify((await insights(id, "s1")).topics), /studentExplanations/);
+  });
+
+  test("a teacher can hide 20 explanations a day, then must wait", async () => {
+    const db = m.mongoose.connection.db!;
+    const { EXPLANATIONS } = await import("@/lib/ai-learning/explanation-store");
+    await db.collection(m.quality.HIDDEN_LOG).deleteMany({});
+    const docs = Array.from({ length: 21 }, (_, i) => ({ _id: `${String(i).padStart(2, "0")}${"d".repeat(62)}` as never, value: { mode: "simpler", text: "x", sections: [], notice: "AI", generated: true, grounded: false }, mode: "simpler", level: null, cell: null, hiddenAt: null }));
+    await db.collection(EXPLANATIONS).insertMany(docs);
+    for (const d of docs.slice(0, 20)) await json(await m.hideRoute.POST(req("POST", `/api/ai-learning/content/${d._id}/hide`, "teacher", { kind: "topic" }), { params: { id: String(d._id) } }));
+    const over = await m.hideRoute.POST(req("POST", `/api/ai-learning/content/${docs[20]._id}/hide`, "teacher", { kind: "topic" }), { params: { id: String(docs[20]._id) } });
+    assert.equal(over.status, 429);
+    assert.match((await over.json()).error, /20/);
+    assert.equal((await db.collection(EXPLANATIONS).findOne({ _id: docs[20]._id }))!.hiddenAt, null, "the 21st stays");
+  });
+});

@@ -381,6 +381,40 @@ export async function latestTestFocus(db: Db, studentId: string): Promise<{ test
 
 // ─── The teacher's view ──────────────────────────────────────────────────────
 
+/** One explanation students of a test were given for a topic: how many, and its text once it is written. jobId opens it (GET /api/ai-learning/jobs/<jobId>); contentId is what feedback and Hide name. */
+export interface StudentExplanation {
+  jobId: string;
+  level: string | null;
+  mode: string;
+  /** Students whose study plan for this test points at it. */
+  students: number;
+  status: Availability;
+  contentId?: string;
+}
+
+/** What each student of a test is given to read, from their snapshots (nobody is named), by topic. */
+export async function studentExplanations(db: Db, testId: Types.ObjectId, background: boolean) {
+  const snapshots = await db.collection<{ topics?: { key: string; cell: string | null; level: string; explainLevel: string | null; mode: string }[] }>(INSIGHTS).find({ testId }, { projection: { topics: 1 } }).toArray();
+  const wanted = new Map<string, Map<string, StudentExplanation>>(); // topic → job id → entry
+  for (const snap of snapshots) {
+    for (const t of snap.topics ?? []) {
+      if (!t.cell || !(t.level === "weak" || t.level === "getting-there")) continue; // the topics that get an explanation
+      const jobId = topicJobKey(t.cell, t.explainLevel, t.mode);
+      const entries = wanted.get(t.key) ?? new Map<string, StudentExplanation>();
+      const entry = entries.get(jobId) ?? { jobId, level: t.explainLevel, mode: t.mode, students: 0, status: background ? "preparing" : "on-request" };
+      entry.students += 1;
+      entries.set(jobId, entry);
+      wanted.set(t.key, entries);
+    }
+  }
+  const ready = await readyTopics(db, [...wanted.values()].flatMap((e) => [...e.keys()]));
+  const out = new Map<string, StudentExplanation[]>();
+  for (const [topic, entries] of wanted) {
+    out.set(topic, [...entries.values()].map((e) => (ready.has(e.jobId) ? { ...e, status: "ready" as const, contentId: ready.get(e.jobId) } : e)).sort((x, y) => y.students - x.students));
+  }
+  return out;
+}
+
 /**
  * The class's topics from one test for its teachers: each topic's level for the class, how many
  * students are weak in it, and for weak topics the option counts and the re-teaching notes. No
@@ -399,6 +433,7 @@ export async function classInsights(db: Db, test: TestRoomDoc) {
   const indexesOf = (t: { subject: string; chapter: string; topic: string }) =>
     test.questions.map((q, i) => ({ q, i })).filter(({ q }) => keyOf(schoolSubjectOf((q.subject ?? "").trim()), (q.chapter ?? "").trim(), (q.topic ?? "").trim()) === keyOf(t.subject, t.chapter, t.topic)).map(({ i }) => i);
   const starting = background && (await ensureInsightsJob(db, testId));
+  const explanations = model ? await studentExplanations(db, test._id, background) : new Map<string, StudentExplanation[]>();
   /** Notes not made yet are "preparing" only while their job is on its way, not once it failed or was never queued. */
   const notesStatus = async (t: { subject: string; chapter: string; topic: string }): Promise<Availability> => {
     if (!model) return "off";
@@ -422,6 +457,8 @@ export async function classInsights(db: Db, test: TestRoomDoc) {
       weakStudents: weakCount.get(keyOf(t.subject, t.chapter, t.topic)) ?? 0,
       questions: weak ? questionCounts(test, attempts, indexesOf(t)).map((c, k) => ({ ...c, index: indexesOf(t)[k] })) : [],
       notes: weak ? (notes ? { status: "ready" as const, ...notes } : { status: await notesStatus(t) }) : null,
+      /** What students are given to read on this topic, from their study plans: the teacher opens (and can hide) the same text. */
+      studentExplanations: explanations.get(keyOf(t.subject, t.chapter, t.topic)) ?? [],
     });
   }
   return { testId, title: test.title, students: attempts.length, ai: model ? (background ? "background" : "on-request") : "off", topics: out };

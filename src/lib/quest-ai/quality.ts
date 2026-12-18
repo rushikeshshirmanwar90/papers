@@ -15,6 +15,8 @@ export const HIDDEN_LOG = "ai_hidden_content";
 export const KINDS = ["topic", "question", "teacher"] as const;
 export const REASONS = ["wrong", "confusing", "too-long", "too-basic", "off-topic", "other"] as const;
 type Kind = (typeof KINDS)[number];
+/** Explanations are shared by every tuition, so one Hide changes what all of them read: a person may hide this many a day. */
+export const HIDES_PER_DAY = 20;
 
 const COLLECTION: Record<Kind, string> = { topic: EXPLANATIONS, question: QUESTIONS, teacher: TEACHER_NOTES };
 
@@ -26,6 +28,8 @@ const COLLECTION: Record<Kind, string> = { topic: EXPLANATIONS, question: QUESTI
 export async function hideContent(db: Db, kind: Kind, id: string, by: { userId: string; tuitionId: string; reason: string | null; testId?: string; index?: number }) {
   const doc = await db.collection<{ _id: string; cell?: string | null; level?: string | null; mode?: string; testId?: string; subject?: string; chapter?: string; topic?: string; hiddenAt?: Date | null }>(COLLECTION[kind]).findOne({ _id: id });
   if (!doc) throw new HttpError(404, "This explanation was not found.");
+  const today = await db.collection(HIDDEN_LOG).countDocuments({ userId: by.userId, at: { $gte: new Date(Date.now() - 86_400_000) } });
+  if (today >= HIDES_PER_DAY) throw new HttpError(429, `You can hide ${HIDES_PER_DAY} explanations a day. Hiding one writes a new one for every tuition, so please keep it for the ones that are wrong.`);
   if (kind === "teacher") {
     // Notes belong to one test: only its own tuition may hide them.
     const room = doc.testId && Types.ObjectId.isValid(doc.testId) ? await db.collection("testrooms").findOne({ _id: new Types.ObjectId(doc.testId), tuitionId: new Types.ObjectId(by.tuitionId) }, { projection: { _id: 1 } }) : null;
