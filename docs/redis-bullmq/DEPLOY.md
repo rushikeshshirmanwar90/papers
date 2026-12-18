@@ -20,7 +20,7 @@ and the worker:
 | `worker` | BullMQ worker: mail, push, XP, test close/deadline jobs. Same image, `node dist/worker.js` |
 | `redis-cache` | Redis for short-lived copies (login checks); evicts when full, no disk |
 | `redis-queue` | Redis for BullMQ jobs; never evicts, saved to disk (AOF) |
-| `mongo`, `ollama` | only with `COMPOSE_PROFILES=mongo,ollama` in `.env` (the all-in-one KVM 4) |
+| MongoDB, Ollama | not in `docker-compose.yml`: MongoDB is deployed separately (`MONGODB_URI`) and Ollama runs on its own machine (`AI_LEARNING_OLLAMA_URL`, a private address; never `127.0.0.1` in `.env`, `deploy.sh` refuses it) |
 
 Redis has a password and no host port. BullMQ is an npm library inside the image, not a
 server. Code: `src/lib/infra/` (connections, cache, queues, settings), `src/worker/`.
@@ -101,6 +101,11 @@ live, and exits by itself when done. `EXPLAIN_ALL_MODES=simpler` in `.env` limit
 - Or run the previous image (`exponentor/quest:before-redis`).
 
 ## Moving to the KVM 4 (API + MongoDB + Ollama on one box)
+
+> **Out of date:** `docker-compose.yml` no longer has `mongo` or `ollama` services (MongoDB is deployed
+> separately, Ollama runs on its own machine), so `COMPOSE_PROFILES=mongo,ollama` and the `docker compose
+> up -d mongo ollama` steps below do nothing. Keep `MONGODB_URI` and `AI_LEARNING_OLLAMA_URL` pointing at
+> those two machines. The rest (load test, DNS, nginx) still applies.
 
 The step-by-step runbook is PLAN.md §9.1. In short:
 

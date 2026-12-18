@@ -9,9 +9,11 @@ the server down during live tests.
 student and teacher app in `pcmb-paper`. The `papers` web pages are only the admin console
 and public pages; students and teachers use the app.
 
-**Status (13 Dec 2026).** Phases 0–6 are built and merged into local `main` in both repos
-(not pushed or deployed). The AI itself is not switched on anywhere yet: **§13 lists the
-steps to turn it on**, from this Mac to the server. It extends Phase 7 of `docs/redis-bullmq/PLAN.md` ("AI
+**Status (18 Dec 2026).** Phases 0–6 are built and merged into `main` in both repos, and both
+`main` branches are pushed. Ollama runs on the Hostinger VPS and the deployed app reaches it, so
+there is nothing to install on the Mac: stages A1 and A2 of **§13** become "open the tunnel"
+(`student-plane.md`, Step 0, part G). Whether the server's AI is really on is shown by
+`/api/health?detail=1` (`ai.reachable`). §13 lists the steps to check it, from this Mac to the server. It extends Phase 7 of `docs/redis-bullmq/PLAN.md` ("AI
 explanations, pre-generated first and then queued") and does not replace it: Phase 2 below
 *is* that Phase 7. See **§12 What was built** at the end for what is done, what still needs
 the server, and the decisions taken.
@@ -142,11 +144,14 @@ Strong (2)         Kinematics, Units                     [Go deeper]
 | **Strong** | No automatic explanation. *"Go deeper"* (`detailed` mode) is optional | Harder questions, plus a revision reminder after 3 weeks (the existing `revisionUrgency`) |
 | **Not enough yet** | *"Explain simply"* is available on request | A short diagnostic check (the existing self-assessment flow) |
 
+Practice at the right level (3.2's last column) is built in `student-plane.md`, Steps 1 and 2 (F7).
+
 ### 3.3 After the test
 - **Home → Today's plan.** The companion's roadmap (`buildCompanion`) puts weak topics from
   the latest test first: *"Study now: Projectile motion (from Physics Test 3)"*.
 - **Push notification** when results are out: *"Your results and study plan are ready"*.
   This uses the existing `TEST_RESULTS_PUSH` flag.
+- The Home plan itself (a guide that starts from the whole syllabus) is in `student-plane.md`, Steps 1 and 2.
 - **Progress.** After practice or a re-check, the topic is classified again and the student
   sees it move: *Weak → Getting there*.
 
@@ -354,7 +359,15 @@ no teacher approval step; pre-generation of tested topics first; no hosted model
 - Words: "Average" → "Getting there", "Needs work" → "Weak", "Doing well" → "Strong".
 
 **Still to do:** switch the AI on (§13). Not built: the optional per-tuition "teachers
-approve first" setting (§4, decision 4: off).
+approve first" setting (§4, decision 4: off); the follow-up practice by level of §3.2 and the
+latest test's weak topics on Home (§3.3): both are planned in `student-plane.md`, Steps 1 and 2.
+
+**Fixed on 18 Dec 2026:** a "not helpful" vote counts without a reason; "being prepared" and the
+notification are shown only when true; one refused explanation no longer holds back a student's
+notification; the evaluation and report scripts read `.env` and are in the Docker image; teachers
+can open and hide the question and topic explanations their students read (20 hides a day each);
+tapping a "test" notification opens that test; a hidden explanation's remake keeps its job id, so
+a student who opens it meanwhile waits for the new text; `/api/health?detail=1` shows `ai`.
 
 ---
 
@@ -367,10 +380,14 @@ code change; everything is `.env`, services and checks.
 **Where it stands today (13 Dec 2026)**
 | | Status |
 |---|---|
-| `papers/.env` | `AI_LEARNING_OLLAMA_URL` = this Mac (`127.0.0.1:11434`), model `qwen3.5:4b-q4_K_M` |
-| Ollama on this Mac | **not installed**, so every explanation answers "not available" |
+| `papers/.env` | The **server's** Ollama address and the model name (`qwen3.5:4b-q4_K_M`); `deploy.sh` copies this file to the VPS and refuses `127.0.0.1`/`localhost` there |
+| `papers/.env.local` | The **Mac's** address, `AI_LEARNING_OLLAMA_URL=http://127.0.0.1:11434`, through the tunnel of A1 |
+| Ollama | Runs on the Hostinger VPS. The Mac reaches it through an SSH tunnel, nothing is installed here |
 | Redis | In the code since the redis-bullmq merge (cache + queue, two servers in `docker-compose.yml`). On this Mac: the same two from `docker-compose.dev.yml` (cache `127.0.0.1:6381`, queue `127.0.0.1:6380`), set in `.env` as `REDIS_CACHE_URL` / `REDIS_QUEUE_URL` |
-| Server | AI not configured; `TEST_RESULTS_PUSH` off |
+| Server | Deployed app reaches Ollama; `TEST_RESULTS_PUSH` off. Check `ai.reachable` in `/api/health?detail=1` |
+
+Tests released in the week before the AI is switched on are prepared by themselves once the
+worker runs with a model (the 10-minute sweep); an older one when somebody opens its result.
 
 Without a model the app still works: topics are classified and the bank's worked solutions
 are shown; only the AI text is missing (§9 rule 5).
@@ -378,8 +395,8 @@ are shown; only the AI text is missing (§9 rule 5).
 ### Stage A: on this Mac (about an hour)
 | # | Step | Check |
 |---|---|---|
-| A1 | Install Ollama (`brew install ollama`, or the Mac app from ollama.com) and start it (`ollama serve`, or open the app). | `curl http://127.0.0.1:11434/api/version` answers |
-| A2 | `ollama pull qwen3.5:4b-q4_K_M` (about 3 GB). The name must match `AI_LEARNING_OLLAMA_MODEL` exactly. | `ollama list` shows it |
+| A1 | Open the tunnel to the VPS's Ollama and keep it open: `ssh -N -L 11434:127.0.0.1:11434 root@<vps-ip>` (Ollama directly on the server: `-L 11434:172.17.0.1:11434`). Put `AI_LEARNING_OLLAMA_URL=http://127.0.0.1:11434` in `.env.local` only. | `curl http://127.0.0.1:11434/api/version` answers |
+| A2 | The model is already on the VPS (`ollama list` there). Its name must match `AI_LEARNING_OLLAMA_MODEL` exactly. | The name is listed |
 | A3 | Measure: `npm run quest-ai:eval -- --limit 3` in `papers`. | 3 items written, seconds per generation printed |
 | A4 | Start Docker Desktop, then the two Redis servers: `npm run redis:dev` (`npm run redis:dev:stop` to stop). Never in the app image: the web and worker containers each need to reach the same Redis. | `docker compose -f docker-compose.dev.yml ps` shows both healthy |
 | A5 | Run the backend and the worker on the throwaway database: `npm run dev:local -- --worker`; the app against it (`EXPO_PUBLIC_API_URL=local`). | The worker log lists `ai×1`; the app logs in to the local server |
@@ -400,12 +417,12 @@ What A6 must show:
 ### Stage B: the server (KVM 4, as in `docs/redis-bullmq/DEPLOY.md`)
 | # | Step | Check |
 |---|---|---|
-| B1 | Ollama is not in `docker-compose.yml`: run it on its own machine and set `AI_LEARNING_OLLAMA_URL` to its private address (Tailscale, `http://100.x.x.x:11434`). Never a public address: the app refuses one. | `curl <url>/api/version` from the server |
+| B1 | Ollama is not in `docker-compose.yml`: it runs on the VPS (in Docker: join the network with `docker network connect --alias ollama quest_default <container>`, address `http://ollama:11434`; directly: `http://172.17.0.1:11434`; another VPS: Tailscale). Never a public address: the app refuses one. | `/api/health?detail=1`: `ai.reachable: true` |
 | B2 | Pull the model on that machine: `ollama pull qwen3.5:4b-q4_K_M`. | `ollama list` there |
 | B3 | `.env`: `AI_LEARNING_OLLAMA_MODEL=qwen3.5:4b-q4_K_M`, `WORKER_QUEUES=all` (or a list that includes `ai`), `REDIS_PASSWORD` set. Leave `QUEST_AI_*` empty for the defaults (cap 15/day, 60 pre-generated a night at 01:00). | — |
 | B4 | Push both `main` branches, build and deploy the image, `docker compose up -d web worker`. | `/api/health?detail=1`: the worker runs `ai`; `ai` counts are listed |
-| B5 | Measure on the real CPU: `docker compose exec worker npx tsx scripts/quest-ai/eval.mts --limit 3`, then `--count-topics`. Put the numbers into §8. | Median seconds and topics per night known |
-| B6 | Run the whole evaluation set once and keep its report as the baseline. | Every question "agrees with the key" |
+| B5 | Measure on the real CPU: `docker compose exec worker node dist/quest-ai-eval.mjs --limit 3`, then `--count-topics`. Put the numbers into §8. | Median seconds and topics per night known |
+| B6 | Run the whole evaluation set once (`node dist/quest-ai-eval.mjs`) and keep its report as the baseline: the container prints it, so copy it out. | Every question "agrees with the key" |
 | B7 | If a generation takes over ~3 minutes, lower `QUEST_AI_PREGEN_PER_NIGHT` (or the model size) before going on. | §8 budget still fits |
 
 ### Stage C: the app
@@ -421,13 +438,13 @@ What A6 must show:
 3. Within the hour, open the review as a student and the results as the teacher (A6 list).
 4. If it looks right, set `TEST_RESULTS_PUSH=true` and restart `web worker`: students get
    "Results are out", then "Your study plan is ready" once their explanations exist.
-5. Every week: `npm run quest-ai:report` (helpful %, hidden, worst topics, % of weak topics
+5. Every week: `npm run quest-ai:report`, or on the server `docker compose exec worker node dist/quest-ai-report.mjs` (helpful %, hidden, worst topics, % of weak topics
    ready within an hour; targets in §10).
 
 ### Switches if something goes wrong
 | Problem | Switch |
 |---|---|
-| The AI writes bad text | Teachers hide it; or empty `AI_LEARNING_OLLAMA_MODEL`: AI text stops, classification and worked solutions stay |
+| The AI writes bad text | Teachers hide it (the topic and question explanations students read, and the notes); or empty `AI_LEARNING_OLLAMA_MODEL`: AI text stops, classification and worked solutions stay |
 | The server is slow during tests | Already: `ai` is a heavy queue, held while `LIVE_TEST_PAUSE_AT` (50) students are in a test |
 | Night-time generation is too much | `QUEST_AI_PREGEN=false`, or a lower `QUEST_AI_PREGEN_PER_NIGHT` |
 | Redis or the worker is down | Nothing to do: explanations are written inside the request, as before the queue |
