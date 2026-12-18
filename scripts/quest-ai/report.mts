@@ -2,19 +2,15 @@
 // helpful topic explanations, and how fast weak topics got their explanation after a release.
 //
 //   cd papers
-//   node node_modules/tsx/dist/cli.mjs scripts/quest-ai/report.mts            the last 7 days
-//   node node_modules/tsx/dist/cli.mjs scripts/quest-ai/report.mts --days 30
+//   npm run quest-ai:report                 the last 7 days
+//   npm run quest-ai:report -- --days 30
 //
-// Reads MongoDB only (MONGODB_URI from .env.local); writes nothing.
-import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { parseEnv } from "node:util";
+// On the server: docker compose exec worker node dist/quest-ai-report.mjs
+// Reads MongoDB only (MONGODB_URI from .env.local or .env, env.ts); writes nothing.
+import { loadEnv } from "./env";
 
-const PAPERS = resolve(import.meta.dirname, "..", "..");
-const envFile = join(PAPERS, ".env.local");
-const env = existsSync(envFile) ? (parseEnv(readFileSync(envFile, "utf8")) as Record<string, string>) : {};
-for (const k of ["MONGODB_URI", "MONGODB_DB"]) if (env[k]) process.env[k] ||= env[k];
-if (!process.env.MONGODB_URI) throw new Error("Set MONGODB_URI in .env.local.");
+loadEnv(["MONGODB_URI", "MONGODB_DB"]);
+if (!process.env.MONGODB_URI) throw new Error("Set MONGODB_URI in .env.");
 const days = Number(process.argv[process.argv.indexOf("--days") + 1]) || 7;
 
 const { MongoClient } = await import("mongodb");

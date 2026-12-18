@@ -1,7 +1,7 @@
 import type { Db } from "mongodb";
 import { infra } from "@/lib/infra/config";
 import { hasWorkerFor } from "@/lib/infra/presence";
-import { enqueue, jobInfo, type Enqueued } from "@/lib/infra/queues";
+import { clearFinished, enqueue, jobInfo, type Enqueued } from "@/lib/infra/queues";
 import { queueRedis } from "@/lib/infra/redis";
 import { PROMPT_VERSION } from "@/lib/ai-learning/explain";
 import { EXPLANATIONS, TOPIC_INDEX, topicKey } from "@/lib/ai-learning/explanation-store";
@@ -29,18 +29,24 @@ export async function aiQueueReady() {
   return !!aiModel() && infra.queues.enabled && (await hasWorkerFor(queueRedis(), "ai"));
 }
 
-export function queueTopic(item: { cell: string; level: string | null; mode: string }, priority: number, force = false): Promise<Enqueued> {
+// Callers queue only what isn't stored. A job of the same id that already ended (it failed, or a
+// teacher hid what it made) is kept a day by the queue and would swallow the new one: cleared first.
+// A remake after a hide (force) keeps the same id, so whoever opens it meanwhile waits for that job.
+
+export async function queueTopic(item: { cell: string; level: string | null; mode: string }, priority: number, force = false): Promise<Enqueued> {
   const key = topicJobKey(item.cell, item.level, item.mode);
-  // A forced remake gets its own id: the first job's id is kept a day after it finished.
-  return enqueue("ai", "topic", { ...item, force }, { jobId: force ? `${key}-r${Date.now()}` : key, priority });
+  await clearFinished("ai", key);
+  return enqueue("ai", "topic", { ...item, force }, { jobId: key, priority });
 }
 
-export function queueQuestion(key: string, item: { testId: string; index: number }, priority: number, force = false): Promise<Enqueued> {
-  return enqueue("ai", "question", { ...item, force }, { jobId: force ? `${key}-r${Date.now()}` : key, priority });
+export async function queueQuestion(key: string, item: { testId: string; index: number }, priority: number, force = false): Promise<Enqueued> {
+  await clearFinished("ai", key);
+  return enqueue("ai", "question", { ...item, force }, { jobId: key, priority });
 }
 
-export function queueTeacher(id: string, item: { testId: string; subject: string; chapter: string; topic: string }, force = false): Promise<Enqueued> {
-  return enqueue("ai", "teacher", { ...item, force }, { jobId: force ? `${id}-r${Date.now()}` : id, priority: PRIORITY.teacher });
+export async function queueTeacher(id: string, item: { testId: string; subject: string; chapter: string; topic: string }, force = false): Promise<Enqueued> {
+  await clearFinished("ai", id);
+  return enqueue("ai", "teacher", { ...item, force }, { jobId: id, priority: PRIORITY.teacher });
 }
 
 /** Which topic keys already have a stored explanation, with its content id. */

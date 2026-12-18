@@ -308,6 +308,22 @@ export async function jobInfo(queue: QueueName, id: string): Promise<JobInfo> {
   }
 }
 
+/**
+ * Forgets a finished job (done or failed) so its id can be used again: an id is kept for a while
+ * after the job ends, and adding it again in that time would do nothing. A waiting or running one
+ * is left alone. Never throws.
+ */
+export async function clearFinished(queue: QueueName, id: string) {
+  const target = infra.queues.enabled ? await queueOf(queue) : null;
+  if (!target) return;
+  try {
+    const state = await target.getJobState(id);
+    if (state === "completed" || state === "failed") await target.remove(id);
+  } catch (error) {
+    logRedisError("queue", error);
+  }
+}
+
 /** Moves a waiting job up to `priority` (lower runs sooner), e.g. when a student starts waiting for it. Never throws. */
 export async function promoteJob(queue: QueueName, id: string, priority: number) {
   const target = await queueOf(queue);

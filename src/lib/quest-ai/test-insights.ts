@@ -1,6 +1,7 @@
 import type { Db } from "mongodb";
 import mongoose, { Types } from "mongoose";
 import { outOfSyllabus } from "@/lib/exam-scope";
+import { enqueue, jobInfo } from "@/lib/infra/queues";
 import { pushOnce } from "@/lib/push";
 import { bankNodeId } from "@/lib/syllabus-mapping/build";
 import { schoolSubjectOf, topicStatsByStudent, type TopicStat } from "@/lib/topic-stats";
@@ -25,6 +26,11 @@ import { findTeacherNotes, notesId, type QuestionCounts } from "./teacher-notes"
 
 export const INSIGHTS = "ai_test_insights";
 export const INSIGHT_RUNS = "ai_test_insight_runs";
+
+/** A release older than this is prepared quietly: nobody is notified about a test from weeks ago. */
+const NOTIFY_WITHIN_MS = 7 * 86_400_000;
+/** "Being prepared" is shown for this long after the run at most. */
+const PREPARING_MS = 24 * 3_600_000;
 
 export type ExplainMode = "simpler" | "example" | "detailed";
 export type Action = "study" | "practise" | "go-deeper" | "check";
@@ -141,14 +147,24 @@ export async function studentInsights(db: Db, test: TestRoomDoc, attempt: Attemp
   const ready = model ? await readyTopics(db, keys.filter((k): k is string => !!k)) : new Map<string, string>();
   const wrongKeys = topics.flatMap((t) => t.wrong.map((index) => ({ index, key: model ? questionKey(test.questions[index], model) : "" })));
   const readyQs = model ? await readyQuestions(db, wrongKeys.map((w) => w.key)) : new Set<string>();
-  // Make sure the release's job has run for this test: cheap, and it no-ops once done.
-  if (background) await ensureInsightsJob(db, String(test._id));
+  // Make sure the release's job has prepared this test: cheap, and it no-ops once done.
+  const starting = background && (await ensureInsightsJob(db, String(test._id)));
+  // "Being prepared" only for what really is on its way: what this student's snapshot still waits for, or everything needed while the job is about to run.
+  const snapshot = background
+    ? await db.collection<{ _id: string; pending?: string[]; notify?: boolean; notifiedAt?: Date | null }>(INSIGHTS).findOne({ _id: `${String(test._id)}-${String(attempt.studentId)}` }, { projection: { pending: 1, notify: 1, notifiedAt: 1 } })
+    : null;
+  const pending = new Set(snapshot?.pending ?? []);
+  // A preparation older than a day is over, whatever became of its jobs (they may have failed twice): the student can ask again.
+  const run = background ? await db.collection<{ at?: Date }>(INSIGHT_RUNS).findOne({ _id: String(test._id) as never }, { projection: { at: 1 } }).catch(() => null) : null;
+  const fresh = !!run?.at && Date.now() - new Date(run.at).getTime() < PREPARING_MS;
   const availability = (key: string | null, needed: boolean): Availability =>
-    !model ? "off" : key && ready.has(key) ? "ready" : needed && background ? "preparing" : "on-request";
+    !model ? "off" : key && ready.has(key) ? "ready" : needed && background && (starting || (fresh && !!key && pending.has(key))) ? "preparing" : "on-request";
   return {
     testId: String(test._id),
     title: test.title,
     ai: model ? (background ? "background" : "on-request") : "off",
+    /** They will get "Your study plan is ready": the app promises a notification only then. */
+    willNotify: !starting && !!snapshot?.notify && !snapshot.notifiedAt && pending.size > 0,
     topics: topics.map((t, i) => {
       const needed = !!t.cell && (t.thisTest.level === "weak" || t.thisTest.level === "getting-there");
       return {
@@ -161,12 +177,22 @@ export async function studentInsights(db: Db, test: TestRoomDoc, attempt: Attemp
   };
 }
 
-/** Adds the release's insights job once per test (its id is fixed); the run record stops repeats. */
+type InsightRun = { _id: string; ai?: boolean; queued?: number };
+/**
+ * Whether a test needs its insights job (again). A run made while the AI was off, or with Redis failing,
+ * classified the students but queued nothing: it is done again once the AI can work. Runs from before `ai`
+ * was recorded count as prepared when they queued something.
+ */
+export const needsRun = (run: InsightRun | null | undefined, background: boolean) => !run || (background && !(run.ai ?? (run.queued ?? 0) > 0));
+
+/** Adds the release's insights job (its id is fixed) unless it has prepared this test already. True when it was added. The caller has checked the AI queue is ready. */
 export async function ensureInsightsJob(db: Db, testId: string) {
-  const done = await db.collection(INSIGHT_RUNS).findOne({ _id: testId as never }, { projection: { _id: 1 } }).catch(() => null);
-  if (done) return;
-  const { enqueue } = await import("@/lib/infra/queues");
-  await enqueue("tests", "insights", { testId }, { jobId: `insights-${testId}` });
+  try {
+    if (!needsRun(await db.collection<InsightRun>(INSIGHT_RUNS).findOne({ _id: testId }), true)) return false;
+  } catch {
+    return false;
+  }
+  return (await enqueue("tests", "insights", { testId }, { jobId: `insights-${testId}` })).queued;
 }
 
 // ─── The release job ─────────────────────────────────────────────────────────
@@ -246,20 +272,9 @@ export async function computeTestInsights(testId: string) {
   const readyQ = model ? await readyQuestions(db, [...questionNeeds.keys()]) : new Set<string>();
   const pendingKeys = new Set([...topicNeeds.keys()].filter((k) => !readyT.has(k)).concat([...questionNeeds.keys()].filter((k) => !readyQ.has(k))));
 
-  let queued = 0;
   const background = model ? await aiQueueReady() : false;
-  if (background) {
-    for (const [key, need] of topicNeeds) if (!readyT.has(key)) queued += Number((await queueTopic(need, priorityFor(PRIORITY.testTopic, need.students))).queued);
-    for (const [key, need] of questionNeeds) if (!readyQ.has(key)) queued += Number((await queueQuestion(key, { testId, index: need.index }, priorityFor(PRIORITY.question, need.students))).queued);
-    // The class's weak topics (a class on one test): re-teaching notes for the teachers.
-    for (const t of classWeakTopics(test, attempts)) {
-      const id = notesId(testId, t);
-      if (!(await findTeacherNotes(db, id))) queued += Number((await queueTeacher(id, { testId, subject: t.subject, chapter: t.chapter, topic: t.topic })).queued);
-    }
-  }
-
   const now = new Date();
-  const notify = background && process.env.TEST_RESULTS_PUSH === "true";
+  const notify = background && process.env.TEST_RESULTS_PUSH === "true" && now.getTime() - test.resultsReleasedAt.getTime() < NOTIFY_WITHIN_MS;
   if (perStudent.length) {
     await db.collection(INSIGHTS).bulkWrite(
       perStudent.map((s) => {
@@ -276,10 +291,12 @@ export async function computeTestInsights(testId: string) {
                 topics: s.topics.map(({ key, label, cell, thisTest, overall, explainLevel, mode, wrong }) => ({ key, label, cell, level: thisTest.level, overall: overall.level, explainLevel, mode, wrong })),
                 weakCells: s.topics.filter((t) => t.thisTest.level === "weak" && t.cell).map((t) => t.cell),
                 pending,
+                releasedAt: test.resultsReleasedAt,
                 computedAt: now,
+                // Only a student still waiting for something gets the "study plan is ready" message later.
+                notify: notify && pending.length > 0,
               },
-              // Only a student still waiting for something gets the "study plan is ready" message later.
-              $setOnInsert: { notify: notify && pending.length > 0, notifiedAt: null },
+              $setOnInsert: { notifiedAt: null },
             },
             upsert: true,
           },
@@ -288,7 +305,21 @@ export async function computeTestInsights(testId: string) {
       { ordered: false }
     );
   }
-  await db.collection(INSIGHT_RUNS).updateOne({ _id: testId as never }, { $set: { at: now, students: perStudent.length, queued } }, { upsert: true });
+  // Queued once the snapshots are written, so a piece made at once still finds who waits for it.
+  let queued = 0;
+  let missed = 0; // Redis didn't take it: the sweep runs this again
+  const count = (added: { queued: boolean }) => void (added.queued ? queued++ : missed++);
+  if (background) {
+    for (const [key, need] of topicNeeds) if (!readyT.has(key)) count(await queueTopic(need, priorityFor(PRIORITY.testTopic, need.students)));
+    for (const [key, need] of questionNeeds) if (!readyQ.has(key)) count(await queueQuestion(key, { testId, index: need.index }, priorityFor(PRIORITY.question, need.students)));
+    // The class's weak topics (a class on one test): re-teaching notes for the teachers.
+    for (const t of classWeakTopics(test, attempts)) {
+      const id = notesId(testId, t);
+      if (!(await findTeacherNotes(db, id))) count(await queueTeacher(id, { testId, subject: t.subject, chapter: t.chapter, topic: t.topic }));
+    }
+  }
+
+  await db.collection(INSIGHT_RUNS).updateOne({ _id: testId as never }, { $set: { at: now, students: perStudent.length, queued, ai: background && !missed } }, { upsert: true });
   return { students: perStudent.length, topics: topicNeeds.size, questions: questionNeeds.size, queued };
 }
 
@@ -300,12 +331,23 @@ export function classWeakTopics(test: Pick<TestRoomDoc, "questions" | "marksPerQ
     .slice(0, 8);
 }
 
-/** A piece of content was made: students waiting only for it (and nothing else) are told their study plan is ready. */
+/** A piece of content was made: students who were waiting only for it are told their study plan is ready. */
 export async function contentReady(db: Db, keys: string[]) {
   if (!keys.length) return 0;
+  await db.collection(INSIGHTS).updateMany({ pending: { $in: keys } }, { $pullAll: { pending: keys }, $set: { made: true } } as never);
+  return tellReady(db);
+}
+
+/** A piece couldn't be made (its last try failed): nobody waits for it any more. Those with other pieces ready are told; a plan where nothing could be made is never announced. */
+export async function contentFailed(db: Db, keys: string[]) {
+  if (!keys.length) return 0;
   await db.collection(INSIGHTS).updateMany({ pending: { $in: keys } }, { $pullAll: { pending: keys } } as never);
+  return tellReady(db);
+}
+
+async function tellReady(db: Db) {
   const done = await db.collection<{ _id: string; testId: Types.ObjectId; studentId: Types.ObjectId; title: string }>(INSIGHTS)
-    .find({ notify: true, notifiedAt: null, pending: { $size: 0 } }, { projection: { testId: 1, studentId: 1, title: 1 } })
+    .find({ notify: true, notifiedAt: null, made: true, pending: { $size: 0 } }, { projection: { testId: 1, studentId: 1, title: 1 } })
     .limit(500)
     .toArray();
   let sent = 0;
@@ -328,7 +370,7 @@ export async function latestTestFocus(db: Db, studentId: string): Promise<{ test
     const doc = await db
       .collection<{ testId: Types.ObjectId; title: string; weakCells: string[] }>(INSIGHTS)
       .find({ studentId: new Types.ObjectId(studentId), "weakCells.0": { $exists: true } }, { projection: { testId: 1, title: 1, weakCells: 1 } })
-      .sort({ computedAt: -1 })
+      .sort({ releasedAt: -1, computedAt: -1 }) // by release: an older test prepared again later isn't the latest
       .limit(1)
       .next();
     return doc ? { testId: String(doc.testId), title: doc.title, cells: doc.weakCells } : null;
@@ -356,6 +398,14 @@ export async function classInsights(db: Db, test: TestRoomDoc) {
   const testId = String(test._id);
   const indexesOf = (t: { subject: string; chapter: string; topic: string }) =>
     test.questions.map((q, i) => ({ q, i })).filter(({ q }) => keyOf(schoolSubjectOf((q.subject ?? "").trim()), (q.chapter ?? "").trim(), (q.topic ?? "").trim()) === keyOf(t.subject, t.chapter, t.topic)).map(({ i }) => i);
+  const starting = background && (await ensureInsightsJob(db, testId));
+  /** Notes not made yet are "preparing" only while their job is on its way, not once it failed or was never queued. */
+  const notesStatus = async (t: { subject: string; chapter: string; topic: string }): Promise<Availability> => {
+    if (!model) return "off";
+    if (!background) return "on-request";
+    if (starting) return "preparing";
+    return ["missing", "failed", "completed", "unreachable"].includes((await jobInfo("ai", notesId(testId, t))).state) ? "on-request" : "preparing";
+  };
   const out = [];
   for (const t of topics.sort((a, b) => ORDER.indexOf(a.questLevel) - ORDER.indexOf(b.questLevel) || (a.shown ?? 0) - (b.shown ?? 0))) {
     const weak = t.questLevel === "weak";
@@ -371,7 +421,7 @@ export async function classInsights(db: Db, test: TestRoomDoc) {
       shown: t.shown,
       weakStudents: weakCount.get(keyOf(t.subject, t.chapter, t.topic)) ?? 0,
       questions: weak ? questionCounts(test, attempts, indexesOf(t)).map((c, k) => ({ ...c, index: indexesOf(t)[k] })) : [],
-      notes: weak ? (notes ? { status: "ready" as const, ...notes } : { status: (!model ? "off" : background ? "preparing" : "on-request") as Availability }) : null,
+      notes: weak ? (notes ? { status: "ready" as const, ...notes } : { status: await notesStatus(t) }) : null,
     });
   }
   return { testId, title: test.title, students: attempts.length, ai: model ? (background ? "background" : "on-request") : "off", topics: out };

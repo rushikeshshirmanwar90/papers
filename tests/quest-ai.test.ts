@@ -3,7 +3,8 @@
 // Runs the real route handlers against a throwaway in-memory MongoDB; the model is a fake fetch.
 // Run with: npm test
 import assert from "node:assert/strict";
-import { after, before, describe, test } from "node:test";
+import { after, before, describe, mock, test } from "node:test";
+import { Job, Queue } from "bullmq";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { NextRequest } from "next/server";
 
@@ -263,6 +264,17 @@ describe("mistake explanations (Phase 3)", () => {
     assert.equal(prompts.length, 1);
   });
 
+  test("stored explanations never count against a student's limits, however often they open them", async () => {
+    process.env.AI_LEARNING_OLLAMA_MODEL = "fake-model";
+    const id = await room();
+    await attempt(id, "s1", { 0: "C" });
+    reply = () => GOOD_MCQ("A", ["B", "C", "D"]);
+    assert.equal((await explanation(id, 0, "s1")).status, "ready"); // made: one generation
+    prompts.length = 0;
+    for (let i = 0; i < 25; i++) assert.equal((await explanation(id, 0, "s1")).status, "ready"); // more than a day's cap and a minute's
+    assert.equal(prompts.length, 0, "the model was not asked again");
+  });
+
   test("a reply that contradicts the answer key is never shown", async () => {
     const id = await room();
     await attempt(id, "s4", { 2: "A" });
@@ -312,3 +324,182 @@ describe("teacher notes, feedback and hiding (Phases 5–6)", () => {
     await json(await m.jobsRoute.GET(req("GET", `/api/ai-learning/jobs/${"a".repeat(64)}`, "s1"), { params: { id: "a".repeat(64) } }), 404);
   });
 });
+
+/**
+ * The ai and tests queues without a Redis: BullMQ's Queue and Job are stood in for by a map that keeps
+ * finished jobs, as the real one does (an id that is still there swallows a new add), and one live worker.
+ */
+async function withQueue(work: (jobs: Map<string, { name: string; data: any; state: string }>) => Promise<void>) {
+  const { infra } = await import("@/lib/infra/config");
+  const { queueRedis, closeRedis } = await import("@/lib/infra/redis");
+  const { forgetWorkers } = await import("@/lib/infra/presence");
+  const { closeQueues } = await import("@/lib/infra/queues");
+  const before = { enabled: infra.queues.enabled, url: infra.redis.queueUrl };
+  Object.assign(infra.queues, { enabled: true });
+  Object.assign(infra.redis, { queueUrl: "redis://127.0.0.1:1" });
+  const jobs = new Map<string, { name: string; data: any; state: string }>();
+  const client = queueRedis()!;
+  Object.defineProperty(client, "status", { configurable: true, get: () => "ready", set: () => undefined });
+  mock.method(client, "scan", async () => ["0", ["w"]]);
+  mock.method(client, "mget", async () => [JSON.stringify({ queues: ["ai", "tests"] })]);
+  mock.method(client as any, "sendCommand", async () => null);
+  mock.method(client, "disconnect", () => undefined);
+  mock.method(client, "quit", async () => "OK");
+  mock.method(Queue.prototype, "add", async (name: string, data: any, opts: any) => {
+    if (!jobs.has(opts.jobId)) jobs.set(opts.jobId, { name, data, state: "waiting" });
+    return { id: opts.jobId } as any;
+  });
+  mock.method(Queue.prototype, "getJobState", async (id: string) => (jobs.get(id)?.state ?? "unknown") as any);
+  mock.method(Queue.prototype, "remove", async (id: string) => Number(jobs.delete(id)));
+  mock.method(Queue.prototype, "getJobs", async () => []);
+  mock.method(Queue.prototype, "getActiveCount", async () => 0);
+  mock.method(Queue.prototype, "close", async () => undefined);
+  mock.method(Job, "fromId", async (_q: unknown, id: string) => {
+    const job = jobs.get(id);
+    return job ? ({ ...job, id, opts: {}, getState: async () => job.state, changePriority: async () => undefined } as any) : undefined;
+  });
+  forgetWorkers();
+  try {
+    await work(jobs);
+  } finally {
+    await closeQueues();
+    await closeRedis().catch(() => undefined);
+    mock.restoreAll();
+    Object.assign(infra.queues, { enabled: before.enabled });
+    Object.assign(infra.redis, { queueUrl: before.url });
+    forgetWorkers();
+  }
+}
+
+describe("preparing a test's explanations in the background", () => {
+  const doc = (id: string, who: string) => m.mongoose.connection.db!.collection(m.insights.INSIGHTS).findOne({ _id: `${id}-${ids[who]}` as never });
+  const release = (id: string, at = new Date()) => m.TestRoom.updateOne({ _id: id }, { $set: { resultsReleasedAt: at } });
+
+  test("which tests still need preparing", () => {
+    const { needsRun } = m.insights;
+    assert.equal(needsRun(null, false), true);
+    assert.equal(needsRun({ _id: "t", ai: false, queued: 0 }, true), true, "prepared while the AI was off: again once it is on");
+    assert.equal(needsRun({ _id: "t", ai: false, queued: 0 }, false), false, "still off: nothing to do");
+    assert.equal(needsRun({ _id: "t", ai: true, queued: 0 }, true), false, "everything was stored already");
+    assert.equal(needsRun({ _id: "t", queued: 5 }, true), false, "from before `ai` was kept");
+    assert.equal(needsRun({ _id: "t", queued: 0 }, true), true);
+  });
+
+  test("a test released while the AI was off is prepared once it is on, and only then says so", async () => {
+    process.env.TEST_RESULTS_PUSH = "true";
+    const id = await room();
+    await attempt(id, "s1", { 0: "B", 1: "A", 2: "C", 3: "D", 4: "A", 5: "A", 6: "9.8" });
+    await release(id);
+    process.env.AI_LEARNING_OLLAMA_MODEL = "background-model";
+    await m.insights.computeTestInsights(id); // no queue yet
+    const off = await insights(id, "s1");
+    assert.equal(off.topics[0].explanation.status, "on-request");
+    assert.equal(off.willNotify, false);
+
+    await withQueue(async (jobs) => {
+      // The student opens the result: the preparation is added again.
+      const first = await insights(id, "s1");
+      assert.equal(jobs.get(`insights-${id}`)?.name, "insights");
+      assert.equal(first.topics[0].explanation.status, "preparing");
+      assert.equal(first.willNotify, false, "nothing promised before it is known");
+      jobs.delete(`insights-${id}`); // the tests queue forgets finished jobs
+      await m.insights.computeTestInsights(id);
+      assert.deepEqual([...jobs.values()].map((j) => j.name).sort(), ["question", "question", "topic"]);
+      const now = await insights(id, "s1");
+      assert.equal(jobs.has(`insights-${id}`), false, "prepared: not added again");
+      assert.equal(now.topics[0].explanation.status, "preparing");
+      assert.equal(now.willNotify, true);
+
+      // One question is refused for good, the rest are made: the student is told, and the failed one isn't "preparing" for ever.
+      const pending: string[] = (await doc(id, "s1"))!.pending;
+      assert.equal(pending.length, 3);
+      const [failed, ...made] = pending;
+      await m.insights.contentFailed(m.mongoose.connection.db!, [failed]);
+      assert.equal((await doc(id, "s1"))!.notifiedAt, null);
+      await m.insights.contentReady(m.mongoose.connection.db!, made);
+      assert.ok((await doc(id, "s1"))!.notifiedAt);
+      const done = await insights(id, "s1");
+      assert.equal(done.willNotify, false);
+      assert.equal(done.topics[0].explanation.status, "on-request");
+    });
+  });
+
+  test("with notifications off, or a test released weeks ago, none is promised", async () => {
+    for (const [push, at] of [["", new Date()], ["true", new Date(Date.now() - 20 * 24 * HOUR)]] as const) {
+      process.env.TEST_RESULTS_PUSH = push;
+      const id = await room();
+      await attempt(id, "s2", { 0: "B", 1: "A" });
+      await release(id, at);
+      await withQueue(async () => {
+        await m.insights.computeTestInsights(id);
+        const body = await insights(id, "s2");
+        assert.equal(body.topics.find((t: any) => t.topic === "Projectile Motion").explanation.status, "preparing");
+        assert.equal(body.willNotify, false);
+      });
+    }
+  });
+
+  test("Q2: preparing is shown for a day at most; after that the student can ask again", async () => {
+    process.env.TEST_RESULTS_PUSH = "true";
+    const id = await room();
+    await attempt(id, "s3", { 0: "B", 1: "A" });
+    await release(id);
+    await withQueue(async () => {
+      await m.insights.computeTestInsights(id);
+      const status = async () => (await insights(id, "s3")).topics.find((t: any) => t.topic === "Projectile Motion").explanation.status;
+      assert.equal(await status(), "preparing");
+      // Its jobs failed or were lost a day ago: nothing is on its way any more.
+      await m.mongoose.connection.db!.collection(m.insights.INSIGHT_RUNS).updateOne({ _id: id as never }, { $set: { at: new Date(Date.now() - 25 * HOUR) } });
+      assert.equal(await status(), "on-request");
+    });
+  });
+
+  test("a job stops students waiting only when its last try fails; nothing made is never announced", async () => {
+    process.env.TEST_RESULTS_PUSH = "true";
+    const { AI_HANDLERS } = await import("@/lib/quest-ai/jobs");
+    const id = await room();
+    await attempt(id, "s3", { 2: "A", 3: "D" });
+    await release(id);
+    await withQueue(async () => void (await m.insights.computeTestInsights(id)));
+    const key = m.questions.questionKey((await m.TestRoom.findById(id).lean())!.questions[2] as any);
+    reply = () => GOOD_MCQ("A", ["B", "C", "D"]); // the key is C
+    const run = (attemptsMade: number) => AI_HANDLERS.question({ testId: id, index: 2 }, { attemptsMade, opts: { attempts: 2 } });
+    await assert.rejects(run(0), /refused/);
+    assert.ok((await doc(id, "s3"))!.pending.includes(key), "another try is coming");
+    await assert.rejects(run(1), /refused/);
+    const rest: string[] = (await doc(id, "s3"))!.pending;
+    assert.ok(!rest.includes(key));
+    await m.insights.contentFailed(m.mongoose.connection.db!, rest);
+    const end = (await doc(id, "s3"))!;
+    assert.deepEqual([end.pending, end.notifiedAt], [[], null]);
+  });
+
+  test("an older test prepared later doesn't become the latest one in the study plan", async () => {
+    const db = m.mongoose.connection.db!;
+    await db.collection(m.insights.INSIGHTS).deleteMany({ studentId: new m.mongoose.Types.ObjectId(ids.s4) });
+    const [newer, older] = [await room(), await room()];
+    for (const id of [newer, older]) await attempt(id, "s4", { 0: "B", 1: "A" });
+    await release(newer);
+    await release(older, new Date(Date.now() - 72 * HOUR));
+    await m.insights.computeTestInsights(newer);
+    await m.insights.computeTestInsights(older);
+    assert.equal((await m.insights.latestTestFocus(db, ids.s4))!.testId, newer);
+  });
+
+  test("a hidden explanation's remake takes its place in the queue, under the same id", async () => {
+    const id = await room();
+    reply = () => GOOD_MCQ("A", ["B", "C", "D"]);
+    const shown = await explanation(id, 0, "teacher");
+    assert.equal(shown.status, "ready");
+    await withQueue(async (jobs) => {
+      jobs.set(shown.contentId, { name: "question", data: {}, state: "completed" }); // the job that made it, still remembered
+      const out = await json(await m.hideRoute.POST(req("POST", `/api/ai-learning/content/${shown.contentId}/hide`, "teacher", { kind: "question", testId: id, index: 0 }), { params: { id: shown.contentId } }));
+      assert.equal(out.requeued, true);
+      assert.deepEqual([jobs.get(shown.contentId)!.state, jobs.get(shown.contentId)!.data.force], ["waiting", true]);
+      // Whoever opens it meanwhile waits for that job.
+      const waiting = await explanation(id, 0, "teacher", 202);
+      assert.deepEqual([waiting.status, waiting.jobId], ["preparing", shown.contentId]);
+    });
+  });
+});
+

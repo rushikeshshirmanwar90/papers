@@ -1,4 +1,4 @@
-import { UnrecoverableError } from "bullmq";
+import { UnrecoverableError, type Job } from "bullmq";
 import mongoose, { type Types } from "mongoose";
 import { HttpError } from "@/lib/http";
 import type { JobData } from "@/lib/infra/queues";
@@ -9,9 +9,9 @@ import TestAttempt from "@/models/TestAttempt";
 import TestRoom, { type TestRoomDoc } from "@/models/TestRoom";
 import User from "@/models/User";
 import { RULES } from "./classify";
-import { generateQuestionExplanation } from "./question-explain";
+import { generateQuestionExplanation, questionKey } from "./question-explain";
 import { PRIORITY, aiModel, queueTopic, readyTopics, topicJobKey } from "./queue";
-import { cellOf, contentReady, questionCounts } from "./test-insights";
+import { cellOf, contentFailed, contentReady, questionCounts } from "./test-insights";
 import { generateTeacherNotes } from "./teacher-notes";
 import { topicPerformance } from "@/lib/test-results";
 
@@ -31,6 +31,20 @@ async function final<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
+type Run = Pick<Job, "attemptsMade" | "opts">;
+
+/** Makes a piece students may be waiting for. When its last try fails they stop waiting for it, so one refused explanation never holds back the rest. */
+async function making<T>(key: () => string | null, job: Run | undefined, work: () => Promise<T>): Promise<T> {
+  try {
+    return await final(work);
+  } catch (error) {
+    const last = error instanceof UnrecoverableError || (job?.attemptsMade ?? 0) + 1 >= (job?.opts.attempts ?? 1);
+    const waitingFor = last ? key() : null;
+    if (waitingFor) await contentFailed(db(), [waitingFor]).catch(() => undefined);
+    throw error;
+  }
+}
+
 /** Topic recipes made ahead for every topic (plan Phase 2): Foundation simply, Developing by example. */
 export const PREGEN_RECIPES = [
   { level: "Foundation", mode: "simpler" },
@@ -40,22 +54,25 @@ export const PREGEN_RECIPES = [
 const PREGEN_PER_RUN = Number(process.env.QUEST_AI_PREGEN_PER_NIGHT) || 60;
 
 export const AI_HANDLERS = {
-  topic: async ({ cell, level, mode, force }: JobData["ai"]["topic"]) =>
-    final(async () => {
+  topic: async ({ cell, level, mode, force }: JobData["ai"]["topic"], job?: Run) =>
+    making(() => topicJobKey(cell, level, mode), job, async () => {
       const out = await explainCellForJob(db(), cell, isLevel(level) ? level : null, isMode(mode) ? mode : "simpler", { force });
       await contentReady(db(), [topicJobKey(cell, level, mode)]);
       return { contentId: out?.contentId ?? null };
     }),
 
-  question: async ({ testId, index, force }: JobData["ai"]["question"]) =>
-    final(async () => {
+  question: async ({ testId, index, force }: JobData["ai"]["question"], job?: Run) => {
+    let key: string | null = null;
+    return making(() => key, job, async () => {
       const test = await TestRoom.findById(testId).select("questions").lean<Pick<TestRoomDoc, "questions">>();
       const q = test?.questions?.[index];
       if (!q) throw new HttpError(404, "The question is gone.");
+      key = questionKey(q);
       const stored = await generateQuestionExplanation(db(), q, { force });
       await contentReady(db(), [stored.id]);
       return { contentId: stored.id };
-    }),
+    });
+  },
 
   teacher: async ({ testId, subject, chapter, topic, force }: JobData["ai"]["teacher"]) =>
     final(async () => {

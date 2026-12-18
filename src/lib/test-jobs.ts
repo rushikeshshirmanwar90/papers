@@ -167,9 +167,12 @@ export const TEST_HANDLERS = {
     // Released in the last week (by a job or by a request) without Quest AI insights yet.
     const released = await TestRoom.find({ resultsReleasedAt: { $gt: new Date(now - SWEEP_CLOSED_DAYS * 86_400_000) } }).select("_id").limit(500).lean<{ _id: Types.ObjectId }[]>();
     if (released.length) {
-      const { INSIGHT_RUNS } = await import("@/lib/quest-ai/test-insights");
-      const done = new Set((await TestRoom.db.collection(INSIGHT_RUNS).find({ _id: { $in: released.map((r) => String(r._id)) } as never }, { projection: { _id: 1 } }).toArray()).map((d) => String(d._id)));
-      for (const room of released) if (!done.has(String(room._id))) await add(queueInsights(String(room._id)));
+      const { INSIGHT_RUNS, needsRun } = await import("@/lib/quest-ai/test-insights");
+      const { aiQueueReady } = await import("@/lib/quest-ai/queue");
+      // Also one prepared while the AI was off: once it is on, its explanations are queued.
+      const background = await aiQueueReady();
+      const runs = new Map((await TestRoom.db.collection(INSIGHT_RUNS).find({ _id: { $in: released.map((r) => String(r._id)) } as never }).toArray()).map((d) => [String(d._id), { ...d, _id: String(d._id) }]));
+      for (const room of released) if (needsRun(runs.get(String(room._id)), background)) await add(queueInsights(String(room._id)));
     }
 
     // Closed in the last week with results not marked: decide now.

@@ -27,6 +27,15 @@ SSH_OPTS=(-o ControlMaster=auto -o "ControlPath=$SOCK" -o ControlPersist=120 -o 
 [ -f "$HERE/.env" ] || { echo "Missing $HERE/.env"; exit 1; }
 grep -qE '^REDIS_PASSWORD=.+' "$HERE/.env" || { echo "Add REDIS_PASSWORD=... to .env (e.g. openssl rand -hex 24)"; exit 1; }
 
+# Inside a container 127.0.0.1 is the container itself, so an Ollama address like that can never work on the
+# server. (.env.local holds the Mac's address; .env is copied to the VPS.)
+if grep -qE '^AI_LEARNING_OLLAMA_URL=.*(127\.0\.0\.1|localhost|host\.docker\.internal)' "$HERE/.env"; then
+  echo "AI_LEARNING_OLLAMA_URL in .env points at this computer (127.0.0.1, localhost or host.docker.internal)."
+  echo "The containers on the VPS can't reach that. Put the server's address in .env, e.g. http://ollama:11434,"
+  echo "and keep the Mac's address in .env.local (questAI.md section 13)."
+  exit 1
+fi
+
 echo "==> 1/4 Docker on the VPS"
 ssh "${SSH_OPTS[@]}" "$HOST" 'command -v docker >/dev/null 2>&1 && docker --version || (curl -fsSL https://get.docker.com | sh)'
 
