@@ -4,6 +4,7 @@
 //   npm run quest-ai:eval                      run the whole set against the configured Ollama model
 //   npm run quest-ai:eval -- --only topics     or --only questions
 //   npm run quest-ai:eval -- --limit 3         a quick check (measures seconds per generation)
+//   npm run quest-ai:eval -- --only questions --show   also print the model's raw reply for every refused question
 //   npm run quest-ai:eval -- --count-topics    how many syllabus topics there are to pre-generate (reads MongoDB)
 //
 // On the server (bundled by scripts/build-worker.mjs): docker compose exec worker node dist/quest-ai-eval.mjs --limit 3
@@ -27,6 +28,7 @@ const argv = process.argv.slice(2);
 const opt = (n: string) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
 const LIMIT = opt("--limit") ? Number(opt("--limit")) : Infinity;
 const ONLY = opt("--only");
+const SHOW = argv.includes("--show"); // print the raw reply of every refused question
 
 if (argv.includes("--count-topics")) {
   const { MongoClient } = await import("mongodb");
@@ -78,6 +80,7 @@ for (const q of ONLY === "topics" ? [] : set.questions) {
   const hits = (q.keyPoints as string[][]).filter((k) => has(text, k)).length;
   results.push({ kind: "question", id: q.id, seconds, failed, agreesWithKey: check.ok, reason: check.ok ? null : check.reason, keyPoints: `${hits}/${q.keyPoints.length}`, ok: check.ok && hits === q.keyPoints.length });
   console.log(failed ? `${q.id} ${q.topic}: FAILED after ${seconds}s (${failed})` : `${q.id} ${q.topic}: ${seconds}s, ${check.ok ? "agrees with the key" : `REFUSED (${check.reason})`}, key points ${hits}/${q.keyPoints.length}`);
+  if (SHOW && (failed || !check.ok)) console.log(`----- raw reply for ${q.id} -----\n${reply.response || "(none)"}\n-----`);
 }
 
 const secs = results.filter((r) => !r.failed).map((r) => r.seconds as number).filter((s) => s > 0).sort((a, b) => a - b);
