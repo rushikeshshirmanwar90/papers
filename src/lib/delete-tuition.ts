@@ -6,6 +6,7 @@ import BatchInvite from "@/models/BatchInvite";
 import ChapterWeightage from "@/models/ChapterWeightage";
 import DailyActivity from "@/models/DailyActivity";
 import LeagueScore from "@/models/LeagueScore";
+import LearnCheck from "@/models/LearnCheck";
 import InstituteLogo from "@/models/InstituteLogo";
 import JoinRequest from "@/models/JoinRequest";
 import PracticeAnswer from "@/models/PracticeAnswer";
@@ -52,6 +53,7 @@ export async function deleteTuition(tuitionId: Types.ObjectId) {
     XpEvent.deleteMany(scoped),
     StudentEngagement.deleteMany(scoped),
     LeagueScore.deleteMany(scoped),
+    LearnCheck.deleteMany(scoped),
   ]);
   await Tuition.deleteOne({ _id: tuitionId });
   await Promise.all([forgetTuition(tuitionId), forgetSession(...affected.map((u) => u._id))]);

@@ -15,6 +15,7 @@ import { takeGeneration } from '@/lib/quest-ai/limits';
 import { PRIORITY, aiQueueReady, contentStatus, queueTopic, topicJobKey } from '@/lib/quest-ai/queue';
 import { latestTestFocus } from '@/lib/quest-ai/test-insights';
 import { promoteJob } from '@/lib/infra/queues';
+import { markLearnOpened } from '@/lib/engagement/learn-check';
 
 const views: Record<string, string | null> = {
   profile: null, subjects: 'subjects', topics: 'topics', mastery: 'subtopics', subtopics: 'subtopics',
@@ -34,6 +35,8 @@ export async function learningRequest(req: NextRequest, parts: string[]) {
     const selectedView = root === 'me' ? id || 'profile' : view;
     if ((root === 'me' && parts.length > 2) || !Object.hasOwn(views, selectedView)) throw new HttpError(404, 'Not found.');
     let profile, database;
+    /** The signed-in student (not a lab profile): their explanations start a Learn & check. */
+    let learner: { _id: string; tuitionId: string } | null = null;
     if (root === 'students') {
       requireDemoSession(req); // Gate before touching a database.
       const { connection } = await connectDB();
@@ -46,6 +49,7 @@ export async function learningRequest(req: NextRequest, parts: string[]) {
       const { connection } = await connectDB();
       database = connection.db;
       const account = await requireUser(req, 'student');
+      learner = { _id: account.userId, tuitionId: String(account.tuitionId) };
       profile = await personalProfile(connection, account);
       // Quest AI: weak topics of the latest test go first in the study plan (companion.mjs).
       if (profile && connection.db) profile = { ...(profile as object), testFocus: await latestTestFocus(connection.db, account.userId) } as typeof profile;
@@ -67,6 +71,8 @@ export async function learningRequest(req: NextRequest, parts: string[]) {
       // practised it (the Syllabus learning page); it has no level yet.
       const found = plan.areas.find((a: { key: string }) => a.key === cell) ?? (parsed.status === 'ok' ? syllabusArea(cell, parsed.node, profile.student) : null);
       if (!found) throw new HttpError(404, 'Choose a topic from your syllabus.');
+      // Learn & check: answering this topic's check questions today now earns the bonus (no XP for reading itself).
+      if (learner) await markLearnOpened(learner, cell);
       const area = { ...found, exam: plan.exam, understanding: found.understanding ?? (hint ? { name: hint } : null) };
       const identity = [...profile.subtopics, ...(profile.foundationAreas || [])].find((a: { key: string }) => a.key === cell);
       // The NCERT passages that teach the topic, or a verified section, or none (a general explanation): explain-cell.ts.

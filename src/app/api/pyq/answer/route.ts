@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { studentOf } from "@/lib/engagement/award";
 import { priorPractice, practiceEngagement } from "@/lib/engagement/rules";
+import { learnCheckAnswer } from "@/lib/engagement/learn-check";
 import { HttpError, isObjectId, notFound, readJson, route } from "@/lib/http";
 import { cleanAnswer, isCorrect } from "@/lib/marking";
 import { practiceBankOf, pyqBankFilter } from "@/lib/pyq";
@@ -17,7 +18,8 @@ export const dynamic = "force-dynamic";
  * question: the latest try counts, so sending the same answer again changes
  * nothing). `saved` says whether it was kept. Only past-year questions of the
  * user's program's bank can be checked (none for programs without a bank);
- * the student is always the one logged in.
+ * the student is always the one logged in. `learningCell` (optional): sent from a Learn page's
+ * "Check yourself"; counts toward that topic's Learn & check once its explanation was opened today.
  */
 export const POST = route(async (req) => {
   const session = await requireUser(req);
@@ -57,5 +59,11 @@ export const POST = route(async (req) => {
   }
   // XP only after the answer is saved; never throws (null when gamification fails).
   const engagement = saved ? await practiceEngagement(studentOf(session), q, { correct, prev }) : undefined;
-  return { correct, selected, saved, correctAnswer: q.correctAnswer, explanation: q.explanation, explanationDiagramUrls: q.explanationDiagramUrls ?? [], ...(saved ? { engagement } : {}) };
+  const cell = typeof body.learningCell === "string" && body.learningCell.length <= 2000 ? body.learningCell : null;
+  const learnCheck = saved && cell ? await learnCheckAnswer(studentOf(session), cell, q) : null;
+  return {
+    correct, selected, saved, correctAnswer: q.correctAnswer, explanation: q.explanation, explanationDiagramUrls: q.explanationDiagramUrls ?? [],
+    ...(saved ? { engagement } : {}),
+    ...(learnCheck ? { learnCheck } : {}),
+  };
 });

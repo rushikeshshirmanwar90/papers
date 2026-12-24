@@ -72,6 +72,9 @@ export const ENGAGEMENT_V2 = {
   practicePerDay: 300,
   /** A Medium or Hard answer this soon after the previous answer earns at most the Easy amount: a guess, not a solve. */
   guessGapMs: 5000,
+  /** Learn & check: after opening a topic's explanation, this many check answers that day earn the bonus once (§6). */
+  learnCheckQuestions: 3,
+  learnCheckBonus: 15,
 } as const;
 
 export type RulesVersion = 1 | 2;
