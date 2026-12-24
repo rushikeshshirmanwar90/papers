@@ -166,7 +166,7 @@ describe("GET /api/engagement/me", () => {
   test("a new student starts at zero on the Regular goal", async () => {
     const me = await getMe("s7");
     assert.equal(me.enabled, true);
-    assert.deepEqual(me.xp, { total: 0, level: 1, levelStartXp: 0, nextLevelXp: 100, intoLevel: 0, toNext: 100, progress: 0 });
+    assert.deepEqual(me.xp, { total: 0, level: 1, title: "Atom", levelStartXp: 0, nextLevelXp: 100, intoLevel: 0, toNext: 100, progress: 0 });
     assert.equal(me.today.xp, 0);
     assert.equal(me.today.goal, 100);
     assert.equal(me.today.goalKey, "regular");

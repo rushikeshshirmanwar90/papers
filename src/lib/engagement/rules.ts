@@ -1,6 +1,6 @@
-import { engine, safeAward, engagementSnapshot, type AwardInput, type AwardStudent, type EngagementField } from "@/lib/engagement/award";
+import { engine, safeAward, engagementSnapshot, type AwardInput, type AwardStudent, type EngagementField, type XpContext, type XpDecision } from "@/lib/engagement/award";
 import { enqueueManyOr, type JobData } from "@/lib/infra/queues";
-import { ENGAGEMENT, difficultyOf } from "@/lib/engagement/config";
+import { ENGAGEMENT, ENGAGEMENT_V2, difficultyName, difficultyOf, levelFactorOf } from "@/lib/engagement/config";
 import { istDate } from "@/lib/engagement/time";
 import PracticeAnswer from "@/models/PracticeAnswer";
 
@@ -29,9 +29,36 @@ export async function priorPractice(studentId: unknown, questionId: unknown): Pr
 }
 
 /**
- * POST /api/pyq/answer. First try ever: right = 10 × difficulty, wrong = 2.
- * A question whose last answer was wrong, now right: 15, once per question per IST day.
- * Re-answering a question already answered right earns nothing.
+ * A first try's XP. v1: right = 10 × difficulty (Easy 1, Medium 1.5, Hard 2), wrong = 2.
+ * v2: right = Easy 10 · Medium 16 · Hard 24 times the level factor (Easy and Medium pay less at
+ * higher levels, Hard always full); wrong = 2 · 3 · 4. A Medium/Hard answer within guessGapMs of
+ * the previous answer earns at most the Easy amount.
+ */
+export function firstTryXp(difficulty: string | null | undefined, correct: boolean, context: XpContext): XpDecision {
+  if (context.version === 1) return { xp: correct ? ENGAGEMENT.xp.practiceCorrect * difficultyOf(difficulty) : ENGAGEMENT.xp.practiceWrong };
+  const d = difficultyName(difficulty);
+  if (!correct) return { xp: ENGAGEMENT_V2.practice.wrong[d], breakdown: { difficulty: d, correct: false } };
+  const levelFactor = levelFactorOf(context.level, d);
+  const xp = Math.round(ENGAGEMENT_V2.practice.correct[d] * levelFactor);
+  const guess = d !== "Easy" && context.msSinceLastAnswer !== null && context.msSinceLastAnswer < ENGAGEMENT_V2.guessGapMs;
+  const easy = Math.round(ENGAGEMENT_V2.practice.correct.Easy * levelFactorOf(context.level, "Easy"));
+  return {
+    xp: guess ? Math.min(xp, easy) : xp,
+    breakdown: { difficulty: d, correct: true, level: context.level, levelFactor, ...(guess ? { guessGuard: true } : {}) },
+  };
+}
+
+/** A fixed mistake's XP. v1: 15. v2: Easy 10 · Medium 15 · Hard 20, never level-scaled. */
+export function mistakeFixedXp(difficulty: string | null | undefined, context: XpContext): XpDecision {
+  if (context.version === 1) return { xp: ENGAGEMENT.xp.mistakeFixed };
+  const d = difficultyName(difficulty);
+  return { xp: ENGAGEMENT_V2.mistakeFixed[d], breakdown: { difficulty: d } };
+}
+
+/**
+ * POST /api/pyq/answer. First try ever: firstTryXp. A question whose last answer was wrong, now
+ * right: mistakeFixedXp, once per question per IST day. Re-answering a question already answered
+ * right earns nothing.
  */
 export function practiceEngagement(
   student: AwardStudent,
@@ -45,7 +72,7 @@ export function practiceEngagement(
     const qid = String(question._id);
     const meta = { questionId: qid, subject: question.subject, chapter: question.chapter, topic: question.topic, difficulty: question.difficulty ?? null };
     if (!answer.prev) {
-      const xp = answer.correct ? ENGAGEMENT.xp.practiceCorrect * difficultyOf(question.difficulty) : ENGAGEMENT.xp.practiceWrong;
+      const xp = (context: XpContext) => firstTryXp(question.difficulty, answer.correct, context);
       return safeAward({
         student, kind: answer.correct ? "practice.correct" : "practice.wrong", key: `practice:${sid}:${qid}:first`, xp, meta, at,
         practice: true, counts: { question: true, correct: answer.correct },
@@ -53,7 +80,7 @@ export function practiceEngagement(
     }
     if (!answer.prev.correct && answer.correct) {
       return safeAward({
-        student, kind: "mistake.fixed", key: `fix:${sid}:${qid}:${istDate(at)}`, xp: ENGAGEMENT.xp.mistakeFixed, meta, at,
+        student, kind: "mistake.fixed", key: `fix:${sid}:${qid}:${istDate(at)}`, xp: (context: XpContext) => mistakeFixedXp(question.difficulty, context), meta, at,
         practice: true, counts: { question: true, correct: true, fixed: true },
       });
     }
@@ -61,20 +88,28 @@ export function practiceEngagement(
   });
 }
 
-/** POST /api/self-assessments/[id]/submit: 3 XP per attempted question, at most 120, once per assessment. */
+/**
+ * POST /api/self-assessments/[id]/submit, once per assessment. v1: 3 XP per attempted question,
+ * at most 120. v2: Easy 2 · Medium 3 · Hard 4 per attempted question, at most 120.
+ */
 export function selfAssessmentEngagement(
   student: AwardStudent,
-  assessment: { _id: unknown; submittedAt: Date | null; subject?: string; answers: { selected: string | null }[] },
+  assessment: { _id: unknown; submittedAt: Date | null; subject?: string; answers: { index?: number; selected: string | null }[]; questions?: { difficulty?: string | null }[] },
   at = new Date()
 ) {
   return safely(async () => {
     if (!assessment.submittedAt) return engagementSnapshot(student, at);
-    const attempted = assessment.answers.filter((a) => a.selected !== null && a.selected !== undefined && a.selected !== "").length;
-    const xp = Math.min(ENGAGEMENT.xp.selfMax, attempted * ENGAGEMENT.xp.selfPerQuestion);
-    if (xp <= 0) return engagementSnapshot(student, at);
+    // Each attempted answer with the question it belongs to (its index, else its place in the list).
+    const attempted = assessment.answers.map((a, i) => ({ selected: a.selected, index: a.index ?? i })).filter((a) => a.selected !== null && a.selected !== undefined && a.selected !== "");
+    if (!attempted.length) return engagementSnapshot(student, at);
+    const xp = (context: XpContext): XpDecision => {
+      if (context.version === 1) return { xp: Math.min(ENGAGEMENT.xp.selfMax, attempted.length * ENGAGEMENT.xp.selfPerQuestion) };
+      const each = attempted.map((a) => ENGAGEMENT_V2.selfPerQuestion[difficultyName(assessment.questions?.[a.index]?.difficulty)]);
+      return { xp: Math.min(ENGAGEMENT_V2.selfMax, each.reduce((sum, n) => sum + n, 0)), breakdown: { attempted: attempted.length } };
+    };
     return safeAward({
       student, kind: "self.submitted", key: `self:${String(student._id)}:${String(assessment._id)}`, xp, at,
-      meta: { assessmentId: String(assessment._id), subject: assessment.subject, attempted },
+      meta: { assessmentId: String(assessment._id), subject: assessment.subject, attempted: attempted.length },
     });
   });
 }

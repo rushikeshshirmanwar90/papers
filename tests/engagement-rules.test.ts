@@ -74,7 +74,7 @@ describe("levels: 50 · L · (L − 1)", () => {
   });
 
   test("progress to the next level", () => {
-    assert.deepEqual(levelProgress(150), { level: 2, levelStartXp: 100, nextLevelXp: 300, intoLevel: 50, toNext: 150, progress: 0.25 });
+    assert.deepEqual(levelProgress(150), { level: 2, title: "Atom", levelStartXp: 100, nextLevelXp: 300, intoLevel: 50, toNext: 150, progress: 0.25 });
     assert.equal(levelProgress(0).progress, 0);
   });
 });

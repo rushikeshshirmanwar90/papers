@@ -24,6 +24,10 @@ export interface XpEventDoc extends Document {
   /** Counts toward the daily practice cap. */
   practice: boolean;
   meta: Record<string, unknown>;
+  /** The XP rules the award used (1 when missing: entries from before rules v2). */
+  rulesVersion: number;
+  /** How the XP was made: base, difficulty, levelFactor, guards and the cap (rules v2; may be empty). */
+  breakdown: Record<string, unknown>;
   at: Date;
 }
 
@@ -39,6 +43,8 @@ const XpEventSchema = new Schema<XpEventDoc>({
   league: { type: Boolean, default: true },
   practice: { type: Boolean, default: false },
   meta: { type: Schema.Types.Mixed, default: {} },
+  rulesVersion: { type: Number, default: 1 },
+  breakdown: { type: Schema.Types.Mixed, default: {} },
   at: { type: Date, required: true },
 });
 

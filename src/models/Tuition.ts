@@ -7,8 +7,11 @@ export interface TuitionDoc extends Document {
   phone: string;
   email: string;
   active: boolean;
-  /** Student engagement (XP, goals, streaks). Missing on older tuitions: treat as on. */
-  engagement?: { enabled: boolean };
+  /**
+   * Student engagement (XP, goals, streaks). Missing on older tuitions: treat as on.
+   * rulesVersion 2 switches the tuition to XP and levels v2 (lib/engagement/config.ts); missing = 1.
+   */
+  engagement?: { enabled: boolean; rulesVersion?: number };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -20,7 +23,7 @@ const TuitionSchema = new Schema<TuitionDoc>(
     phone: { type: String, default: "", trim: true },
     email: { type: String, default: "", trim: true, lowercase: true },
     active: { type: Boolean, default: true },
-    engagement: { enabled: { type: Boolean, default: true } },
+    engagement: { enabled: { type: Boolean, default: true }, rulesVersion: { type: Number, enum: [1, 2], default: undefined } },
   },
   { timestamps: true }
 );

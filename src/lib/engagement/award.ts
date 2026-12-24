@@ -1,6 +1,6 @@
 import type { Session } from "@/lib/auth";
-import { ENGAGEMENT, goalXpOf } from "@/lib/engagement/config";
-import { levelForXp, levelProgress } from "@/lib/engagement/levels";
+import { ENGAGEMENT, goalXpOf, practiceCapOf, rulesVersionOf, type RulesVersion } from "@/lib/engagement/config";
+import { levelsFor } from "@/lib/engagement/levels";
 import { emptyStreak, markStreakDay, rollStreak, type StreakState } from "@/lib/engagement/streak";
 import { istDate, istHour, istWeekKey } from "@/lib/engagement/time";
 import DailyActivity, { type DailyActivityDoc } from "@/models/DailyActivity";
@@ -22,13 +22,28 @@ export interface AwardStudent {
   batchId?: Id | null;
 }
 
+/** What the engine knows when it works out an award's XP (rules v2 need the level and the answer gap). */
+export interface XpContext {
+  version: RulesVersion;
+  /** The student's level before this award, under `version`. */
+  level: number;
+  /** Time since the student's previous practice answer; null when there was none. */
+  msSinceLastAnswer: number | null;
+}
+
+/** XP before guards and caps, and how it was made (stored in the ledger as `breakdown`). */
+export interface XpDecision {
+  xp: number;
+  breakdown?: Record<string, unknown>;
+}
+
 export interface AwardInput {
   student: AwardStudent;
   kind: string;
   /** Deterministic, e.g. practice:<sid>:<qid>:first. The same key awards once. */
   key: string;
-  /** Base XP before guards and caps. */
-  xp: number;
+  /** Base XP before guards and caps, or a rule that works it out from the rules version and the level. */
+  xp: number | ((context: XpContext) => XpDecision);
   meta?: Record<string, unknown>;
   at?: Date;
   /** A practice answer: counts toward the daily cap and the speed guard. */
@@ -42,13 +57,20 @@ export interface AwardInput {
 /** What the app shows in the progress header (GET /api/engagement/me and every `engagement` field). */
 export interface MeSnapshot {
   enabled: true;
-  xp: ReturnType<typeof levelProgress> & { total: number };
+  xp: ReturnType<ReturnType<typeof levelsFor>["levelProgress"]> & { total: number };
   today: { date: string; xp: number; goal: number; goalKey: string; goalMet: boolean; practiceXp: number; practiceCap: number };
   streak: { current: number; longest: number; freezes: number; maxFreezes: number; securedToday: boolean };
 }
 
+/** An award that crossed into a higher level: for one celebration and the title. */
+export interface LevelUp {
+  from: number;
+  to: number;
+  title: string;
+}
+
 export type EngagementField =
-  | { enabled: true; xpAwarded: number; duplicate: boolean; me: MeSnapshot }
+  | { enabled: true; xpAwarded: number; duplicate: boolean; me: MeSnapshot; levelUp?: LevelUp | null; breakdown?: Record<string, unknown> }
   | { enabled: false };
 
 /** The award target for a logged-in student (requireUser guarantees the tuition). */
@@ -56,9 +78,14 @@ export const studentOf = (session: Session): AwardStudent => ({ _id: session.use
 
 const str = (id: Id | null | undefined) => (id == null ? null : String(id));
 
+/** Whether the tuition has engagement on, and which XP rules it uses. */
+export async function engagementSettings(tuitionId: Id): Promise<{ enabled: boolean; version: RulesVersion }> {
+  const t = await Tuition.findById(str(tuitionId)).select("engagement").lean<{ engagement?: { enabled?: boolean; rulesVersion?: number } }>();
+  return { enabled: t?.engagement?.enabled !== false, version: rulesVersionOf(t?.engagement) };
+}
+
 export async function engagementEnabled(tuitionId: Id) {
-  const t = await Tuition.findById(str(tuitionId)).select("engagement").lean<{ engagement?: { enabled?: boolean } }>();
-  return t?.engagement?.enabled !== false;
+  return (await engagementSettings(tuitionId)).enabled;
 }
 
 const isDuplicateKey = (e: unknown) => (e as { code?: number })?.code === 11000;
@@ -122,12 +149,12 @@ async function speedGuard(eng: StudentEngagementDoc, at: Date, xp: number): Prom
 }
 
 /** The snapshot the app shows, from the profile and today's row. */
-export function snapshotOf(eng: StudentEngagementDoc, day: Pick<DailyActivityDoc, "xp" | "goalXp" | "goalMet" | "practiceXp"> | null, today: string): MeSnapshot {
+export function snapshotOf(eng: StudentEngagementDoc, day: Pick<DailyActivityDoc, "xp" | "goalXp" | "goalMet" | "practiceXp"> | null, today: string, version: RulesVersion = 1): MeSnapshot {
   const total = Math.max(0, eng.totalXp ?? 0);
   const s = streakOf(eng);
   return {
     enabled: true,
-    xp: { total, ...levelProgress(total) },
+    xp: { total, ...levelsFor(version).levelProgress(total) },
     today: {
       date: today,
       xp: day?.xp ?? 0,
@@ -135,7 +162,7 @@ export function snapshotOf(eng: StudentEngagementDoc, day: Pick<DailyActivityDoc
       goalKey: eng.goal ?? ENGAGEMENT.defaultGoal,
       goalMet: day?.goalMet ?? false,
       practiceXp: day?.practiceXp ?? 0,
-      practiceCap: ENGAGEMENT.caps.practicePerDay,
+      practiceCap: practiceCapOf(version),
     },
     streak: { current: s.current, longest: s.longest, freezes: s.freezes, maxFreezes: ENGAGEMENT.streak.maxFreezes, securedToday: s.lastGoalDate === today },
   };
@@ -143,11 +170,12 @@ export function snapshotOf(eng: StudentEngagementDoc, day: Pick<DailyActivityDoc
 
 /** The current snapshot without awarding anything (or { enabled: false }). */
 export async function engagementSnapshot(student: AwardStudent, at = new Date()): Promise<EngagementField> {
-  if (!(await engagementEnabled(student.tuitionId))) return { enabled: false };
+  const { enabled, version } = await engagementSettings(student.tuitionId);
+  if (!enabled) return { enabled: false };
   const today = istDate(at);
   const eng = await ensureEngagement(student, today);
   const day = await DailyActivity.findOne({ studentId: str(student._id), date: today }).lean<DailyActivityDoc>();
-  return { enabled: true, xpAwarded: 0, duplicate: false, me: snapshotOf(eng, day, today) };
+  return { enabled: true, xpAwarded: 0, duplicate: false, me: snapshotOf(eng, day, today, version) };
 }
 
 /** Counts `day` as a streak day for the student (after the roll to the same day). */
@@ -157,7 +185,9 @@ async function markDay(eng: StudentEngagementDoc, day: string) {
 
 export async function award(input: AwardInput): Promise<EngagementField> {
   const { student } = input;
-  if (!(await engagementEnabled(student.tuitionId))) return { enabled: false };
+  const { enabled, version } = await engagementSettings(student.tuitionId);
+  if (!enabled) return { enabled: false };
+  const levels = levelsFor(version);
   const at = input.at ?? new Date();
   const today = istDate(at);
   const studentId = str(student._id);
@@ -166,11 +196,20 @@ export async function award(input: AwardInput): Promise<EngagementField> {
   if (await XpEvent.exists({ key: input.key })) return { ...(await engagementSnapshot(student, at)), duplicate: true } as EngagementField;
 
   let eng = await ensureEngagement(student, today);
-  let xp = Math.max(0, Math.round(input.xp));
+  const levelBefore = levels.levelForXp(eng.totalXp ?? 0);
+  const last = eng.lastAnswerAt;
+  const context: XpContext = { version, level: levelBefore, msSinceLastAnswer: last && at.getTime() >= last.getTime() ? at.getTime() - last.getTime() : null };
+  const decision: XpDecision = typeof input.xp === "function" ? input.xp(context) : { xp: input.xp };
+  const base = Math.max(0, Math.round(decision.xp));
+  let xp = base;
+  const breakdown: Record<string, unknown> = { ...decision.breakdown, base };
   if (input.practice) {
     xp = await speedGuard(eng, at, xp);
+    if (xp < base) breakdown.speedGuard = true;
     const sofar = await DailyActivity.findOne({ studentId, date: today }).select("practiceXp").lean<{ practiceXp?: number }>();
-    xp = Math.max(0, Math.min(xp, ENGAGEMENT.caps.practicePerDay - (sofar?.practiceXp ?? 0)));
+    const capped = Math.max(0, Math.min(xp, practiceCapOf(version) - (sofar?.practiceXp ?? 0)));
+    if (capped < xp) breakdown.capped = true;
+    xp = capped;
   }
   const hour = istHour(at);
   const lateNight = hour >= ENGAGEMENT.lateNight.fromHour && hour < ENGAGEMENT.lateNight.toHour;
@@ -179,7 +218,7 @@ export async function award(input: AwardInput): Promise<EngagementField> {
     await XpEvent.create({
       key: input.key, studentId, tuitionId: str(student.tuitionId), batchId: str(student.batchId),
       kind: input.kind, xp, date: today, weekKey: istWeekKey(at), league: !lateNight, practice: !!input.practice,
-      meta: input.meta ?? {}, at,
+      meta: input.meta ?? {}, rulesVersion: version, breakdown, at,
     });
   } catch (e) {
     if (isDuplicateKey(e)) return { ...(await engagementSnapshot(student, at)), duplicate: true } as EngagementField;
@@ -207,7 +246,7 @@ export async function award(input: AwardInput): Promise<EngagementField> {
 
   if (xp > 0) {
     eng = (await StudentEngagement.findOneAndUpdate({ _id: eng._id }, { $inc: { totalXp: xp } }, { returnDocument: "after" })) as StudentEngagementDoc;
-    const level = levelForXp(eng.totalXp);
+    const level = levels.levelForXp(eng.totalXp);
     if (level > (eng.level ?? 1)) eng = (await StudentEngagement.findOneAndUpdate({ _id: eng._id }, { $max: { level } }, { returnDocument: "after" })) as StudentEngagementDoc;
   }
 
@@ -222,7 +261,9 @@ export async function award(input: AwardInput): Promise<EngagementField> {
   // Exam-day protection: a test written today keeps the streak even below the goal.
   if (testDay) eng = await markDay(eng, today);
 
-  return { enabled: true, xpAwarded: xp, duplicate: false, me: snapshotOf(eng, day, today) };
+  const me = snapshotOf(eng, day, today, version);
+  const levelUp = me.xp.level > levelBefore ? { from: levelBefore, to: me.xp.level, title: me.xp.title } : null;
+  return { enabled: true, xpAwarded: xp, duplicate: false, me, levelUp, breakdown };
 }
 
 /**
