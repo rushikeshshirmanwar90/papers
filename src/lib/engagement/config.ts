@@ -92,6 +92,31 @@ export function levelFactorOf(level: number, difficulty: string | null | undefin
   return factor;
 }
 
+/**
+ * What each action pays this student now (their rules version and level), for the app's "How you
+ * earn XP" table. The award code uses the same numbers, so the table is never out of date.
+ */
+export function earnTable(version: RulesVersion, level: number) {
+  const D = ["Easy", "Medium", "Hard"] as const;
+  const v1 = version === 1;
+  return {
+    version,
+    practice: D.map((d) => ({
+      difficulty: d,
+      right: v1 ? ENGAGEMENT.xp.practiceCorrect * difficultyOf(d) : Math.round(ENGAGEMENT_V2.practice.correct[d] * levelFactorOf(level, d)),
+      full: v1 ? ENGAGEMENT.xp.practiceCorrect * difficultyOf(d) : ENGAGEMENT_V2.practice.correct[d],
+      wrong: v1 ? ENGAGEMENT.xp.practiceWrong : ENGAGEMENT_V2.practice.wrong[d],
+    })),
+    mistakeFixed: D.map((d) => ({ difficulty: d, xp: v1 ? ENGAGEMENT.xp.mistakeFixed : ENGAGEMENT_V2.mistakeFixed[d] })),
+    selfPerQuestion: v1 ? { min: ENGAGEMENT.xp.selfPerQuestion, max: ENGAGEMENT.xp.selfPerQuestion } : { min: ENGAGEMENT_V2.selfPerQuestion.Easy, max: ENGAGEMENT_V2.selfPerQuestion.Hard },
+    selfMax: v1 ? ENGAGEMENT.xp.selfMax : ENGAGEMENT_V2.selfMax,
+    test: v1 ? ENGAGEMENT.xp.testSubmitted : ENGAGEMENT_V2.testSubmitted,
+    learnCheck: v1 ? null : ENGAGEMENT_V2.learnCheckBonus,
+    practicePerDay: practiceCapOf(version),
+    lateNight: ENGAGEMENT.lateNight,
+  };
+}
+
 /** The practice cap that applies under a rules version. */
 export const practiceCapOf = (version: RulesVersion) => (version === 2 ? ENGAGEMENT_V2.practicePerDay : ENGAGEMENT.caps.practicePerDay);
 

@@ -5,8 +5,8 @@
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
-import { levelFactorOf } from "@/lib/engagement/config";
-import { levelForXp, levelsFor, stepV2, titleOf, xpForLevel } from "@/lib/engagement/levels";
+import { earnTable, levelFactorOf } from "@/lib/engagement/config";
+import { levelForXp, levelsFor, nextTitleOf, stepV2, titleOf, xpForLevel } from "@/lib/engagement/levels";
 import { firstTryXp, mistakeFixedXp } from "@/lib/engagement/rules";
 
 const v2 = (level: number, msSinceLastAnswer: number | null = null) => ({ version: 2 as const, level, msSinceLastAnswer });
@@ -52,6 +52,30 @@ describe("XP table (pure)", () => {
     assert.equal(levelFactorOf(11, "Easy"), 0.8);
     assert.equal(levelFactorOf(31, "Medium"), 0.75);
     assert.equal(levelFactorOf(99, "Hard"), 1);
+  });
+});
+
+describe("earn table (what the app shows)", () => {
+  test("v2 at level 25: Easy and Medium scaled, Hard full; the same numbers firstTryXp pays", () => {
+    const t = earnTable(2, 25);
+    assert.deepEqual(t.practice, [
+      { difficulty: "Easy", right: 6, full: 10, wrong: 2 },
+      { difficulty: "Medium", right: 14, full: 16, wrong: 3 },
+      { difficulty: "Hard", right: 24, full: 24, wrong: 4 },
+    ]);
+    for (const row of t.practice) assert.equal(row.right, firstTryXp(row.difficulty, true, v2(25)).xp);
+    assert.deepEqual([t.test, t.learnCheck, t.practicePerDay, t.selfMax], [80, 15, 300, 120]);
+  });
+  test("v1: the old flat numbers, no Learn & check bonus", () => {
+    const t = earnTable(1, 25);
+    assert.deepEqual(t.practice.map((r) => r.right), [10, 15, 20]);
+    assert.equal(t.learnCheck, null);
+    assert.equal(t.practicePerDay, 400);
+  });
+  test("next title", () => {
+    assert.deepEqual(nextTitleOf(1), { title: "Molecule", level: 5 });
+    assert.deepEqual(nextTitleOf(12), { title: "Catalyst", level: 15 });
+    assert.equal(nextTitleOf(55), null);
   });
 });
 

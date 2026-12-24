@@ -1,7 +1,7 @@
 import type { Session } from "@/lib/auth";
-import { ENGAGEMENT, goalXpOf, practiceCapOf, rulesVersionOf, type RulesVersion } from "@/lib/engagement/config";
+import { ENGAGEMENT, earnTable, goalXpOf, practiceCapOf, rulesVersionOf, type RulesVersion } from "@/lib/engagement/config";
 import { addLeagueXp, boardsOf } from "@/lib/engagement/league";
-import { levelsFor } from "@/lib/engagement/levels";
+import { levelsFor, nextTitleOf } from "@/lib/engagement/levels";
 import { emptyStreak, markStreakDay, rollStreak, type StreakState } from "@/lib/engagement/streak";
 import { istDate, istHour, istWeekKey } from "@/lib/engagement/time";
 import DailyActivity, { type DailyActivityDoc } from "@/models/DailyActivity";
@@ -61,6 +61,8 @@ export interface MeSnapshot {
   xp: ReturnType<ReturnType<typeof levelsFor>["levelProgress"]> & { total: number };
   today: { date: string; xp: number; goal: number; goalKey: string; goalMet: boolean; practiceXp: number; practiceCap: number };
   streak: { current: number; longest: number; freezes: number; maxFreezes: number; securedToday: boolean };
+  /** What each action pays at the student's level, and the next title (the app's "How you earn XP"). */
+  earn: ReturnType<typeof earnTable> & { nextTitle: { title: string; level: number } | null };
 }
 
 /** An award that crossed into a higher level: for one celebration and the title. */
@@ -166,6 +168,7 @@ export function snapshotOf(eng: StudentEngagementDoc, day: Pick<DailyActivityDoc
       practiceCap: practiceCapOf(version),
     },
     streak: { current: s.current, longest: s.longest, freezes: s.freezes, maxFreezes: ENGAGEMENT.streak.maxFreezes, securedToday: s.lastGoalDate === today },
+    earn: { ...earnTable(version, levelsFor(version).levelForXp(total)), nextTitle: nextTitleOf(levelsFor(version).levelForXp(total)) },
   };
 }
 

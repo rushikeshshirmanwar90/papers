@@ -62,6 +62,12 @@ export function titleOf(level: number) {
   return stars ? `${band.title} ★${stars}` : band.title;
 }
 
+/** The next title and the level it starts at; null past the last band (Supernova gains stars instead). */
+export function nextTitleOf(level: number): { title: string; level: number } | null {
+  const next = TITLES.find((t) => t.from > level);
+  return next ? { title: next.title, level: next.from } : null;
+}
+
 function progressWith(xp: number, toLevel: (xp: number) => number, total: (level: number) => number) {
   const sum = Math.max(0, Math.floor(xp));
   const level = toLevel(sum);
