@@ -1,5 +1,6 @@
 import { engine, safeAward, engagementSnapshot, type AwardInput, type AwardStudent, type EngagementField, type XpContext, type XpDecision } from "@/lib/engagement/award";
 import { enqueueManyOr, type JobData } from "@/lib/infra/queues";
+import { effectiveDifficulty } from "@/lib/difficulty/calibrate";
 import { ENGAGEMENT, ENGAGEMENT_V2, difficultyName, difficultyOf, levelFactorOf } from "@/lib/engagement/config";
 import { istDate } from "@/lib/engagement/time";
 import PracticeAnswer from "@/models/PracticeAnswer";
@@ -62,7 +63,7 @@ export function mistakeFixedXp(difficulty: string | null | undefined, context: X
  */
 export function practiceEngagement(
   student: AwardStudent,
-  question: { _id: unknown; difficulty?: string | null; subject?: string; chapter?: string; topic?: string },
+  question: { _id: unknown; difficulty?: string | null; calibration?: { difficulty?: string; calibrated?: boolean } | null; subject?: string; chapter?: string; topic?: string },
   answer: { correct: boolean; prev: { correct: boolean } | null | undefined },
   at = new Date()
 ) {
@@ -71,8 +72,12 @@ export function practiceEngagement(
     const sid = String(student._id);
     const qid = String(question._id);
     const meta = { questionId: qid, subject: question.subject, chapter: question.chapter, topic: question.topic, difficulty: question.difficulty ?? null };
+    // v2 pays by the calibrated difficulty when the question has one (lib/difficulty); v1 by the label.
+    const difficultyFor = (context: XpContext) => (context.version === 2 ? effectiveDifficulty(question) : question.difficulty);
+    const calibrated = (context: XpContext, decision: XpDecision): XpDecision =>
+      context.version === 2 && question.calibration?.calibrated ? { ...decision, breakdown: { ...decision.breakdown, calibrated: true, label: question.difficulty ?? null } } : decision;
     if (!answer.prev) {
-      const xp = (context: XpContext) => firstTryXp(question.difficulty, answer.correct, context);
+      const xp = (context: XpContext) => calibrated(context, firstTryXp(difficultyFor(context), answer.correct, context));
       return safeAward({
         student, kind: answer.correct ? "practice.correct" : "practice.wrong", key: `practice:${sid}:${qid}:first`, xp, meta, at,
         practice: true, counts: { question: true, correct: answer.correct },
@@ -80,7 +85,7 @@ export function practiceEngagement(
     }
     if (!answer.prev.correct && answer.correct) {
       return safeAward({
-        student, kind: "mistake.fixed", key: `fix:${sid}:${qid}:${istDate(at)}`, xp: (context: XpContext) => mistakeFixedXp(question.difficulty, context), meta, at,
+        student, kind: "mistake.fixed", key: `fix:${sid}:${qid}:${istDate(at)}`, xp: (context: XpContext) => calibrated(context, mistakeFixedXp(difficultyFor(context), context)), meta, at,
         practice: true, counts: { question: true, correct: true, fixed: true },
       });
     }

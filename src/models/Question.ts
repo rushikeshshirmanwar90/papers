@@ -18,6 +18,11 @@ export interface QuestionDoc extends Document {
   correctAnswer: string;
   answerType: AnswerType;
   difficulty: Difficulty;
+  /**
+   * The difficulty from students' first-try answers (lib/difficulty), written nightly when
+   * DIFFICULTY_CALIBRATION=true. `difficulty` above stays the bank's label. Missing until calibrated.
+   */
+  calibration?: { difficulty: Difficulty; solveRate: number; rawRate: number; answers: number; calibrated: boolean; version: number; at: Date } | null;
   explanation?: string;
   source?: string;
   diagramUrls?: string[];
@@ -62,6 +67,13 @@ const QuestionSchema = new Schema<QuestionDoc>({
   correctAnswer: { type: String, default: "" },
   answerType: { type: String, enum: ["MCQ", "Numerical", "Bonus", "Descriptive"], default: "MCQ" },
   difficulty: { type: String, enum: ["Easy", "Medium", "Hard"], default: "Medium" },
+  calibration: {
+    type: new Schema(
+      { difficulty: String, solveRate: Number, rawRate: Number, answers: Number, calibrated: Boolean, version: Number, at: Date },
+      { _id: false }
+    ),
+    default: undefined,
+  },
   explanation: { type: String, default: "" },
   source: { type: String, default: "" },
   diagramUrls: { type: [String], default: [] },

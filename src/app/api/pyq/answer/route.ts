@@ -25,8 +25,8 @@ export const POST = route(async (req) => {
   const bank = practiceBankOf(session.user);
   if (!bank || !isObjectId(body.questionId)) throw notFound("This question");
   const q = await Question.findOne({ _id: body.questionId, ...pyqBankFilter(bank) })
-    .select("subject standard chapter topic difficulty answerType correctAnswer explanation explanationDiagramUrls")
-    .lean<{ _id: unknown; subject: string; standard: string; chapter: string; topic: string; difficulty?: string; answerType: string; correctAnswer: string; explanation: string; explanationDiagramUrls: string[] }>();
+    .select("subject standard chapter topic difficulty calibration answerType correctAnswer explanation explanationDiagramUrls")
+    .lean<{ _id: unknown; subject: string; standard: string; chapter: string; topic: string; difficulty?: string; calibration?: { difficulty?: string; calibrated?: boolean } | null; answerType: string; correctAnswer: string; explanation: string; explanationDiagramUrls: string[] }>();
   if (!q) throw notFound("This question");
 
   const selected = cleanAnswer(q, body.selected);

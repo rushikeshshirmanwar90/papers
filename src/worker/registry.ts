@@ -5,6 +5,7 @@ import type { JobData, JobName } from "@/lib/infra/queues";
 import { MAIL_HANDLERS } from "@/lib/mail-jobs";
 import { PUSH_HANDLERS } from "@/lib/push";
 import { XP_HANDLERS } from "@/lib/engagement/rules";
+import { DIFFICULTY_HANDLERS } from "@/lib/difficulty/jobs";
 import { TEST_HANDLERS } from "@/lib/test-jobs";
 import { AI_HANDLERS } from "@/lib/quest-ai/jobs";
 
@@ -22,7 +23,7 @@ export const HANDLERS: Handlers = {
   },
   mail: MAIL_HANDLERS,
   push: PUSH_HANDLERS,
-  xp: XP_HANDLERS,
+  xp: { ...XP_HANDLERS, ...DIFFICULTY_HANDLERS },
   tests: TEST_HANDLERS,
   ai: AI_HANDLERS,
   pdf: {},

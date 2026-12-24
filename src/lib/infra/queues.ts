@@ -43,6 +43,8 @@ export interface JobData {
   xp: {
     /** Participation XP for one finished test attempt (lib/engagement/rules.ts). `at` is when it was earned. */
     test: { attempt: { testId: string; studentId: string; tuitionId: string; batchId: string | null; startedAt: string; submittedAt: string }; at: string };
+    /** Nightly: question difficulty from first-try answers (lib/difficulty), when DIFFICULTY_CALIBRATION=true. */
+    calibrate: Record<string, never>;
   };
   /** Things that happen at a test's times instead of on the next request (lib/test-jobs.ts). */
   tests: {
@@ -242,6 +244,13 @@ export async function repeatEvery<Q extends QueueName, N extends JobName<Q>>(que
   if (!target) return false;
   await target.upsertJobScheduler(id, { every: everyMs }, { name, data });
   return true;
+}
+
+/** Removes a schedule set by repeatEvery or repeatCron (e.g. a feature switched off again). No schedule: nothing happens. */
+export async function stopRepeating(queue: QueueName, id: string) {
+  const target = await queueOf(queue);
+  if (!target) return false;
+  return target.removeJobScheduler(id);
 }
 
 /** A job on a cron schedule (`pattern`, in time zone `tz`), kept in Redis under `id` like repeatEvery. */

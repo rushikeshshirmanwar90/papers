@@ -5,8 +5,9 @@ import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { infra, type QueueName } from "@/lib/infra/config";
 import { presenceKey, PRESENCE_TTL_SECONDS, type WorkerPresence } from "@/lib/infra/presence";
-import { queuePrefix, repeatCron, repeatEvery } from "@/lib/infra/queues";
+import { queuePrefix, repeatCron, repeatEvery, stopRepeating } from "@/lib/infra/queues";
 import { SWEEP_EVERY_MS } from "@/lib/test-jobs";
+import { calibrationOn } from "@/lib/difficulty/jobs";
 import { logRedisError } from "@/lib/infra/redis";
 import { startLiveGuard } from "./guard";
 import { hasHandlers, processorFor } from "./registry";
@@ -60,6 +61,15 @@ async function main() {
     await repeatEvery("tests", "tests-sweep", SWEEP_EVERY_MS, "sweep", {}).catch((error) =>
       console.warn("[worker] couldn't set the tests sweep:", error instanceof Error ? error.message : error)
     );
+  }
+
+  // Every night at 02:30 IST: question difficulty from first-try answers (lib/difficulty), once switched on.
+  // The schedule lives in Redis, so switching it off removes it again.
+  if (workers.has("xp")) {
+    const set = calibrationOn()
+      ? repeatCron("xp", "difficulty-calibrate", process.env.DIFFICULTY_CALIBRATION_CRON || "30 2 * * *", "Asia/Kolkata", "calibrate", {})
+      : stopRepeating("xp", "difficulty-calibrate");
+    await set.catch((error) => console.warn("[worker] couldn't set the difficulty calibration:", error instanceof Error ? error.message : error));
   }
 
   // Quest AI: every night, queue explanations of the topics tests use, then the rest of the syllabus.
