@@ -129,6 +129,14 @@ describe("boards (lib)", () => {
     await m.league.setLeagueHidden(s.a2._id, false);
   });
 
+  test("batch activity: who earned XP this week, the batch's XP, who hid, who is quiet", async () => {
+    const week = await m.league.batchActivity(batchA, tuitionId, { at: ist(3) });
+    assert.deepEqual(week, { students: 5, active: 5, totalXp: 100 + 150 + 100 + 60 + 50, hidden: 0, quiet: [] });
+    const next = await m.league.batchActivity(batchA, tuitionId, { at: ist(9) });
+    assert.deepEqual(next.quiet, ["a1", "a2", "a3", "a4", "a5"], "a new week: everyone is quiet until they earn, listed by name");
+    assert.equal(next.active, 0);
+  });
+
   test("next week starts empty; last week's result comes with it", async () => {
     const ref = await refOf(s.a1, "batch");
     await give(s.a1, 30, ist(7));
@@ -149,7 +157,11 @@ describe("routes", () => {
   };
 
   test("GET /api/league: this week's board and the boards to switch between", async () => {
-    await give(s.a5, 5, new Date());
+    // Today, outside the late-night hours (00:00–05:00 IST), so it counts whenever the test runs.
+    const now = new Date();
+    const istHour = new Date(now.getTime() + 5.5 * 3600 * 1000).getUTCHours();
+    const daytime = istHour >= 5 ? now : new Date(now.getTime() + (5 - istHour) * 3600 * 1000);
+    await give(s.a5, 5, daytime);
     const { status, body } = await get(m.leagueRoute, "/api/league?board=cohort", s.a5.token);
     assert.equal(status, 200);
     assert.equal(body.available, true);
@@ -172,6 +184,9 @@ describe("routes", () => {
     assert.equal(ok.status, 200);
     assert.equal(ok.body.boardName, "11th NEET");
     assert.equal(ok.body.me, null);
+    const batch = await get(m.teacherRoute, `/api/teacher/league?batchId=${batchB}`, teacherToken);
+    assert.deepEqual(batch.body.activity, { students: 1, active: 0, totalXp: 0, hidden: 0, quiet: ["b1"] }, "b1's XP was in an earlier week");
+    assert.equal(ok.body.activity, null, "the class & exam board has no batch activity");
     const no = await get(m.teacherRoute, `/api/teacher/league?batchId=${batchA}`, otherTeacherToken);
     assert.equal(no.status, 404);
     const student = await get(m.teacherRoute, `/api/teacher/league?batchId=${batchA}`, s.a1.token);

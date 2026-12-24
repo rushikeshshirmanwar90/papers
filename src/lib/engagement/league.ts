@@ -181,3 +181,24 @@ export async function leaguesOn(tuitionId: Id) {
   const t = await Tuition.findById(str(tuitionId)).select("engagement").lean<{ engagement?: { enabled?: boolean; leagues?: boolean } }>();
   return t?.engagement?.enabled !== false && t?.engagement?.leagues !== false;
 }
+
+/**
+ * For a batch's teachers: how many of the batch's students earned XP in the week, the batch's league
+ * XP, how many hid, and who earned none ("quiet", by name), so a teacher can reach out before marks
+ * drop. Students only of this batch; counts and names, never marks.
+ */
+export async function batchActivity(batchId: Id, tuitionId: Id, { at = new Date(), week = "this" }: { at?: Date; week?: "this" | "last" } = {}) {
+  const weekKey = week === "last" ? previousWeekKey(at) : istWeekKey(at);
+  const [students, rows] = await Promise.all([
+    User.find({ tuitionId: str(tuitionId), role: "student", batchId: str(batchId) }).select("name").lean<{ _id: Types.ObjectId; name: string }[]>(),
+    LeagueScore.find({ weekKey, board: "batch", boardKey: str(batchId), xp: { $gt: 0 } }).select("studentId xp hidden").lean<{ studentId: Types.ObjectId; xp: number; hidden: boolean }[]>(),
+  ]);
+  const earned = new Set(rows.map((r) => String(r.studentId)));
+  return {
+    students: students.length,
+    active: students.filter((s) => earned.has(String(s._id))).length,
+    totalXp: rows.reduce((sum, r) => sum + r.xp, 0),
+    hidden: rows.filter((r) => r.hidden).length,
+    quiet: students.filter((s) => !earned.has(String(s._id))).map((s) => s.name).sort((a, b) => a.localeCompare(b)),
+  };
+}
