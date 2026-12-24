@@ -75,6 +75,25 @@ test("unknown names come after the known ones, A→Z; Mix Examples last", () => 
   assert.deepEqual(["Zeta chapter", "Solutions", "Alpha chapter"].sort(m.order.compareChapters("12th", "Chemistry")), ["Solutions", "Alpha chapter", "Zeta chapter"]);
 });
 
+test("compareInSyllabus: class, then chapter, then topic; AI learning's 11/12 and Botany/Zoology work", () => {
+  const { compareInSyllabus } = m.order;
+  const places = [
+    { standard: "12", subject: "Chemistry", chapter: "Electrochemistry", topic: "Corrosion" },
+    { standard: "12", subject: "Chemistry", chapter: "Solutions", topic: "Colligative properties" },
+    { standard: "11", subject: "Zoology", chapter: "Animal Kingdom", topic: "Phylum-Chordata" },
+    { standard: "11th", subject: "Biology", chapter: "Animal Kingdom", topic: "Phylum-Porifera" },
+    { standard: "12", subject: "Chemistry", chapter: "Electrochemistry", topic: "Electrochemical cells" },
+  ];
+  assert.deepEqual([...places].sort(compareInSyllabus).map((p) => p.topic), [
+    "Phylum-Porifera",
+    "Phylum-Chordata",
+    "Colligative properties",
+    "Electrochemical cells",
+    "Corrosion",
+  ]);
+  assert.equal(compareInSyllabus({ standard: "11", subject: "Physics", chapter: "Units and Measurements" }, { standard: "11th", subject: "Physics", chapter: "Units and Measurements" }), 0);
+});
+
 test("syllabusFor lists the chapters and topics in teaching order", async () => {
   const chapters = await m.syllabus.syllabusFor("Chemistry", ["12th"]);
   assert.deepEqual(chapters.map((c) => c.chapter), ["Solutions", "Electrochemistry", "Chemical Kinetics"]);

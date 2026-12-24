@@ -1,4 +1,5 @@
-import orderFile from "@/lib/syllabus-order.json";
+// Relative, so the ai-learning .mjs files that import this resolve it too.
+import orderFile from "./syllabus-order.json";
 
 // The order chapters and topics are taught in, so the syllabus lists them that
 // way rather than A→Z. syllabus-order.json is built from the NCERT books by
@@ -50,6 +51,39 @@ export const compareTopics = (standard: string, subject: string, chapter: string
 export const chapterPosition = rankOfChapter;
 /** Where a topic falls in its chapter's teaching order; unknown topics after, Mix Examples last. */
 export const topicPosition = rankOfTopic;
+
+/** A topic anywhere in the syllabus. AI learning writes classes as "11"/"12"; the bank may say Botany/Zoology. */
+export interface SyllabusPlace {
+  standard?: string | null;
+  subject?: string | null;
+  chapter?: string | null;
+  topic?: string | null;
+}
+
+const CLASS_OF: Record<string, string> = { "11": "11th", "12": "12th" };
+const SUBJECT_OF: Record<string, string> = { Botany: "Biology", Zoology: "Biology" };
+const CLASSES = ["9th", "10th", "11th", "12th"];
+
+/**
+ * Teaching order across classes and subjects, for lists that rank topics by
+ * something else first (priority, score) and need a tie-break that isn't A→Z:
+ * the earlier class, then the earlier chapter, then the earlier topic. Topics of
+ * different subjects at the same place in their books tie (0).
+ */
+export function compareInSyllabus(a: SyllabusPlace, b: SyllabusPlace) {
+  const place = (p: SyllabusPlace) => {
+    const standard = CLASS_OF[p.standard ?? ""] ?? p.standard ?? "";
+    const subject = SUBJECT_OF[p.subject ?? ""] ?? p.subject ?? "";
+    const classAt = CLASSES.indexOf(standard);
+    return [
+      classAt < 0 ? CLASSES.length : classAt,
+      rankOfChapter(standard, subject, p.chapter ?? ""),
+      p.topic ? rankOfTopic(standard, subject, p.chapter ?? "", p.topic) : -1,
+    ];
+  };
+  const x = place(a), y = place(b);
+  return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+}
 
 /** The NCERT section that teaches a topic ("2.4"), null when NCERT doesn't, undefined when unknown. */
 export const ncertSection = (standard: string, subject: string, chapter: string, topic: string) =>

@@ -35,7 +35,7 @@ Steps 1 and 2 work even when the AI model is off. Do Step 0 before the first rea
 4. **Additive only.** No existing API field changes or disappears: old app builds are in use.
 5. Nothing from the guide appears inside a live test (`test-runner.tsx` while answering).
 6. Never use a test's questions, chapters or topics before its results are released, and never tell a student what an upcoming test contains.
-7. No new XP. Answers already earn XP through `award()`. Opening a page earns nothing.
+7. Opening or reading a page earns nothing. Answers earn XP through `award()`; the only new XP is the bonuses agreed in `XP_LEVELS_LEADERBOARD_PLAN.md` (workspace root) §4.2: Learn & check (+15) and plan tasks (+20 each, +30 for all of a day's tasks).
 8. App: use `@/components/kit` and the owl components (the student look is `owl` in `src/design/scope.tsx`). No new colours, fonts or packages. Ignore "build in neobrutalism" in older docs.
 9. Copy is kind and short. No blame, no ranks, no promised marks, no fake urgency. Never show a number the data doesn't hold.
 10. `papers` is a public repo: no passwords, URLs or keys in any commit.
@@ -165,7 +165,7 @@ export interface GuideTopic {
   topic: string;
   /** Chapter weightage the tuition set; null when not set. */
   marks: number | null;
-  /** NCERT order, the student's own class first. */
+  /** NCERT order, the student's own class first: `compareInSyllabus` / `chapterPosition` and `topicPosition` from `src/lib/syllabus-order.ts`. */
   order: number;
   /** Overall level and share right (topic-stats.ts). */
   level: QuestLevel;
@@ -463,11 +463,11 @@ model would take the CPU the test needs.
 
 ## 7. Step 1: the brain (`papers`)
 
-**New files:** `src/lib/guide/plan.ts` (§4.2) · `chapter-order.ts` · `evidence.ts` · `profile.ts` · `text.ts` · `guide.ts` · `src/lib/student-roadmap.ts` · `src/models/StudentGuide.ts` · `src/app/api/guide/me/route.ts` · `scripts/migrations/2026-12-18-student-guide.mjs` · `tests/guide-plan.test.ts` · `tests/guide-routes.test.ts`
+**New files:** `src/lib/guide/plan.ts` (§4.2) · `evidence.ts` · `profile.ts` · `text.ts` · `guide.ts` · `src/lib/student-roadmap.ts` · `src/models/StudentGuide.ts` · `src/app/api/guide/me/route.ts` · `scripts/migrations/2026-12-18-student-guide.mjs` · `tests/guide-plan.test.ts` · `tests/guide-routes.test.ts`
 
 1. **`student-roadmap.ts`:** move the chapter-building code out of `api/student/roadmap/route.ts`; the route calls it and answers exactly as before. Fix F2 there: when a chapter name is in both classes, count only answers whose topic belongs to that class's chapter.
 2. **`topic-stats.ts`:** add `lastAt` (latest test `submittedAt` or practice `answeredAt`) to `TopicStat`. Nothing else changes.
-3. **`chapter-order.ts`:** a constant made once from `data/ncert-grounding/evidence/chapter-map.csv` (the server image has no `data/` folder). Key `subject|standard|chapter` in lower case, value the last 3 digits of the first NCERT code (`keph103` → 103). Needed because `syllabusFor()` sorts chapters by name, not in teaching order. A missing chapter gets 999.
+3. **Order: no `chapter-order.ts` any more.** `syllabusFor()` now lists chapters and topics in NCERT teaching order (`src/lib/syllabus-order.ts`, built from the NCERT books and checked by hand). Set `order` = the topic's index after sorting all topics with `compareInSyllabus` (the student's own class first). Don't add positions together: unknown chapters and topics have a large sentinel position.
 4. **`evidence.ts`:** `guideTopics(student)` returns `GuideTopic[]` for all the student's subjects from `student-roadmap.ts`, one `topicStatsByStudent` call and the practice rows of the last 14 days. `testWeak`: the student's last 5 released tests closed within 14 days, through `releasedOnly()` and `buildStudentTopics()`, so it works without Redis or the worker. Match topics by subject + chapter + topic in lower case. Wrap it in `cached("guide:base:<studentId>", 60, …)`; today's progress is always read fresh.
 5. **`guide.ts`:** builds the response, keeps `StudentGuide`, handles the actions.
    - New day: write yesterday into `history`, then set the plan with `findOneAndUpdate` on `plan.date ≠ today`, so two requests at once make one plan.

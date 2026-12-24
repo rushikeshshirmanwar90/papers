@@ -1,4 +1,5 @@
 import { LEVEL_LABELS, fromLegacy } from '../quest-ai/classify.ts';
+import { compareInSyllabus } from '../syllabus-order.ts';
 // Presentation over the existing intelligence engine. No scoring, inference,
 // assessment writes, or guessed textbook/official-syllabus joins happen here.
 export function examOf(student) {
@@ -87,7 +88,8 @@ export function buildCompanion(profile) {
   const rawAreas = [...profile.subtopics.filter(a => a.standard === profile.student.standard), ...(profile.foundationAreas || []).filter(a => profile.student.standard === '12' && a.standard === '11')].filter(inScope);
   const order = ['Focus first', 'Practice next', 'Revise soon', 'Needs assessment', 'Not yet studied', 'Doing well'];
   const ranked = rawAreas.map(makeArea).sort((a, b) => Number(!a.fromTest) - Number(!b.fromTest) || order.indexOf(a.priority) - order.indexOf(b.priority)
-    || (recommendations.get(b.key)?.score || 0) - (recommendations.get(a.key)?.score || 0) || a.key.localeCompare(b.key));
+    // Ties go to the topic taught earlier (NCERT order), not A→Z.
+    || (recommendations.get(b.key)?.score || 0) - (recommendations.get(a.key)?.score || 0) || compareInSyllabus(a, b) || a.key.localeCompare(b.key));
   // A named prerequisite is used only when its relationship is explicitly reviewed
   // and the exact prerequisite is present in the student's scoped evidence.
   for (const r of profile.recommendations) {

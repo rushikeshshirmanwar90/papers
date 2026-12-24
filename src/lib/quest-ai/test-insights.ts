@@ -4,6 +4,7 @@ import { outOfSyllabus } from "@/lib/exam-scope";
 import { enqueue, jobInfo } from "@/lib/infra/queues";
 import { pushOnce } from "@/lib/push";
 import { bankNodeId } from "@/lib/syllabus-mapping/build";
+import { compareInSyllabus } from "@/lib/syllabus-order";
 import { schoolSubjectOf, topicStatsByStudent, type TopicStat } from "@/lib/topic-stats";
 import { topicPerformance, statusOfAnswer, type AttemptRow } from "@/lib/test-results";
 import TestAttempt from "@/models/TestAttempt";
@@ -117,7 +118,7 @@ export function buildStudentTopics(test: InsightTest, attempt: Pick<AttemptRow, 
         skipped: qs?.skipped ?? [],
       };
     })
-    .sort((a, b) => ORDER.indexOf(a.thisTest.level) - ORDER.indexOf(b.thisTest.level) || (a.thisTest.shown ?? 0) - (b.thisTest.shown ?? 0) || a.label.localeCompare(b.label));
+    .sort((a, b) => ORDER.indexOf(a.thisTest.level) - ORDER.indexOf(b.thisTest.level) || (a.thisTest.shown ?? 0) - (b.thisTest.shown ?? 0) || compareInSyllabus({ ...a, standard: test.standard }, { ...b, standard: test.standard }) || a.label.localeCompare(b.label));
 }
 
 /** The topic explanations a student's topics call for: weak ones simply, Getting there by example (plan §3.2). Strong ones only on request. */
@@ -442,7 +443,9 @@ export async function classInsights(db: Db, test: TestRoomDoc) {
     return ["missing", "failed", "completed", "unreachable"].includes((await jobInfo("ai", notesId(testId, t))).state) ? "on-request" : "preparing";
   };
   const out = [];
-  for (const t of topics.sort((a, b) => ORDER.indexOf(a.questLevel) - ORDER.indexOf(b.questLevel) || (a.shown ?? 0) - (b.shown ?? 0))) {
+  // Ties go to the topic taught earlier (NCERT order).
+  const standard = (test as InsightTest).standard;
+  for (const t of topics.sort((a, b) => ORDER.indexOf(a.questLevel) - ORDER.indexOf(b.questLevel) || (a.shown ?? 0) - (b.shown ?? 0) || compareInSyllabus({ ...a, standard }, { ...b, standard }))) {
     const weak = t.questLevel === "weak";
     const notes = weak && model ? await findTeacherNotes(db, notesId(testId, t)) : null;
     out.push({

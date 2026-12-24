@@ -1,5 +1,6 @@
 import { scoreAnswers } from '../marking.ts';
 import { RULES, classify, profileClassification } from '../quest-ai/classify.ts';
+import { compareInSyllabus } from '../syllabus-order.ts';
 
 export const ALGORITHM = 'phase2b-v2';
 const DAY = 86400000;
@@ -89,7 +90,7 @@ export function calculate(student, assessments, mappings, asOf = Date.now(), pra
     const score = stats.attempted === 0 ? 0 : Math.round((severity * .35 + recentWeakness * .2 + urgency * .15 + prerequisiteImportance * 10 + Math.min(10, repeated * 3)) * (.3 + .7 * stats.confidence));
     const reason = `${stats.accuracy === null ? 'No attempted-answer evidence' : `${stats.accuracy}% accuracy (${stats.attempted} attempted, ${stats.skipped} skipped)`}; ${repeated} repeatedly missed questions; recent accuracy ${stats.recentAccuracy ?? 'unavailable'}; ${stats.classification}; mapping ${mapping.reviewStatus}.`;
     return { key, examVersion: mapping.examVersion, subject: mapping.subject, standard: mapping.standard, chapter: mapping.chapter, topic: mapping.topic, subtopic: mapping.subtopic, score, priority: score >= 50 ? 'high' : score >= 25 ? 'medium' : 'low', reason, accuracy:stats.accuracy, classification:stats.classification, availableQuestions, bankAvailability, confidence: stats.confidence, revisionUrgency: Math.round(urgency), action: stats.classification === 'not studied' ? 'start learning, then take a diagnostic' : stats.classification === 'needs diagnosis' ? 'collect diagnostic evidence' : stats.classification === 'strong' ? 'spaced revision' : 'revise and practise', mappingConfidence: mapping.confidence, reviewStatus: mapping.reviewStatus, prerequisiteImportance };
-  }).sort((a,b)=>b.score-a.score || a.key.localeCompare(b.key));
+  }).sort((a,b)=>b.score-a.score || compareInSyllabus(a,b) || a.key.localeCompare(b.key)); // ties: NCERT order
   const history = [...new Map(assessments.filter(a=>a.studentId===student.studentId && a.status==='submitted' && Date.parse(a.submittedAt)<=asOf && a.questions.every(q=>q.examVersion===student.examVersion)).map(a=>[a.assessmentId,a])).values()].map(a=>({ assessmentId:a.assessmentId, at:a.submittedAt, ...summarize(rows.filter(r=>r.assessmentId===a.assessmentId), asOf), result:a.result })).sort((a,b)=>a.at.localeCompare(b.at));
   return { student, algorithm: ALGORITHM, asOf: new Date(asOf).toISOString(), summary: summarize(rows, asOf), subjects, topics, subtopics,
     notStudiedAreas: subtopics.filter(t=>t.classification==='not studied'), needsDiagnosisAreas:subtopics.filter(t=>t.classification==='needs diagnosis'), weakAreas: subtopics.filter(t=>t.classification==='weak'), strongAreas: subtopics.filter(t=>t.classification==='strong'), history, mistakes, recommendations,
