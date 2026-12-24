@@ -1,5 +1,6 @@
 import type { Session } from "@/lib/auth";
 import { ENGAGEMENT, goalXpOf, practiceCapOf, rulesVersionOf, type RulesVersion } from "@/lib/engagement/config";
+import { addLeagueXp, boardsOf } from "@/lib/engagement/league";
 import { levelsFor } from "@/lib/engagement/levels";
 import { emptyStreak, markStreakDay, rollStreak, type StreakState } from "@/lib/engagement/streak";
 import { istDate, istHour, istWeekKey } from "@/lib/engagement/time";
@@ -242,6 +243,15 @@ export async function award(input: AwardInput): Promise<EngagementField> {
   } catch (e) {
     if (!isDuplicateKey(e)) throw e; // a concurrent first award of the day created the row
     day = (await DailyActivity.findOneAndUpdate({ studentId, date: today }, dayUpdate, { returnDocument: "after" })) as DailyActivityDoc;
+  }
+
+  // The weekly leaderboards: league XP only (not late night). A failure here never loses the award.
+  if (xp > 0 && !lateNight) {
+    try {
+      await addLeagueXp({ studentId: studentId!, tuitionId: str(student.tuitionId)!, boards: await boardsOf(studentId!, str(student.tuitionId)!), weekKey: istWeekKey(at), xp, at, hidden: !!eng.leagueHidden });
+    } catch (error) {
+      console.error("[engagement] league update failed", error);
+    }
   }
 
   if (xp > 0) {

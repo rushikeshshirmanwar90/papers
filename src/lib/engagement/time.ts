@@ -30,3 +30,14 @@ export const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b
 
 /** The date n days after `date` ('YYYY-MM-DD'). */
 export const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+
+/** The last moment of the IST week `d` falls in (Sunday 23:59:59.999 IST), when that week's league ends. */
+export function istWeekEnd(d = new Date()) {
+  const t = shifted(d);
+  const day = (t.getUTCDay() + 6) % 7; // Monday = 0
+  const mondayIst = Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() - day);
+  return new Date(mondayIst + 7 * DAY_MS - IST_MS - 1);
+}
+
+/** The week key of the week before the one `d` falls in. */
+export const previousWeekKey = (d = new Date()) => istWeekKey(new Date(d.getTime() - 7 * DAY_MS));

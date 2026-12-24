@@ -10,8 +10,9 @@ export interface TuitionDoc extends Document {
   /**
    * Student engagement (XP, goals, streaks). Missing on older tuitions: treat as on.
    * rulesVersion 2 switches the tuition to XP and levels v2 (lib/engagement/config.ts); missing = 1.
+   * leagues false hides the weekly leaderboards (they are on by default).
    */
-  engagement?: { enabled: boolean; rulesVersion?: number };
+  engagement?: { enabled: boolean; rulesVersion?: number; leagues?: boolean };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,7 +24,7 @@ const TuitionSchema = new Schema<TuitionDoc>(
     phone: { type: String, default: "", trim: true },
     email: { type: String, default: "", trim: true, lowercase: true },
     active: { type: Boolean, default: true },
-    engagement: { enabled: { type: Boolean, default: true }, rulesVersion: { type: Number, enum: [1, 2], default: undefined } },
+    engagement: { enabled: { type: Boolean, default: true }, rulesVersion: { type: Number, enum: [1, 2], default: undefined }, leagues: { type: Boolean, default: undefined } },
   },
   { timestamps: true }
 );

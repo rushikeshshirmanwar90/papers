@@ -14,6 +14,8 @@ export interface StudentEngagementDoc extends Document {
   /** Speed guard: when the last practice answer arrived, and how many fast ones in a row. */
   lastAnswerAt: Date | null;
   fastRun: number;
+  /** "Hide me from leaderboards": batchmates don't see them; they still see their own rank. */
+  leagueHidden?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -34,6 +36,7 @@ const StudentEngagementSchema = new Schema<StudentEngagementDoc>(
     },
     lastAnswerAt: { type: Date, default: null },
     fastRun: { type: Number, default: 0 },
+    leagueHidden: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
