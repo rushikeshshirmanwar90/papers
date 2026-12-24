@@ -42,7 +42,7 @@ before(async () => {
     q("11th", "States of Matter", "Ideal gas equation and Related gas laws", ""),
     q("12th", "Surface Chemistry", "Mix Examples-Surface Chemistry", "JEE MAIN 2021"),
     q("12th", "Surface Chemistry", "Adsorption and Adsorption isotherm", "JEE MAIN 2024"),
-    q("11th", "Equilibrium", "Le Chatelier", "JEE MAIN 2023"),
+    q("11th", "1 Equilibrium: Chemical Equilibrium", "Le Chatelier", "JEE MAIN 2023"),
   ]);
 });
 
@@ -61,7 +61,7 @@ test("outOfSyllabus: whole chapters, listed topics only, any case and spacing", 
   assert.equal(outOfSyllabus("11th", "States of Matter", "real gases and vander waal’s equation"), true);
   assert.equal(outOfSyllabus("11th", "States of Matter", "Ideal gas equation and Related gas laws"), false);
   assert.equal(outOfSyllabus("11th", "States of Matter"), false, "a partly dropped chapter stays");
-  assert.equal(outOfSyllabus("11th", "Equilibrium", "Le Chatelier"), false);
+  assert.equal(outOfSyllabus("11th", "1 Equilibrium: Chemical Equilibrium", "Le Chatelier"), false);
 });
 
 test("every listed entry names a class, chapter and (when given) topics", () => {
@@ -77,7 +77,8 @@ test("the syllabus leaves dropped chapters and topics out", async () => {
   assert.deepEqual(
     chapters.map((c) => [c.standard, c.chapter, c.topics, c.questionCount]),
     [
-      ["11th", "Equilibrium", ["Le Chatelier"], 1],
+      // In teaching order: Equilibrium is NCERT chapter 6; States of Matter is not in the current book.
+      ["11th", "1 Equilibrium: Chemical Equilibrium", ["Le Chatelier"], 1],
       ["11th", "States of Matter", ["Ideal gas equation and Related gas laws"], 2],
       ["12th", "Surface Chemistry", ["Adsorption and Adsorption isotherm"], 1],
     ]

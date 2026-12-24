@@ -1,6 +1,7 @@
 import type { Types } from "mongoose";
 import { IN_SYLLABUS } from "@/lib/exam-scope";
 import { STANDARDS, type SchoolStandard, type SchoolSubject } from "@/lib/school";
+import { compareChapters, compareTopics } from "@/lib/syllabus-order";
 import Question, { NOT_A_BANK_COPY } from "@/models/Question";
 import SyllabusProgress from "@/models/SyllabusProgress";
 
@@ -29,9 +30,7 @@ const cache = new Map<string, { at: number; chapters: SyllabusChapter[] }>();
 /** Lookups under way, so requests that arrive together share one question bank scan. */
 const pending = new Map<string, Promise<SyllabusChapter[]>>();
 
-const byName = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true });
-
-/** The subject's chapters and topics for the given classes (both when none given). */
+/** The subject's chapters and topics for the given classes (both when none given), in teaching order. */
 export async function syllabusFor(subject: SchoolSubject, standards: readonly SchoolStandard[] = STANDARDS): Promise<SyllabusChapter[]> {
   const wanted = standards.length ? [...standards].sort() : [...STANDARDS];
   const key = `${subject}|${wanted.join(",")}`;
@@ -72,9 +71,10 @@ async function loadSyllabus(subject: SchoolSubject, wanted: SchoolStandard[]): P
     if (topic && !entry.topics.includes(topic)) entry.topics.push(topic);
     chapters.set(chapterKey, entry);
   }
+  // Taught order (syllabus-order.ts), not A→Z.
   const list = [...chapters.values()]
-    .map((c) => ({ ...c, topics: c.topics.length ? c.topics.sort(byName) : [""] }))
-    .sort((a, b) => a.standard.localeCompare(b.standard) || byName(a.chapter, b.chapter));
+    .map((c) => ({ ...c, topics: c.topics.length ? c.topics.sort(compareTopics(c.standard, subject, c.chapter)) : [""] }))
+    .sort((a, b) => a.standard.localeCompare(b.standard) || compareChapters(a.standard, subject)(a.chapter, b.chapter));
 
   return list;
 }

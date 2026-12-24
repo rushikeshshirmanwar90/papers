@@ -1,0 +1,4959 @@
+{
+ "about": "Syllabus teaching order (NCERT), built by scripts/ncert-topic-order-build.mts. chapters: class|subject → chapter names in order. topics: class|subject|chapter → [topic, NCERT section or null] in order.",
+ "chapters": {
+  "11th|Biology": [
+   "The Living World",
+   "Biological Classification",
+   "Plant Kingdom",
+   "Animal Kingdom",
+   "Morphology of Flowering Plants",
+   "Anatomy of Flowering Plants",
+   "Structural Organisation in Animals",
+   "Cell: The Unit of Life",
+   "Biomolecules",
+   "Cell Cycle and Cell Division",
+   "Photosynthesis in Higher Plants",
+   "Respiration in Plants",
+   "Plant Growth and Development",
+   "Breathing and Exchange of Gases",
+   "Body Fluids and Circulation",
+   "Excretory Products and their Elimination",
+   "Locomotion and Movement",
+   "Neural Control and Coordination",
+   "Chemical Coordination and Integration",
+   "Digestion and Absorption",
+   "Mineral Nutrition",
+   "Transport in Plants"
+  ],
+  "11th|Chemistry": [
+   "Some Basic Concepts of Chemistry",
+   "Structure of Atom",
+   "Classification of Elements and Periodicity in Properties",
+   "Chemical Bonding and Molecular Structure",
+   "Thermodynamics",
+   "1 Equilibrium: Chemical Equilibrium",
+   "2 Equilibrium: Ionic Equilibrium",
+   "Redox Reactions",
+   "1 Organic Chemistry: Classification and Nomenclature of Organic Compounds",
+   "2 Organic Chemistry: Isomerism",
+   "3 Organic Chemistry: Purification and Characterisation",
+   "4 Organic Chemistry: Reaction Mechanism",
+   "Hydrocarbons",
+   "p-Block Elements (Class 11)",
+   "States of Matter",
+   "Hydrogen",
+   "s-Block Elements",
+   "Environmental Chemistry"
+  ],
+  "11th|Mathematics": [
+   "Sets",
+   "Relations and Functions",
+   "Trigonometric Functions",
+   "1 Complex Numbers and Quadratic Equations: Complex Numbers",
+   "2 Complex Numbers and Quadratic Equations: Quadratic Equations",
+   "Linear Inequalities",
+   "Permutations and Combinations",
+   "Binomial Theorem",
+   "Sequences and Series",
+   "Straight Lines",
+   "1 Conic Sections: Circle",
+   "2 Conic Sections: Parabola, Ellipse and Hyperbola",
+   "Introduction to Three Dimensional Geometry",
+   "Limits and Derivatives",
+   "Statistics",
+   "Probability",
+   "Basic of Logarithms",
+   "Trigonometrical Equations",
+   "Rectangular Cartesian Co-ordinates",
+   "Mathematical induction",
+   "Pair of straight lines",
+   "Mathematical Reasoning",
+   "Exponential and Logarithmic Series"
+  ],
+  "11th|Physics": [
+   "Units and Measurements",
+   "Motion in a Straight Line",
+   "1 Motion in a Plane: Vectors",
+   "2 Motion in a Plane",
+   "Laws of Motion",
+   "Work, Energy and Power",
+   "System of Particles and Rotational Motion",
+   "Gravitation",
+   "Mechanical Properties of Solids",
+   "Mechanical Properties of Fluids",
+   "1 Thermal Properties of Matter: Thermometry, Expansion and Calorimetry",
+   "2 Thermal Properties of Matter: Heat Transfer",
+   "Thermodynamics",
+   "Kinetic Theory",
+   "Oscillations",
+   "Waves",
+   "Basic Maths"
+  ],
+  "12th|Biology": [
+   "Sexual Reproduction in Flowering Plants",
+   "Human Reproduction",
+   "Reproductive Health",
+   "Principles of Inheritance and Variation",
+   "Molecular Basis of Inheritance",
+   "Evolution",
+   "Human Health and Disease",
+   "Microbes in Human Welfare",
+   "Biotechnology: Principles and Processes",
+   "Biotechnology and its Applications",
+   "Organisms and Populations",
+   "Ecosystem",
+   "Biodiversity and Conservation",
+   "Environmental Issues",
+   "Reproduction in Organisms",
+   "Strategies for Enhancement in Food Production"
+  ],
+  "12th|Chemistry": [
+   "Solutions",
+   "Electrochemistry",
+   "Chemical Kinetics",
+   "The d- and f-Block Elements",
+   "Coordination Compounds",
+   "Haloalkanes and Haloarenes",
+   "Alcohols, Phenols and Ethers",
+   "1 Aldehydes, Ketones and Carboxylic Acids: Aldehydes and Ketones",
+   "2 Aldehydes, Ketones and Carboxylic Acids: Carboxylic Acids and their Derivatives",
+   "Amines",
+   "Biomolecules",
+   "Principles Related to Practical Chemistry",
+   "Solid State",
+   "Surface Chemistry",
+   "General Principles and Processes of Isolation of Elements",
+   "p-Block Elements (Class 12)",
+   "Polymers",
+   "Chemistry in Everyday Life",
+   "Nuclear Chemistry"
+  ],
+  "12th|Mathematics": [
+   "Relations and Functions",
+   "Inverse Trigonometric Functions",
+   "3-4. Matrices and Determinants",
+   "Continuity and Differentiability",
+   "Application of Derivatives",
+   "1 Integrals: Indefinite Integrals",
+   "2 Integrals: Definite Integrals",
+   "Application of Integrals",
+   "Differential Equations",
+   "Vector Algebra",
+   "Three Dimensional Geometry",
+   "Linear Programming",
+   "Probability"
+  ],
+  "12th|Physics": [
+   "Electric Charges and Fields",
+   "Electrostatic Potential and Capacitance",
+   "Current Electricity",
+   "Moving Charges and Magnetism",
+   "Magnetism and Matter",
+   "Electromagnetic Induction",
+   "Alternating Current",
+   "Electromagnetic Waves",
+   "Ray Optics and Optical Instruments",
+   "Wave Optics",
+   "Dual Nature of Radiation and Matter",
+   "Atoms",
+   "Nuclei",
+   "Semiconductor Electronics",
+   "Communication",
+   "Universe"
+  ]
+ },
+ "topics": {
+  "11th|Biology|The Living World": [
+   [
+    "What is living?",
+    null
+   ],
+   [
+    "Diversity in the living world",
+    "1.1"
+   ],
+   [
+    "Taxonomic categories",
+    "1.2"
+   ],
+   [
+    "Taxonomical Aids",
+    null
+   ],
+   [
+    "Mix Examples-The Living World",
+    null
+   ]
+  ],
+  "11th|Biology|Biological Classification": [
+   [
+    "Introduction",
+    null
+   ],
+   [
+    "Monera (Prokaryotes)",
+    "2.1"
+   ],
+   [
+    "Protista (Unicellular eukaryotes)",
+    "2.2"
+   ],
+   [
+    "Fungi (Multicellular decomposers)",
+    "2.3"
+   ],
+   [
+    "Viruses, Viroids, Prions and Lichens",
+    "2.6"
+   ],
+   [
+    "Mix Example-Biological Classification",
+    null
+   ]
+  ],
+  "11th|Biology|Plant Kingdom": [
+   [
+    "Introduction",
+    null
+   ],
+   [
+    "Algae (General)",
+    "3.1"
+   ],
+   [
+    "Bryophytes (General)",
+    "3.2"
+   ],
+   [
+    "Pteridophytes (General)",
+    "3.3"
+   ],
+   [
+    "Gymnosperms (General)",
+    "3.4"
+   ],
+   [
+    "Angiosperms",
+    "3.5"
+   ],
+   [
+    "Plant Life Cycles and Alternation of Generations",
+    null
+   ],
+   [
+    "Mix Examples- Plant Kingdom",
+    null
+   ]
+  ],
+  "11th|Biology|Animal Kingdom": [
+   [
+    "Basic of classification",
+    "4.1"
+   ],
+   [
+    "Phylum-Porifera",
+    "4.2.1"
+   ],
+   [
+    "Phylum-Coelenterata (Cnideria)",
+    "4.2.2"
+   ],
+   [
+    "Phylum - Ctenophora",
+    "4.2.3"
+   ],
+   [
+    "Phylum-Platyhelminthes",
+    "4.2.4"
+   ],
+   [
+    "Phylum - Aschelminthes",
+    "4.2.5"
+   ],
+   [
+    "Phylum-Annelida",
+    "4.2.6"
+   ],
+   [
+    "Phylum-Arthropoda",
+    "4.2.7"
+   ],
+   [
+    "Phylum-Mollusca",
+    "4.2.8"
+   ],
+   [
+    "Phylum-Echinodermata",
+    "4.2.9"
+   ],
+   [
+    "Phylum - Hemichordata",
+    "4.2.10"
+   ],
+   [
+    "Phylum-Chordata",
+    "4.2.11"
+   ],
+   [
+    "Class - Cyclostomata",
+    "4.2.11"
+   ],
+   [
+    "Class - Chondrichthyes",
+    "4.2.11"
+   ],
+   [
+    "Class - Osteichthyes",
+    "4.2.11"
+   ],
+   [
+    "Class-Amphibia",
+    "4.2.11"
+   ],
+   [
+    "Class-Reptilia",
+    "4.2.11"
+   ],
+   [
+    "Class-Aves",
+    "4.2.11"
+   ],
+   [
+    "Class-Mammalia",
+    "4.2.11"
+   ],
+   [
+    "Mix Examples - Animal Kingdom",
+    null
+   ]
+  ],
+  "11th|Biology|Morphology of Flowering Plants": [
+   [
+    "Root",
+    "5.1"
+   ],
+   [
+    "Stem",
+    "5.2"
+   ],
+   [
+    "Leaf",
+    "5.3"
+   ],
+   [
+    "Inflorescence",
+    "5.4"
+   ],
+   [
+    "Flower",
+    "5.5"
+   ],
+   [
+    "fruits",
+    "5.6"
+   ],
+   [
+    "Seeds",
+    "5.7"
+   ],
+   [
+    "Semi-technical Description of a Typical Flowering Plant",
+    "5.8"
+   ],
+   [
+    "Description of Some Important Families",
+    "5.9"
+   ],
+   [
+    "Mix Examples- Morphology of Flowering Plants",
+    null
+   ]
+  ],
+  "11th|Biology|Anatomy of Flowering Plants": [
+   [
+    "Meristematic Tissue",
+    null
+   ],
+   [
+    "Permanent Tissue",
+    null
+   ],
+   [
+    "The tissue system",
+    "6.1"
+   ],
+   [
+    "Internal structure of root",
+    "6.2.1"
+   ],
+   [
+    "Internal structure of stem",
+    "6.2.3"
+   ],
+   [
+    "Internal structure of leaf",
+    "6.2.5"
+   ],
+   [
+    "Secondary growth",
+    null
+   ],
+   [
+    "Mix Examples- Anatomy of Flowering Plants",
+    null
+   ]
+  ],
+  "11th|Biology|Structural Organisation in Animals": [
+   [
+    "Epithelial tissue",
+    null
+   ],
+   [
+    "Connective tissue",
+    null
+   ],
+   [
+    "Muscular tissue",
+    null
+   ],
+   [
+    "Neural tissue",
+    null
+   ],
+   [
+    "Morphology of Cockroach",
+    null
+   ],
+   [
+    "Anatomy of Cockroach",
+    null
+   ],
+   [
+    "Morphology of Frog",
+    "7.2.1"
+   ],
+   [
+    "Anatomy of frog",
+    "7.2.2"
+   ],
+   [
+    "Morphology of Earthworm",
+    null
+   ],
+   [
+    "Anatomy of Earthworm",
+    null
+   ],
+   [
+    "Mix Examples - Structural Organisation In Animals",
+    null
+   ]
+  ],
+  "11th|Biology|Cell: The Unit of Life": [
+   [
+    "Cell theory and What is cell ?",
+    "8.1"
+   ],
+   [
+    "An Overview of cell",
+    "8.3"
+   ],
+   [
+    "Prokaryotic cell",
+    "8.4"
+   ],
+   [
+    "Eukaryotic Cell - Introduction",
+    "8.5"
+   ],
+   [
+    "Cell membrane",
+    "8.5.1"
+   ],
+   [
+    "Cell wall",
+    "8.5.2"
+   ],
+   [
+    "Endoplasmic reticulum and Golgi body",
+    "8.5.3"
+   ],
+   [
+    "Lysosome",
+    "8.5.3"
+   ],
+   [
+    "Vacuoles and Microbodies",
+    "8.5.3"
+   ],
+   [
+    "Mitochondria",
+    "8.5.4"
+   ],
+   [
+    "Plastids",
+    "8.5.5"
+   ],
+   [
+    "Ribosomes",
+    "8.5.6"
+   ],
+   [
+    "Flagella and Cytoskeleton",
+    "8.5.7"
+   ],
+   [
+    "Centrosomes , CentrioleCilia",
+    "8.5.8"
+   ],
+   [
+    "Nucleus and Chromosomes",
+    "8.5.10"
+   ],
+   [
+    "Mix Example-Cell: The Unit of Life",
+    null
+   ]
+  ],
+  "11th|Biology|Biomolecules": [
+   [
+    "How to analyse chemical composition?",
+    "9.1"
+   ],
+   [
+    "Lipid",
+    "9.1"
+   ],
+   [
+    "Primary and Secondary metabolites",
+    "9.2"
+   ],
+   [
+    "Biomacromolecuals",
+    "9.3"
+   ],
+   [
+    "Proteins",
+    "9.4"
+   ],
+   [
+    "Carbohydrates",
+    "9.5"
+   ],
+   [
+    "Nucleic acids",
+    "9.6"
+   ],
+   [
+    "Dynamic state of body constituents ,concept of Metabolism",
+    null
+   ],
+   [
+    "Metabolic basis for living and Living State",
+    null
+   ],
+   [
+    "Enzymes",
+    "9.8"
+   ],
+   [
+    "Classification and factors affecting enzyme",
+    "9.8.5"
+   ],
+   [
+    "Co-Factors",
+    "9.8.6"
+   ],
+   [
+    "Mix Examples- Biomolecules",
+    null
+   ]
+  ],
+  "11th|Biology|Cell Cycle and Cell Division": [
+   [
+    "Cell Cycle",
+    "10.1"
+   ],
+   [
+    "M Phase",
+    "10.2"
+   ],
+   [
+    "Cytokinesis",
+    "10.2.5"
+   ],
+   [
+    "Significance of Mitosis",
+    "10.3"
+   ],
+   [
+    "Meiosis",
+    "10.4"
+   ],
+   [
+    "Significance of Meiosis",
+    "10.5"
+   ],
+   [
+    "Mix Examples-Cell Cycle and Cell Division",
+    null
+   ]
+  ],
+  "11th|Biology|Photosynthesis in Higher Plants": [
+   [
+    "What do we know",
+    "11.1"
+   ],
+   [
+    "Early Experiments",
+    "11.2"
+   ],
+   [
+    "Pigments involved in photo synthesis",
+    "11.4"
+   ],
+   [
+    "Light reaction",
+    "11.5"
+   ],
+   [
+    "C3 and Dark reaction",
+    "11.7"
+   ],
+   [
+    "C4",
+    "11.8"
+   ],
+   [
+    "Photorespiration",
+    "11.9"
+   ],
+   [
+    "Factors affecting photosynthesis",
+    "11.10"
+   ],
+   [
+    "Mix Examples- Photosynthesis in Higher Plants",
+    null
+   ]
+  ],
+  "11th|Biology|Respiration in Plants": [
+   [
+    "Introduction and types of respiration",
+    "12.1"
+   ],
+   [
+    "Glycolysis",
+    "12.2"
+   ],
+   [
+    "Anaerobic respiration",
+    "12.3"
+   ],
+   [
+    "Kreb's cycle",
+    "12.4.1"
+   ],
+   [
+    "ETS",
+    "12.4.2"
+   ],
+   [
+    "Respiratory Balance Sheet",
+    "12.5"
+   ],
+   [
+    "Amphibolic Pathway",
+    "12.6"
+   ],
+   [
+    "R.Q.",
+    "12.7"
+   ],
+   [
+    "Mix Examples- Respiration in Plants",
+    null
+   ]
+  ],
+  "11th|Biology|Plant Growth and Development": [
+   [
+    "Growth",
+    "13.1"
+   ],
+   [
+    "Differentiation, Dedifferentiation and Redifferentiation",
+    "13.2"
+   ],
+   [
+    "Development",
+    "13.3"
+   ],
+   [
+    "The Discovery of Plant Growth Regulators",
+    "13.4.2"
+   ],
+   [
+    "Auxin",
+    "13.4.3"
+   ],
+   [
+    "Gibberellins",
+    "13.4.3"
+   ],
+   [
+    "Cytokinin",
+    "13.4.3"
+   ],
+   [
+    "Ethylene",
+    "13.4.3"
+   ],
+   [
+    "ABA",
+    "13.4.3"
+   ],
+   [
+    "Photoperiodism and Vernalization",
+    null
+   ],
+   [
+    "Seed Dormancy",
+    null
+   ],
+   [
+    "Mix Examples-Plant Growth and Development",
+    null
+   ]
+  ],
+  "11th|Biology|Breathing and Exchange of Gases": [
+   [
+    "Introduction",
+    null
+   ],
+   [
+    "Respiratory organs",
+    "14.1"
+   ],
+   [
+    "Human Respiratory System",
+    "14.1"
+   ],
+   [
+    "Mechanism of Breathing",
+    "14.2"
+   ],
+   [
+    "Respiratory volumes and capacities",
+    "14.2"
+   ],
+   [
+    "Exchange of gases",
+    "14.3"
+   ],
+   [
+    "Transport of gases",
+    "14.4"
+   ],
+   [
+    "Regulation of Respiration",
+    "14.5"
+   ],
+   [
+    "Disorders of respiration system",
+    "14.6"
+   ],
+   [
+    "Mix Examples- Breathing and Exchange of Gases",
+    null
+   ]
+  ],
+  "11th|Biology|Body Fluids and Circulation": [
+   [
+    "Blood and Blood Group",
+    "15.1"
+   ],
+   [
+    "Lymphatic system",
+    "15.2"
+   ],
+   [
+    "Structure and function of heart",
+    "15.3.1"
+   ],
+   [
+    "Blood vessel",
+    "15.3.1"
+   ],
+   [
+    "Cardiac cycle",
+    "15.3.2"
+   ],
+   [
+    "Blood pressure, ECG",
+    "15.3.3"
+   ],
+   [
+    "Double Circulation and Circulatory pathway",
+    "15.4"
+   ],
+   [
+    "Regulation of cardiac activity",
+    "15.5"
+   ],
+   [
+    "Disorder of circulatory system",
+    "15.6"
+   ],
+   [
+    "Mix Examples- Body Fluids and Circulations",
+    null
+   ]
+  ],
+  "11th|Biology|Excretory Products and their Elimination": [
+   [
+    "Excretory waste products",
+    null
+   ],
+   [
+    "Excretory organs of different organism",
+    null
+   ],
+   [
+    "Human excretory system",
+    "16.1"
+   ],
+   [
+    "Urine Formation",
+    "16.2"
+   ],
+   [
+    "Function of the Tubules",
+    "16.3"
+   ],
+   [
+    "Mechanism of Concentration of the Filtrate",
+    "16.4"
+   ],
+   [
+    "Regulation of Kidney Function",
+    "16.5"
+   ],
+   [
+    "Micturition",
+    "16.6"
+   ],
+   [
+    "Role of other Organs in Excretion",
+    "16.7"
+   ],
+   [
+    "Disorders of the Excretory System",
+    "16.8"
+   ],
+   [
+    "Mix Examples- Excretory Products and their Elimination",
+    null
+   ]
+  ],
+  "11th|Biology|Locomotion and Movement": [
+   [
+    "Types of Movement",
+    "17.1"
+   ],
+   [
+    "Muscles",
+    "17.2"
+   ],
+   [
+    "Axial skeleton",
+    "17.3"
+   ],
+   [
+    "Appendicular skeleton",
+    "17.3"
+   ],
+   [
+    "Joints",
+    "17.4"
+   ],
+   [
+    "Disorders of Muscular and Skeletal System",
+    "17.5"
+   ],
+   [
+    "Mix Examples- Locomotion and Movement",
+    null
+   ]
+  ],
+  "11th|Biology|Neural Control and Coordination": [
+   [
+    "Introduction",
+    "18.1"
+   ],
+   [
+    "Human Neural System",
+    "18.2"
+   ],
+   [
+    "Neuron as Structural and Functional Unit of Neural System",
+    "18.3"
+   ],
+   [
+    "Generation and conduction of Nerve Impulse",
+    "18.3.1"
+   ],
+   [
+    "Transmission of Impulses",
+    "18.3.2"
+   ],
+   [
+    "Central Neural System",
+    "18.4"
+   ],
+   [
+    "Sensory Reception and Processing(Nose,Tongue)",
+    null
+   ],
+   [
+    "Eye",
+    null
+   ],
+   [
+    "Ear",
+    null
+   ],
+   [
+    "Reflex Action and Reflex Arc",
+    null
+   ],
+   [
+    "Mix Examples- Neural Control and Coordination",
+    null
+   ]
+  ],
+  "11th|Biology|Chemical Coordination and Integration": [
+   [
+    "Different glands and their hormones",
+    "19.1"
+   ],
+   [
+    "Hypothalamus",
+    "19.2.1"
+   ],
+   [
+    "The Pituitary Gland",
+    "19.2.2"
+   ],
+   [
+    "The Pineal Gland",
+    "19.2.3"
+   ],
+   [
+    "Thyroid Gland",
+    "19.2.4"
+   ],
+   [
+    "Parathyroid Gland",
+    "19.2.5"
+   ],
+   [
+    "Thymus",
+    "19.2.6"
+   ],
+   [
+    "Adrenal Gland",
+    "19.2.7"
+   ],
+   [
+    "Pancreas",
+    "19.2.8"
+   ],
+   [
+    "Testis",
+    "19.2.9"
+   ],
+   [
+    "Ovary",
+    "19.2.10"
+   ],
+   [
+    "Hormones Of Heart, Kidney And Gastrointestinal Tract",
+    "19.3"
+   ],
+   [
+    "Hormones and their mechanism",
+    "19.4"
+   ],
+   [
+    "Mix Examples-Chemical Coordination and Integration",
+    null
+   ]
+  ],
+  "11th|Biology|Digestion and Absorption": [
+   [
+    "Absorption of Digested Products",
+    null
+   ],
+   [
+    "Digestive glands",
+    null
+   ],
+   [
+    "Digestive system",
+    null
+   ],
+   [
+    "Gastro intestinal hormones/Digestive enzymes",
+    null
+   ],
+   [
+    "Nutrition and Nutritional requirement",
+    null
+   ],
+   [
+    "Physiology of digestion",
+    null
+   ],
+   [
+    "Mix Examples- Digestion and Absorption",
+    null
+   ]
+  ],
+  "11th|Biology|Mineral Nutrition": [
+   [
+    "Biological Nitrogen Fixation",
+    null
+   ],
+   [
+    "Deficiency Symptoms of Essential Elements",
+    null
+   ],
+   [
+    "ESSENTIAL MINERAL ELEMENTS",
+    null
+   ],
+   [
+    "Fate of ammonia",
+    null
+   ],
+   [
+    "MECHANISM OF ABSORPTION OF ELEMENTS",
+    null
+   ],
+   [
+    "Nitrogen Cycle",
+    null
+   ],
+   [
+    "Role of Macro and Micro-nutrients",
+    null
+   ],
+   [
+    "Symbiotic biological nitrogen fixation",
+    null
+   ],
+   [
+    "Mix Examples - Mineral Nutrition",
+    null
+   ]
+  ],
+  "11th|Biology|Transport in Plants": [
+   [
+    "Absorption of water and Ascent of sap",
+    null
+   ],
+   [
+    "General",
+    null
+   ],
+   [
+    "Means of transport",
+    null
+   ],
+   [
+    "Osmosis and Plasmolysis",
+    null
+   ],
+   [
+    "Phloem Transport: Flow from Source to Sink",
+    null
+   ],
+   [
+    "Transpiration (General) and Stomata",
+    null
+   ],
+   [
+    "Water Potential",
+    null
+   ],
+   [
+    "Mix Examples- Transport in Plants",
+    null
+   ]
+  ],
+  "11th|Chemistry|Some Basic Concepts of Chemistry": [
+   [
+    "Matter and Separation of mixture",
+    "1.2"
+   ],
+   [
+    "Significant figures and Units for measurement",
+    "1.3.3"
+   ],
+   [
+    "Laws of chemical combination",
+    "1.5"
+   ],
+   [
+    "Atomic, Molecular and Equivalent masses",
+    "1.7"
+   ],
+   [
+    "The mole concept",
+    "1.8"
+   ],
+   [
+    "Percentage composition and Molecular formula",
+    "1.9"
+   ],
+   [
+    "Chemical equation and limiting reagent",
+    "1.10"
+   ],
+   [
+    "Chemical stoichiometry",
+    "1.10"
+   ],
+   [
+    "Mix Examples of Some Basic Concept of Chemistry",
+    null
+   ]
+  ],
+  "11th|Chemistry|Structure of Atom": [
+   [
+    "Discovery and Properties of anode, cathode rays neutron and Nuclear structure",
+    "2.1"
+   ],
+   [
+    "Atomic models and Planck's quantum theory",
+    "2.2"
+   ],
+   [
+    "Atomic number, Mass number, Atomic species",
+    "2.2.3"
+   ],
+   [
+    "Nature of radiation",
+    "2.3.1"
+   ],
+   [
+    "De Broglie's principle",
+    "2.5.1"
+   ],
+   [
+    "Uncertainty principle and Schrodinger wave equation",
+    "2.5.2"
+   ],
+   [
+    "Quantum number, Electronic configuration and Shape of orbitals",
+    "2.6.1"
+   ],
+   [
+    "Mix Examples-Structure of atom",
+    null
+   ]
+  ],
+  "11th|Chemistry|Classification of Elements and Periodicity in Properties": [
+   [
+    "History of periodic table",
+    "3.2"
+   ],
+   [
+    "Extended or long form of periodic table",
+    "3.3"
+   ],
+   [
+    "Screening effect and effective nuclear charge",
+    "3.7.1"
+   ],
+   [
+    "Atomic and Ionic radii",
+    "3.7.1"
+   ],
+   [
+    "Ionisation energy",
+    "3.7.2"
+   ],
+   [
+    "Electron affinity",
+    "3.7.2"
+   ],
+   [
+    "Electronegativity",
+    "3.7.2"
+   ],
+   [
+    "Valency and oxidation state",
+    "3.7.2"
+   ],
+   [
+    "Chemical Reactivity",
+    "3.7.3"
+   ],
+   [
+    "Mix Examples - Classification of Elements and Periodicity in Properties",
+    null
+   ]
+  ],
+  "11th|Chemistry|Chemical Bonding and Molecular Structure": [
+   [
+    "Covalent bonding",
+    "4.1.2"
+   ],
+   [
+    "Co-ordinate or Dative bonding",
+    "4.1.2"
+   ],
+   [
+    "Electrovalent bonding",
+    "4.2"
+   ],
+   [
+    "Resonance",
+    "4.3.5"
+   ],
+   [
+    "Polarisation and Fajan’s rule",
+    "4.3.6"
+   ],
+   [
+    "Dipole moment",
+    "4.3.6"
+   ],
+   [
+    "VSEPR Theory",
+    "4.4"
+   ],
+   [
+    "Overlaping - s and p- bonds",
+    "4.5.4"
+   ],
+   [
+    "Hybridisation",
+    "4.6"
+   ],
+   [
+    "Molecular orbital theory",
+    "4.7"
+   ],
+   [
+    "Hydrogen bonding",
+    "4.9"
+   ],
+   [
+    "Types of bonding and Forces in solid",
+    null
+   ],
+   [
+    "Mix Examples-Chemical Bonding",
+    null
+   ]
+  ],
+  "11th|Chemistry|Thermodynamics": [
+   [
+    "Basic concepts",
+    "5.1"
+   ],
+   [
+    "First law of thermodynamics",
+    "5.1"
+   ],
+   [
+    "Heat capacity",
+    "5.2"
+   ],
+   [
+    "Heat of reaction, Bond energy and Hess law",
+    "5.4"
+   ],
+   [
+    "2 nd Law of thermodynamics and Entropy",
+    "5.6"
+   ],
+   [
+    "Free energy and Work",
+    "5.7"
+   ],
+   [
+    "3 rd Law of thermodynamics",
+    null
+   ],
+   [
+    "Mix Examples-Thermodynamics and Thermochemistry",
+    null
+   ]
+  ],
+  "11th|Chemistry|1 Equilibrium: Chemical Equilibrium": [
+   [
+    "Reversible and Irreversible reaction",
+    "6.2"
+   ],
+   [
+    "Equilibrium state and Characteristics of K",
+    "6.3"
+   ],
+   [
+    "Law of mass action",
+    "6.3"
+   ],
+   [
+    "Law of equilibrium and Equilibrium constant",
+    "6.3"
+   ],
+   [
+    "Kp and Kc Relationship",
+    "6.4.1"
+   ],
+   [
+    "Standard free energy",
+    "6.7"
+   ],
+   [
+    "Degree of dissociation and Vapour density",
+    null
+   ],
+   [
+    "Le-Chaterlier principle and It’s application",
+    "6.8"
+   ],
+   [
+    "Mix Examples- 6-1.Equilibrium (Chemical Equilibrium)",
+    null
+   ]
+  ],
+  "11th|Chemistry|2 Equilibrium: Ionic Equilibrium": [
+   [
+    "Electrical conductors and Ostwald’s dilution law",
+    "6.9"
+   ],
+   [
+    "Acids and Bases",
+    "6.10"
+   ],
+   [
+    "Water hydrolysis and pH scale",
+    "6.11.1"
+   ],
+   [
+    "pH of strong Acids and strong Bases",
+    "6.11.2"
+   ],
+   [
+    "pH of weak Acids and weak Bases",
+    "6.11.3"
+   ],
+   [
+    "Common ion effect",
+    "6.11.8"
+   ],
+   [
+    "Salt hydrolysis",
+    "6.11.9"
+   ],
+   [
+    "Buffer solution",
+    "6.12"
+   ],
+   [
+    "Solubility product",
+    "6.13.1"
+   ],
+   [
+    "Acid and base indicators",
+    null
+   ],
+   [
+    "Mix Examples-Ionic Equilibrium",
+    null
+   ]
+  ],
+  "11th|Chemistry|Redox Reactions": [
+   [
+    "Oxidation, Reduction",
+    "7.1"
+   ],
+   [
+    "Oxidizing and Reducing agent",
+    "7.2"
+   ],
+   [
+    "Oxidation number and Oxidation state",
+    "7.3"
+   ],
+   [
+    "Auto oxidation and Disproportionation",
+    "7.3.1"
+   ],
+   [
+    "Redox reaction and Method for balancing Redox reaction",
+    "7.3.2"
+   ],
+   [
+    "Mix Examples-Redox Reactions",
+    null
+   ]
+  ],
+  "11th|Chemistry|1 Organic Chemistry: Classification and Nomenclature of Organic Compounds": [
+   [
+    "Bonding and hybridisation in organic compounds",
+    "8.2"
+   ],
+   [
+    "Classification of organic compounds",
+    "8.4"
+   ],
+   [
+    "Nomenclature of organic compounds",
+    "8.5"
+   ],
+   [
+    "Mix Examples of 8-1.Organic Chemistry : Classification and Nomenclature of Organic compounds",
+    null
+   ]
+  ],
+  "11th|Chemistry|2 Organic Chemistry: Isomerism": [
+   [
+    "Structural isomerism",
+    "8.6.1"
+   ],
+   [
+    "Conformational isomerism",
+    null
+   ],
+   [
+    "Geometrical isomerism",
+    "8.6.2"
+   ],
+   [
+    "Optical isomerism",
+    "8.6.2"
+   ],
+   [
+    "Mix Examples-General Organic Chemistry",
+    null
+   ]
+  ],
+  "11th|Chemistry|3 Organic Chemistry: Purification and Characterisation": [
+   [
+    "Purification of Organic Compounds",
+    "8.8"
+   ],
+   [
+    "Qualitative Analysis",
+    "8.9"
+   ],
+   [
+    "Chemical analysis of organic compounds",
+    "8.9"
+   ],
+   [
+    "Quantitative Analysis",
+    "8.10"
+   ]
+  ],
+  "11th|Chemistry|4 Organic Chemistry: Reaction Mechanism": [
+   [
+    "Reactive Intermediates",
+    "8.7.1"
+   ],
+   [
+    "Attacking reagents",
+    "8.7.2"
+   ],
+   [
+    "Electronic Displacement in covalent bond",
+    "8.7.4"
+   ],
+   [
+    "Dipole moment and resonance",
+    "8.7.6"
+   ],
+   [
+    "Types of organic reactions",
+    "8.7.10"
+   ]
+  ],
+  "11th|Chemistry|Hydrocarbons": [
+   [
+    "Alkane",
+    "9.2"
+   ],
+   [
+    "Alkene",
+    "9.3"
+   ],
+   [
+    "Alkyne",
+    "9.4"
+   ],
+   [
+    "Aromatic hydrocarbon",
+    "9.5"
+   ],
+   [
+    "Mix Examples-Hydrocarbon",
+    null
+   ]
+  ],
+  "11th|Chemistry|p-Block Elements (Class 11)": [
+   [
+    "Boron family",
+    null
+   ],
+   [
+    "Carbon family",
+    null
+   ]
+  ],
+  "11th|Chemistry|States of Matter": [
+   [
+    "Characteristics and Measurable properties of gases",
+    null
+   ],
+   [
+    "Ideal gas equation and Related gas laws",
+    null
+   ],
+   [
+    "Kinetic molecular theory of gases and Molecular collisions",
+    null
+   ],
+   [
+    "Molecular speeds",
+    null
+   ],
+   [
+    "Real gases and Vander waal’s equation",
+    null
+   ],
+   [
+    "Critical state and Liquefaction of gases",
+    null
+   ],
+   [
+    "Mix Examples- States of Matter",
+    null
+   ]
+  ],
+  "11th|Chemistry|Hydrogen": [
+   [
+    "Hydrogen",
+    null
+   ],
+   [
+    "Water or hydride of oxygen",
+    null
+   ],
+   [
+    "Hydrogen peroxide",
+    null
+   ],
+   [
+    "Mix Examples-Hydrogen and Its compounds",
+    null
+   ]
+  ],
+  "11th|Chemistry|s-Block Elements": [
+   [
+    "Alkali metals",
+    null
+   ],
+   [
+    "Alkaline earth metals",
+    null
+   ],
+   [
+    "Mix Examples of s-Block Elements",
+    null
+   ]
+  ],
+  "11th|Chemistry|Environmental Chemistry": [
+   [
+    "Environmental Study",
+    null
+   ]
+  ],
+  "11th|Mathematics|Sets": [
+   [
+    "Basic of Set theory",
+    "1.2"
+   ],
+   [
+    "Venn Diagram and Operation on Sets",
+    "1.8"
+   ],
+   [
+    "Complement of a Set",
+    "1.10"
+   ],
+   [
+    "Word Problem - Set Theory",
+    null
+   ],
+   [
+    "Mix Examples of Set Theory",
+    null
+   ]
+  ],
+  "11th|Mathematics|Relations and Functions": [
+   [
+    "Cartesian Products of Sets",
+    "2.2"
+   ],
+   [
+    "Relations",
+    "2.3"
+   ],
+   [
+    "Defination of Function",
+    "2.4"
+   ],
+   [
+    "Different types of Function",
+    "2.4.1"
+   ]
+  ],
+  "11th|Mathematics|Trigonometric Functions": [
+   [
+    "Fundamental trigonometrical ratios and functions, Trigonometrical ratio of allied angles",
+    "3.3"
+   ],
+   [
+    "Trigonometrical ratios of sum and difference of two and three angles",
+    "3.4"
+   ],
+   [
+    "Trigonometrical ratios of multiple and sub-multiple angles",
+    "3.4"
+   ],
+   [
+    "Maximum and minimum values of trigonometrical functions, Conditional trigonometrical identities",
+    null
+   ],
+   [
+    "Mix Examples-Trigonometrical Ratios, Functions and Identities",
+    null
+   ]
+  ],
+  "11th|Mathematics|1 Complex Numbers and Quadratic Equations: Complex Numbers": [
+   [
+    "Integral power of iota, Algebraic operations and Equality of complex numbers",
+    "4.2"
+   ],
+   [
+    "Conjugate and Modulus of complex numbers",
+    "4.4"
+   ],
+   [
+    "Argument of complex numbers",
+    "4.5"
+   ],
+   [
+    "Square root, Representation and Logarithm of complex numbers",
+    null
+   ],
+   [
+    "De Moivre's theorem and Roots of unity",
+    null
+   ],
+   [
+    "Geometry of complex numbers",
+    "4.5"
+   ],
+   [
+    "Mix Examples-Complex numbers",
+    null
+   ]
+  ],
+  "11th|Mathematics|2 Complex Numbers and Quadratic Equations: Quadratic Equations": [
+   [
+    "Solution of quadratic equations and Nature of roots",
+    null
+   ],
+   [
+    "Relation between roots and coefficients",
+    null
+   ],
+   [
+    "Condition for common roots",
+    null
+   ],
+   [
+    "Quadratic expressions and Position of roots",
+    null
+   ],
+   [
+    "Solution of quadratic inequations and Newton Formula",
+    null
+   ],
+   [
+    "Mix Examples-Quadratic Equations and Inequations",
+    null
+   ]
+  ],
+  "11th|Mathematics|Linear Inequalities": [
+   [
+    "Basic of Linear Inequalities",
+    "5.2"
+   ],
+   [
+    "Linear inequalities for Single Line",
+    "5.3"
+   ],
+   [
+    "Linear inequalities for Multiple Lines",
+    "5.3"
+   ],
+   [
+    "Word problem of Linear inequalities",
+    null
+   ]
+  ],
+  "11th|Mathematics|Permutations and Combinations": [
+   [
+    "Definition of permutation, Number of permutations with or without repetition, Conditional permutations",
+    "6.3"
+   ],
+   [
+    "Circular permutations",
+    null
+   ],
+   [
+    "Definition of combinations, Condition combinations",
+    "6.4"
+   ],
+   [
+    "Division into groups, Derangements",
+    null
+   ],
+   [
+    "Geometrical problems",
+    null
+   ],
+   [
+    "Multinomial theorem, Number of divisors",
+    null
+   ],
+   [
+    "Mix Examples-Permutation and Combination",
+    null
+   ]
+  ],
+  "11th|Mathematics|Binomial Theorem": [
+   [
+    "Expansion of binomial theorem",
+    "7.2"
+   ],
+   [
+    "General term, Coefficient of any power of x, Independent term, Middle term and Greatest term and Greatest coefficient",
+    "7.2"
+   ],
+   [
+    "Properties of binomial coefficients",
+    "7.2"
+   ],
+   [
+    "Binomial theorem for any index",
+    null
+   ],
+   [
+    "Multinomial theorem, Terms free from radical sign in the expansion of (a1/p + b1/q), Problems regarding to three/four consecutive terms or coefficients",
+    null
+   ],
+   [
+    "Divisibility problems",
+    null
+   ],
+   [
+    "Mix Examples-Binomial Theorem",
+    null
+   ]
+  ],
+  "11th|Mathematics|Sequences and Series": [
+   [
+    "Arithmetic progression",
+    null
+   ],
+   [
+    "Geometric progression",
+    "8.4"
+   ],
+   [
+    "Harmonic progression",
+    null
+   ],
+   [
+    "Relation between A.P., G.P.",
+    "8.5"
+   ],
+   [
+    "Arithmetic geometric progression,Method of difference",
+    null
+   ],
+   [
+    "nth term of special series, Sum to n terms and Infinite number of terms",
+    null
+   ],
+   [
+    "VN or Telescoping Method",
+    null
+   ],
+   [
+    "Mix Examples - Sequences and Series",
+    null
+   ]
+  ],
+  "11th|Mathematics|Straight Lines": [
+   [
+    "System of co-ordinates, Distance between two points, Section formulae",
+    null
+   ],
+   [
+    "Points related to triangle",
+    null
+   ],
+   [
+    "Slope of line, Equation of line in different forms",
+    "9.2"
+   ],
+   [
+    "Angle between two straight lines",
+    "9.2"
+   ],
+   [
+    "Distance between two lines, Perpendicular distance of the line from a point, Position of point w.r.t. line",
+    "9.4"
+   ],
+   [
+    "Concurrency of three lines",
+    null
+   ],
+   [
+    "Foot of perpendicular, Image of a point and Reflexive properties",
+    null
+   ],
+   [
+    "Problems related to triangle and quadrilateral",
+    null
+   ],
+   [
+    "Bisector of angle between two lines",
+    null
+   ],
+   [
+    "Locus of Point",
+    null
+   ],
+   [
+    "Transformation, Pedal points",
+    null
+   ],
+   [
+    "Mix Examples-Straight Line",
+    null
+   ]
+  ],
+  "11th|Mathematics|1 Conic Sections: Circle": [
+   [
+    "Equations of circle",
+    "10.3"
+   ],
+   [
+    "Geometrical problems regarding circle and its properties",
+    "10.3"
+   ],
+   [
+    "Tangent and normal to a circle",
+    "10.3"
+   ],
+   [
+    "Chord of contact of tangent and common chord",
+    "10.3"
+   ],
+   [
+    "Pole and Polar",
+    null
+   ],
+   [
+    "System of circles",
+    null
+   ],
+   [
+    "Locus Related Problem",
+    null
+   ],
+   [
+    "Mix Examples-Circle and System of Circles",
+    null
+   ]
+  ],
+  "11th|Mathematics|2 Conic Sections: Parabola, Ellipse and Hyperbola": [
+   [
+    "General Second-Degree equation",
+    "10.2"
+   ],
+   [
+    "Parabola",
+    "10.4"
+   ],
+   [
+    "Ellipse",
+    "10.5"
+   ],
+   [
+    "Hyperbola",
+    "10.6"
+   ],
+   [
+    "Mix Examples-Conic Sections",
+    null
+   ]
+  ],
+  "11th|Mathematics|Introduction to Three Dimensional Geometry": [
+   [
+    "Point and Distance formula",
+    "11.3"
+   ],
+   [
+    "Section Formula",
+    null
+   ],
+   [
+    "Triangle and Parallelogram",
+    null
+   ]
+  ],
+  "11th|Mathematics|Limits and Derivatives": [
+   [
+    "Concept of limits, Evaluation of algebric limits",
+    "12.3"
+   ],
+   [
+    "Limit using Binomial theorem",
+    "12.3"
+   ],
+   [
+    "Limit of trigonometric function",
+    "12.4"
+   ],
+   [
+    "Finding unknown using limit",
+    null
+   ],
+   [
+    "L'Hospital's rule and Limit of Indeterminate Form",
+    null
+   ],
+   [
+    "Sandwich theorem",
+    "12.4"
+   ],
+   [
+    "Derivatives by definition",
+    "12.5"
+   ]
+  ],
+  "11th|Mathematics|Statistics": [
+   [
+    "Mean and Median",
+    null
+   ],
+   [
+    "Relation between mean, median and mode",
+    null
+   ],
+   [
+    "Mean Deviation",
+    "13.4"
+   ],
+   [
+    "Variance and Standard Deviation",
+    "13.5"
+   ],
+   [
+    "Word problem -Statistics",
+    null
+   ]
+  ],
+  "11th|Mathematics|Probability": [
+   [
+    "Set Based probability",
+    "14.1"
+   ],
+   [
+    "Permutation and Combination based Probability",
+    "14.2"
+   ],
+   [
+    "Advanced Use of permutations and combinations in probability",
+    "14.2"
+   ],
+   [
+    "Odds in favor and odds against, Addition theorem on probability",
+    "14.2"
+   ]
+  ],
+  "11th|Mathematics|Basic of Logarithms": [
+   [
+    "Logarithms",
+    null
+   ],
+   [
+    "Indices and Surds",
+    null
+   ],
+   [
+    "Partial fractions",
+    null
+   ],
+   [
+    "Mix Examples-Logarithms, Indices and Surds, Partial Fractions",
+    null
+   ]
+  ],
+  "11th|Mathematics|Trigonometrical Equations": [
+   [
+    "Solution of trigonometrical equations",
+    null
+   ],
+   [
+    "Periodic functions",
+    null
+   ],
+   [
+    "Relation between sides and angles, Solutions of triangles",
+    null
+   ],
+   [
+    "Circle connected with triangle",
+    null
+   ],
+   [
+    "Height and Distance",
+    null
+   ],
+   [
+    "Mix Examples-Trigonometrical Equations and Inequations, Properties of Triangles, Height and Distance",
+    null
+   ]
+  ],
+  "11th|Mathematics|Rectangular Cartesian Co-ordinates": [
+   [
+    "Questions related to geometrical conditions",
+    null
+   ],
+   [
+    "Area of some geometrical figures",
+    null
+   ],
+   [
+    "Transformation of axes",
+    null
+   ],
+   [
+    "Mix Examples-Rectangular Cartesian Co-ordinates",
+    null
+   ]
+  ],
+  "11th|Mathematics|Mathematical induction": [
+   [
+    "Mathematical induction",
+    null
+   ]
+  ],
+  "11th|Mathematics|Pair of straight lines": [
+   [
+    "Equation of pair of straight lines",
+    null
+   ],
+   [
+    "Angle between the pair of straight lines, Condition for parallel and perpendicular lines",
+    null
+   ],
+   [
+    "Bisectors of the angle between the lines, Point of intersection of the lines",
+    null
+   ],
+   [
+    "Equation of lines joining the origin to the point of intersection of a curve and a line and Distance between the pair of lines",
+    null
+   ],
+   [
+    "Mix Examples-Pair of straight lines",
+    null
+   ]
+  ],
+  "11th|Mathematics|Mathematical Reasoning": [
+   [
+    "Mathematical logic",
+    null
+   ]
+  ],
+  "11th|Mathematics|Exponential and Logarithmic Series": [
+   [
+    "Exponential series",
+    null
+   ],
+   [
+    "Logarithmic series",
+    null
+   ],
+   [
+    "Mix Examples-Exponential and Logarithmic Series",
+    null
+   ]
+  ],
+  "11th|Physics|Units and Measurements": [
+   [
+    "Units",
+    "1.2"
+   ],
+   [
+    "Measurement",
+    "1.2"
+   ],
+   [
+    "Significant Figures",
+    "1.3"
+   ],
+   [
+    "Errors of Measurement",
+    "1.3"
+   ],
+   [
+    "Dimensions and Dimensional Formula",
+    "1.4"
+   ],
+   [
+    "Dimensional Analysis, Uses and Limitations",
+    "1.6"
+   ],
+   [
+    "Vernier Calipers, Micrometer screw gauge",
+    null
+   ],
+   [
+    "Mix Examples-Units, Dimensions and Measurement",
+    null
+   ]
+  ],
+  "11th|Physics|Motion in a Straight Line": [
+   [
+    "Position, Path Length and Displacement",
+    "2.1"
+   ],
+   [
+    "Average Velocity and Average Speed",
+    "2.2"
+   ],
+   [
+    "Instantaneous Velocity and Speed and Velocity-time Graph",
+    "2.2"
+   ],
+   [
+    "Acceleration and its graph",
+    "2.3"
+   ],
+   [
+    "Uniformly Accelerated Motion",
+    "2.4"
+   ],
+   [
+    "Motion Under Gravity",
+    "2.4"
+   ],
+   [
+    "Relative Motion in One Dimension",
+    null
+   ],
+   [
+    "Mix Examples-Motion in Straight Line",
+    null
+   ]
+  ],
+  "11th|Physics|1 Motion in a Plane: Vectors": [
+   [
+    "Fundamentals of Vectors",
+    "3.2"
+   ],
+   [
+    "Addition and Subtraction of Vectors",
+    "3.4"
+   ],
+   [
+    "Resolution of a Vector into Rectangular Components",
+    "3.5"
+   ],
+   [
+    "Multiplication of Vectors",
+    null
+   ],
+   [
+    "Mix Examples-Vectors",
+    null
+   ]
+  ],
+  "11th|Physics|2 Motion in a Plane": [
+   [
+    "Motion In Two And Three Dimension",
+    "3.7"
+   ],
+   [
+    "Relative Velocity (river boat, rain, wind)",
+    "3.7"
+   ],
+   [
+    "Horizontal Projectile Motion",
+    "3.9"
+   ],
+   [
+    "Projectile Motion from Hight",
+    "3.9"
+   ],
+   [
+    "Projectile Motion on an Inclined Plane",
+    "3.9"
+   ],
+   [
+    "Angular Variables and Basic of Uniform Circular Motion",
+    "3.10"
+   ],
+   [
+    "Kinematics Circular Motion (Uniform Angular Accelaration)",
+    "3.10"
+   ],
+   [
+    "Non-uniform Circular Motion (Centrifugal/Centripetal and tangential Accelaration)",
+    null
+   ],
+   [
+    "Dynamics of circular Motion (Centrifugal force) and Pendulum and Motion on Curved path",
+    null
+   ],
+   [
+    "Mix Examples-Motion in Plane",
+    null
+   ]
+  ],
+  "11th|Physics|Laws of Motion": [
+   [
+    "Newton's First Law: Mass and Inertia",
+    "4.3"
+   ],
+   [
+    "Second Law of Motion",
+    "4.5"
+   ],
+   [
+    "Variable Mass System and Rocket Problem",
+    null
+   ],
+   [
+    "Third Law of Motion and Momentum and Impulse",
+    "4.6"
+   ],
+   [
+    "Conservation of Linear Momentum",
+    "4.7"
+   ],
+   [
+    "The Common Forces and Equilibrium of Concurrent Forces",
+    "4.8"
+   ],
+   [
+    "Tension Force and Pulley Block System",
+    null
+   ],
+   [
+    "Spring Force",
+    null
+   ],
+   [
+    "Static and Limiting Friction and Minimum Force Required to Move",
+    "4.9"
+   ],
+   [
+    "Kinetic Friction and Motion on Rough Horizontal Surface",
+    "4.9"
+   ],
+   [
+    "Motion (or rest) on Rough Inclined Surface",
+    "4.9"
+   ],
+   [
+    "Block on Block System, psudo force and Constrained Motion In Friction",
+    "4.9"
+   ],
+   [
+    "Circular Motion Turning on Road without Friction",
+    "4.10"
+   ],
+   [
+    "Circular motion with Friction",
+    "4.10"
+   ],
+   [
+    "Motion of Body (or Connected Bodies in horizontal or vertical) (by String or Contact)",
+    "4.11"
+   ],
+   [
+    "Motion of Body (or Connected Bodies) on an inclined plane",
+    "4.11"
+   ],
+   [
+    "Apparent weight and Pseudo Force",
+    null
+   ],
+   [
+    "Constrained Motion",
+    null
+   ],
+   [
+    "Mix Examples-Newton's Laws of Motion and Friction",
+    null
+   ]
+  ],
+  "11th|Physics|Work, Energy and Power": [
+   [
+    "Work Energy Theorem and Conservation of Mechanical Energy",
+    "5.2"
+   ],
+   [
+    "Work Done by Constant Force",
+    "5.3"
+   ],
+   [
+    "Kinetic Energy",
+    "5.4"
+   ],
+   [
+    "Work Done by Variable Force and Force-Displacement Graph",
+    "5.5"
+   ],
+   [
+    "Potential Energy",
+    "5.7"
+   ],
+   [
+    "Conservative and Non-Conservative forces and Potential Energy",
+    "5.8"
+   ],
+   [
+    "Vertical Circular Motion",
+    "5.8"
+   ],
+   [
+    "Work Done by Spring and Potential Energy of Spring",
+    "5.9"
+   ],
+   [
+    "Power",
+    "5.10"
+   ],
+   [
+    "Elastic Collision",
+    "5.11"
+   ],
+   [
+    "Perfectly Inelastic Collision",
+    "5.11"
+   ],
+   [
+    "Inelastic Collision",
+    "5.11"
+   ],
+   [
+    "Mix Examples-Work, Energy, Power and Collision",
+    null
+   ]
+  ],
+  "11th|Physics|System of Particles and Rotational Motion": [
+   [
+    "Centre of mass (Point Mass)",
+    "6.2"
+   ],
+   [
+    "Centre of Mass of Composite Bodies and Cavity Problen of Centre of mass",
+    "6.2"
+   ],
+   [
+    "Motion of Centre of Mass",
+    "6.3"
+   ],
+   [
+    "Effect of Internal and External Force on Centre of Mass",
+    "6.3"
+   ],
+   [
+    "System of particles momentum and Energy",
+    "6.4"
+   ],
+   [
+    "Rotation Motion Basic, Motion of Connected Mass",
+    "6.6"
+   ],
+   [
+    "Torque and Couple",
+    "6.7.1"
+   ],
+   [
+    "Angular Momentum and Angular Impulse",
+    "6.7.2"
+   ],
+   [
+    "Rotational Equilibrium",
+    "6.8"
+   ],
+   [
+    "Moment of Inertia and Radius of gyration",
+    "6.9"
+   ],
+   [
+    "Moment of Inertia of Compound Bodies and Theorem of Moment of Inertia",
+    "6.9"
+   ],
+   [
+    "Relation between Torque and Angular acceleration and it's Application",
+    "6.11"
+   ],
+   [
+    "Rotational Kinetic Energy",
+    "6.11"
+   ],
+   [
+    "Energy conservation, Kinetic Energy, Work and Power of Rotational Motion",
+    "6.11"
+   ],
+   [
+    "Conservation of angular momentum (combined translation and rotational motion)",
+    "6.12.1"
+   ],
+   [
+    "Rolling motion on horizontal Surface",
+    null
+   ],
+   [
+    "Rolling On Inclined Plane",
+    null
+   ],
+   [
+    "Toppling and Instantaneous Axis of Rotation",
+    null
+   ],
+   [
+    "Mix Example - System of Particles and Rotational Motion",
+    null
+   ]
+  ],
+  "11th|Physics|Gravitation": [
+   [
+    "Kepler’s laws of Planetary Motion",
+    "7.2"
+   ],
+   [
+    "Newton’s Law of Gravitation",
+    "7.3"
+   ],
+   [
+    "Acceleration Due to Gravity and its Variation",
+    "7.5"
+   ],
+   [
+    "Gravitational Intensity",
+    null
+   ],
+   [
+    "Gravitational Potential and Potential Energy of system",
+    "7.7"
+   ],
+   [
+    "Change in Gravitational Potential Energy, Energy Conservation",
+    "7.7"
+   ],
+   [
+    "Escape Velocity and Escape Energy",
+    "7.8"
+   ],
+   [
+    "Motion of Satellites in Circular Orbits and Planets in Elliptical Orbits",
+    "7.9"
+   ],
+   [
+    "Energy consideration in Planetary and Satellite motion",
+    "7.10"
+   ],
+   [
+    "Mix Examples-Gravitation",
+    null
+   ]
+  ],
+  "11th|Physics|Mechanical Properties of Solids": [
+   [
+    "Basic of Elasticity, Stress and Strain relationship and Graphical analysis",
+    "8.2"
+   ],
+   [
+    "Stress Strain relationship and Graphical analysis",
+    "8.4"
+   ],
+   [
+    "Young’s Modulus",
+    "8.5.1"
+   ],
+   [
+    "Rigidity Modulus",
+    "8.5.2"
+   ],
+   [
+    "Bulk Modulus",
+    "8.5.3"
+   ],
+   [
+    "Poisson's Ratio and relation between Modulus",
+    "8.5.4"
+   ],
+   [
+    "Work Done in Stretching a Wire",
+    "8.5.5"
+   ],
+   [
+    "Mix Examples-Mechanical Properties of Solids",
+    null
+   ]
+  ],
+  "11th|Physics|Mechanical Properties of Fluids": [
+   [
+    "Pressure and Density (of Mixure)",
+    "9.2"
+   ],
+   [
+    "Pascal's Law",
+    "9.2.1"
+   ],
+   [
+    "Force due to Liquid in pipe",
+    "9.2.2"
+   ],
+   [
+    "Pressure due to Liquid Column and Barometer",
+    "9.2.3"
+   ],
+   [
+    "Buoyancy, Archimedes' Principle and Laws of Floatation",
+    null
+   ],
+   [
+    "Types of Flow, Equation of Continuity and Flow Rate",
+    "9.3"
+   ],
+   [
+    "Bernoulli's Theorem and Applications of Bernoulli's Theory",
+    "9.4"
+   ],
+   [
+    "Velocity of Efflux and Torricelli's law",
+    "9.4.1"
+   ],
+   [
+    "Newton's Law of Viscosity",
+    "9.5"
+   ],
+   [
+    "Viscosity and Stoke's Law and Terminal Velocity",
+    "9.5.1"
+   ],
+   [
+    "Reynold's Number and Poiseuille's Equation",
+    null
+   ],
+   [
+    "Basic of Surface tenstion , Adhesive force and Cohesive force",
+    "9.6"
+   ],
+   [
+    "Surface Tension",
+    "9.6"
+   ],
+   [
+    "Surface Energy",
+    "9.6.1"
+   ],
+   [
+    "Angle of Contact",
+    "9.6.3"
+   ],
+   [
+    "Excess Pressure and coalesce of Bubble and drop",
+    "9.6.4"
+   ],
+   [
+    "Capillary Tube and Capillarity",
+    "9.6.5"
+   ],
+   [
+    "Mix Examples-Fluid Mechanics and Surface Tension",
+    null
+   ]
+  ],
+  "11th|Physics|1 Thermal Properties of Matter: Thermometry, Expansion and Calorimetry": [
+   [
+    "Temperature and Temperature scales",
+    "10.2"
+   ],
+   [
+    "Thermal Expansion for Solid",
+    "10.5"
+   ],
+   [
+    "Thermal Expansion for fluid",
+    "10.5"
+   ],
+   [
+    "Heat Capacity, Specific Heat and Molar Specific Heat",
+    "10.6"
+   ],
+   [
+    "Principle of Calorimetry and Water Equivalent",
+    "10.7"
+   ],
+   [
+    "Latent Heat and Heating Curve",
+    "10.8"
+   ],
+   [
+    "Mix Examples-Thermometry, Thermal Expansion and Calorimetry",
+    null
+   ]
+  ],
+  "11th|Physics|2 Thermal Properties of Matter: Heat Transfer": [
+   [
+    "Basic of Heat Transfer and Conduction",
+    "10.9"
+   ],
+   [
+    "Heat Conduction and Thermal Conductivity",
+    "10.9.1"
+   ],
+   [
+    "Thermal Resistance and it's Combination",
+    null
+   ],
+   [
+    "Convection",
+    "10.9.2"
+   ],
+   [
+    "Radiation (General, Kirchoff's law, Black body, Prevost's Theory)",
+    "10.9.3"
+   ],
+   [
+    "Radiation by Stefan's Boltzmann Law",
+    "10.9.4"
+   ],
+   [
+    "Spectral Emissive Power and Wien's Displacement Law",
+    "10.9.4"
+   ],
+   [
+    "Newton's Law of Cooling",
+    "10.10"
+   ],
+   [
+    "Mix Examples-Heat Transfer",
+    null
+   ]
+  ],
+  "11th|Physics|Thermodynamics": [
+   [
+    "Basic of Thermodynamics and Zeroth Law",
+    "11.3"
+   ],
+   [
+    "Heat, Work done and Internal Energy from Graph",
+    "11.4"
+   ],
+   [
+    "First Law of Thermodynamics",
+    "11.5"
+   ],
+   [
+    "Isothermal Process",
+    "11.8.2"
+   ],
+   [
+    "Adiabatic Process",
+    "11.8.3"
+   ],
+   [
+    "Isobaric and Isochoric Processes",
+    "11.8.4"
+   ],
+   [
+    "Polytropic Process",
+    null
+   ],
+   [
+    "Second Law of Thermodynamics and Entropy",
+    "11.9"
+   ],
+   [
+    "Reversible and Irreversible process , Free Expansion",
+    "11.10"
+   ],
+   [
+    "Heat Engine and Carnot Cycle",
+    "11.11"
+   ],
+   [
+    "Refrigerator",
+    "11.11"
+   ],
+   [
+    "Mix Examples-Thermodynamics",
+    null
+   ]
+  ],
+  "11th|Physics|Kinetic Theory": [
+   [
+    "Gas Laws (Charles, Boyle's, Avagadro's, Gay Lussacs and Dalton's law) and Ideal gas Equation",
+    "12.3"
+   ],
+   [
+    "Ideal gas concept",
+    "12.4"
+   ],
+   [
+    "Pressure and Energy",
+    "12.4.1"
+   ],
+   [
+    "Speed (velocity) of Gas (rms, mean and Most probable speed)",
+    "12.4.2"
+   ],
+   [
+    "Degree of Freedom",
+    "12.5"
+   ],
+   [
+    "Molar Specific Heat of gas and relation between them (Mayer's formula)",
+    "12.6"
+   ],
+   [
+    "Mixture of Gases",
+    null
+   ],
+   [
+    "Mean Free Path and Real Gases",
+    "12.7"
+   ],
+   [
+    "Mix Examples-Kinetic Theory of Gases",
+    null
+   ]
+  ],
+  "11th|Physics|Oscillations": [
+   [
+    "Periodic, Oscillatory motion and its characteristics and types of SHM and Equation of SHM",
+    "13.2"
+   ],
+   [
+    "Position of a Particle in SHM, Displacement and Phase",
+    "13.3"
+   ],
+   [
+    "Velocity of Simple Harmonic Motion",
+    "13.5"
+   ],
+   [
+    "Acceleration and Force of Simple Harmonic Motion",
+    "13.6"
+   ],
+   [
+    "Energy of Simple Harmonic Motion",
+    "13.7"
+   ],
+   [
+    "Method to determine Time Period and Frequency for diffrent type of Object of SHM",
+    "13.8"
+   ],
+   [
+    "SHM of Spring Mass System",
+    "13.8"
+   ],
+   [
+    "SHM of Simple Pendulum",
+    "13.8"
+   ],
+   [
+    "Different types of oscillations (Free, Damped, Forced Oscillation and Resonance)",
+    null
+   ],
+   [
+    "Superposition of S.H.M.",
+    null
+   ],
+   [
+    "Mix Examples-Oscillations",
+    null
+   ]
+  ],
+  "11th|Physics|Waves": [
+   [
+    "Introduction and Classification of Waves",
+    "14.1"
+   ],
+   [
+    "Wave Equation and Characteristics of Waves",
+    "14.3"
+   ],
+   [
+    "Energy and Intensity of Waves",
+    null
+   ],
+   [
+    "Progressive Waves",
+    "14.3"
+   ],
+   [
+    "Speed of Mechanical Wave on String (Transverse wave)",
+    "14.4.1"
+   ],
+   [
+    "Sound Waves (Longitudinal wave) and it’s Characteristics (Speed etc.)",
+    "14.4.2"
+   ],
+   [
+    "Principle of superposition of waves",
+    "14.5"
+   ],
+   [
+    "Stationary Waves (Standing wave)",
+    "14.6.1"
+   ],
+   [
+    "Transverse Stationary Waves and Sonometer",
+    "14.6.1"
+   ],
+   [
+    "Longitudinal Stationary Waves (Organ Pipes) and Resonance Tube",
+    "14.6.1"
+   ],
+   [
+    "Beats and Tuning fork",
+    "14.7"
+   ],
+   [
+    "Doppler’s Effect",
+    null
+   ],
+   [
+    "Musical Sound (Loudness, Intensity, pitch and Quality)",
+    null
+   ],
+   [
+    "Mix Examples-Waves and Sound",
+    null
+   ]
+  ],
+  "11th|Physics|Basic Maths": [
+   [
+    "Basic Maths",
+    null
+   ]
+  ],
+  "12th|Biology|Sexual Reproduction in Flowering Plants": [
+   [
+    "Flower",
+    "1.1"
+   ],
+   [
+    "Stamen, Microsporangium and Pollen Grain",
+    "1.2.1"
+   ],
+   [
+    "The Pistil, Megasporangium (ovule) and Embryo sac",
+    "1.2.2"
+   ],
+   [
+    "Pollination",
+    "1.2.3"
+   ],
+   [
+    "Out breeding Devices",
+    "1.2.3"
+   ],
+   [
+    "Pollen Pistil Interaction",
+    "1.2.3"
+   ],
+   [
+    "Artificial Breeding",
+    "1.2.3"
+   ],
+   [
+    "Double Fertilisation",
+    "1.3"
+   ],
+   [
+    "Endosperm",
+    "1.4.1"
+   ],
+   [
+    "Embryo",
+    "1.4.2"
+   ],
+   [
+    "Seed and Fruit",
+    "1.4.3"
+   ],
+   [
+    "Apomixis and Polyembryony",
+    "1.5"
+   ],
+   [
+    "Mix Examples-Sexual Reproduction in Flowering Plants",
+    null
+   ]
+  ],
+  "12th|Biology|Human Reproduction": [
+   [
+    "Male reproductive system",
+    "2.1"
+   ],
+   [
+    "Female reproductive system",
+    "2.2"
+   ],
+   [
+    "Gametogenesis",
+    "2.3"
+   ],
+   [
+    "Menstrual Cycle",
+    "2.4"
+   ],
+   [
+    "Fertilisation and Implantation",
+    "2.5"
+   ],
+   [
+    "Pregnancy and Embryonic development",
+    "2.6"
+   ],
+   [
+    "Parturition and Lactation",
+    "2.7"
+   ],
+   [
+    "Mix Examples-Human Reproduction",
+    null
+   ]
+  ],
+  "12th|Biology|Reproductive Health": [
+   [
+    "Reproductive Health",
+    "3.1"
+   ],
+   [
+    "Population Stabilisation",
+    "3.2"
+   ],
+   [
+    "Method of birth control",
+    "3.2"
+   ],
+   [
+    "Medical Termination of Pregnancy",
+    "3.3"
+   ],
+   [
+    "Sexually Transmitted Diseases",
+    "3.4"
+   ],
+   [
+    "Infertility",
+    "3.5"
+   ],
+   [
+    "Mix Examples-Reproductive Health",
+    null
+   ]
+  ],
+  "12th|Biology|Principles of Inheritance and Variation": [
+   [
+    "Mendelism",
+    "4.1"
+   ],
+   [
+    "Mendel's law of inheritance",
+    "4.1"
+   ],
+   [
+    "Inheritance of one gene",
+    "4.2"
+   ],
+   [
+    "Incomplete dominance",
+    "4.2"
+   ],
+   [
+    "Multiple alleles",
+    "4.2"
+   ],
+   [
+    "Codominance",
+    "4.2"
+   ],
+   [
+    "Inheritance of two gene",
+    "4.3"
+   ],
+   [
+    "Chromosomal theory of inheritance",
+    "4.3"
+   ],
+   [
+    "Linkage and recombination",
+    "4.3"
+   ],
+   [
+    "Polygenic inheritance",
+    "4.4"
+   ],
+   [
+    "Pleiotropy",
+    "4.5"
+   ],
+   [
+    "Sex determination",
+    "4.6"
+   ],
+   [
+    "Mutation",
+    "4.7"
+   ],
+   [
+    "Pedigree Analysis and Mendelian disorders",
+    "4.8"
+   ],
+   [
+    "Chromosomal disorders",
+    "4.8"
+   ],
+   [
+    "Interaction of gene and cytoplasmic inheritance",
+    null
+   ],
+   [
+    "Mix Examples- Principles of Inheritance and Variation",
+    null
+   ]
+  ],
+  "12th|Biology|Molecular Basis of Inheritance": [
+   [
+    "The DNA",
+    "5.1"
+   ],
+   [
+    "The Search for Genetic Material",
+    "5.2"
+   ],
+   [
+    "RNA World",
+    "5.3"
+   ],
+   [
+    "Replication",
+    "5.4"
+   ],
+   [
+    "Transcription",
+    "5.5"
+   ],
+   [
+    "Genetic code",
+    "5.6"
+   ],
+   [
+    "Translation",
+    "5.7"
+   ],
+   [
+    "Gene regulation",
+    "5.8"
+   ],
+   [
+    "Human Genome Project",
+    "5.9"
+   ],
+   [
+    "DNA Fingerprinting",
+    "5.10"
+   ],
+   [
+    "Mix Example-Molecular Basis of Inheritance",
+    null
+   ]
+  ],
+  "12th|Biology|Evolution": [
+   [
+    "Origin of Life",
+    "6.1"
+   ],
+   [
+    "Evolution of Life Forms - A Theory",
+    "6.2"
+   ],
+   [
+    "Evidences of Evolution",
+    "6.3"
+   ],
+   [
+    "Adaptive Radiation",
+    "6.4"
+   ],
+   [
+    "Biological Evolution",
+    "6.5"
+   ],
+   [
+    "Mechanism of Evolution",
+    "6.6"
+   ],
+   [
+    "Hardy - Weinberg Principle",
+    "6.7"
+   ],
+   [
+    "A Brief Account of Evolution",
+    "6.8"
+   ],
+   [
+    "Evolution of Man",
+    "6.9"
+   ],
+   [
+    "Mix Examples- Evolution",
+    null
+   ]
+  ],
+  "12th|Biology|Human Health and Disease": [
+   [
+    "General",
+    "7.1"
+   ],
+   [
+    "Diseases caused by bacteria",
+    "7.1"
+   ],
+   [
+    "Diseases caused by viruses",
+    "7.1"
+   ],
+   [
+    "Diseases caused by protozoa",
+    "7.1"
+   ],
+   [
+    "Diseases caused by helminthes",
+    "7.1"
+   ],
+   [
+    "Diseases caused by Fungi",
+    "7.1"
+   ],
+   [
+    "Immunity",
+    "7.2"
+   ],
+   [
+    "Allergies",
+    "7.2.5"
+   ],
+   [
+    "AIDS",
+    "7.3"
+   ],
+   [
+    "Cancer",
+    "7.4"
+   ],
+   [
+    "Drugs and Alcohol Abuse",
+    "7.5"
+   ],
+   [
+    "Mix Examples - Human Health and Disease",
+    null
+   ]
+  ],
+  "12th|Biology|Microbes in Human Welfare": [
+   [
+    "General Introduction",
+    null
+   ],
+   [
+    "Microbes in Household Products",
+    "8.1"
+   ],
+   [
+    "Microbes in Industrial Products",
+    "8.2"
+   ],
+   [
+    "Microbes in Sewage Treatment",
+    "8.3"
+   ],
+   [
+    "Microbes in Production of Biogas",
+    "8.4"
+   ],
+   [
+    "Microbes as Biocontrol Agents",
+    "8.5"
+   ],
+   [
+    "Biofertilizer",
+    "8.6"
+   ],
+   [
+    "Mix Examples - Microbes in Human Welfare",
+    null
+   ]
+  ],
+  "12th|Biology|Biotechnology: Principles and Processes": [
+   [
+    "Principles of biotechnology",
+    "9.1"
+   ],
+   [
+    "Tools of recombinant DNA technology",
+    "9.2"
+   ],
+   [
+    "Process of Recombinant DNA technology",
+    "9.3"
+   ],
+   [
+    "Mix Examples - Biotechnology Principals and Process",
+    null
+   ]
+  ],
+  "12th|Biology|Biotechnology and its Applications": [
+   [
+    "Biotechnological Applications in Agriculture",
+    "10.1"
+   ],
+   [
+    "Biotechnological Applications in Medicine",
+    "10.2"
+   ],
+   [
+    "Transgenic Animals",
+    "10.3"
+   ],
+   [
+    "Ethical Issues",
+    "10.4"
+   ],
+   [
+    "Tissue Culture",
+    null
+   ],
+   [
+    "Mix Examples- Biotechnology and its Application",
+    null
+   ]
+  ],
+  "12th|Biology|Organisms and Populations": [
+   [
+    "Ecology (General)",
+    null
+   ],
+   [
+    "Organism and its Environment",
+    null
+   ],
+   [
+    "Environment (Abiotic and Biotic factors)",
+    null
+   ],
+   [
+    "Population Attributes",
+    "11.1.1"
+   ],
+   [
+    "Population Growth",
+    "11.1.2"
+   ],
+   [
+    "Population Interactions",
+    "11.1.4"
+   ],
+   [
+    "Mix Examples- Organisms and Populations",
+    null
+   ]
+  ],
+  "12th|Biology|Ecosystem": [
+   [
+    "Introduction",
+    "12.1"
+   ],
+   [
+    "Ecosystem–Structure and Function",
+    "12.1"
+   ],
+   [
+    "Productivity",
+    "12.2"
+   ],
+   [
+    "Decomposition",
+    "12.3"
+   ],
+   [
+    "Energy Flow",
+    "12.4"
+   ],
+   [
+    "Ecological Pyramids",
+    "12.5"
+   ],
+   [
+    "Mix Examples- Ecosystem",
+    null
+   ]
+  ],
+  "12th|Biology|Biodiversity and Conservation": [
+   [
+    "Introduction and Biodiversity",
+    "13.1"
+   ],
+   [
+    "How many species are there on Earth and in India ?",
+    "13.1.1"
+   ],
+   [
+    "Pattern of Biodiversity",
+    "13.1.2"
+   ],
+   [
+    "Importance of Species Diversity to the Ecosystem",
+    "13.1.3"
+   ],
+   [
+    "Loss of Biodiversity",
+    "13.1.4"
+   ],
+   [
+    "Causes of Biodiversity Losses",
+    "13.1.4"
+   ],
+   [
+    "Biodiversity Conservation",
+    "13.2"
+   ],
+   [
+    "Mix Example-Biodiversity and Conservation",
+    null
+   ]
+  ],
+  "12th|Biology|Environmental Issues": [
+   [
+    "Air Pollution and Its Control",
+    null
+   ],
+   [
+    "Greenhouse Effect and Global Warming",
+    null
+   ],
+   [
+    "Ozone Depletion in the Stratosphere",
+    null
+   ],
+   [
+    "Pollution",
+    null
+   ],
+   [
+    "Radioactive Wastes",
+    null
+   ],
+   [
+    "Solid Wastes",
+    null
+   ],
+   [
+    "Water Pollution and Its Control",
+    null
+   ],
+   [
+    "Mix Example-Environmental Issues",
+    null
+   ]
+  ],
+  "12th|Biology|Reproduction in Organisms": [
+   [
+    "Asexual reproduction/Vegetative propagation",
+    null
+   ],
+   [
+    "SEXUAL REPRODUCTION",
+    null
+   ],
+   [
+    "Mix Examples -Reproduction in Organisms",
+    null
+   ]
+  ],
+  "12th|Biology|Strategies for Enhancement in Food Production": [
+   [
+    "Animal breeding",
+    null
+   ],
+   [
+    "Animal Husbandry",
+    null
+   ],
+   [
+    "Application of plant breeding",
+    null
+   ],
+   [
+    "Fisheries",
+    null
+   ],
+   [
+    "Method of Plant Breeding",
+    null
+   ],
+   [
+    "Single Cell Proteins",
+    null
+   ],
+   [
+    "Mix Examples- Strategies for Enhancement in Food Production",
+    null
+   ]
+  ],
+  "12th|Chemistry|Solutions": [
+   [
+    "Method of expressing concentration of solution",
+    "1.2"
+   ],
+   [
+    "Solubility",
+    "1.3"
+   ],
+   [
+    "Lowering of vapour pressure",
+    "1.4.1"
+   ],
+   [
+    "Ideal and Non-ideal solution",
+    "1.5"
+   ],
+   [
+    "Azeotropic mixture",
+    "1.5.2"
+   ],
+   [
+    "Colligative properties",
+    "1.6"
+   ],
+   [
+    "Elevation of boiling point of the solvent",
+    "1.6.2"
+   ],
+   [
+    "Depression of freezing point of the solvent",
+    "1.6.3"
+   ],
+   [
+    "Osmosis and Osmotic pressure of the solution",
+    "1.6.4"
+   ],
+   [
+    "Colligative properties of electrolyte",
+    "1.7"
+   ],
+   [
+    "Abnormal molecular mass",
+    "1.7"
+   ],
+   [
+    "Mix Examples of Solutions",
+    null
+   ]
+  ],
+  "12th|Chemistry|Electrochemistry": [
+   [
+    "Electrochemical cells",
+    "2.1"
+   ],
+   [
+    "Electrode potential and ECell",
+    "2.2"
+   ],
+   [
+    "Nernst equation and ECS",
+    "2.3"
+   ],
+   [
+    "Conductor and Conductance and Cell constant",
+    "2.4"
+   ],
+   [
+    "Electrolytes and Electrolysis",
+    "2.5"
+   ],
+   [
+    "Faraday’s law of electrolysis",
+    "2.5"
+   ],
+   [
+    "Corrosion",
+    "2.8"
+   ],
+   [
+    "Mix Examples-Electrochemistry",
+    null
+   ]
+  ],
+  "12th|Chemistry|Chemical Kinetics": [
+   [
+    "Rate of a reaction",
+    "3.1"
+   ],
+   [
+    "Rate law , Rate constant , Order of Reaction and Molecularity",
+    "3.2"
+   ],
+   [
+    "Zero order reaction",
+    "3.3"
+   ],
+   [
+    "First Order reaction",
+    "3.3"
+   ],
+   [
+    "Collision theory, Energy of activation and Arrhenius equation",
+    "3.4"
+   ],
+   [
+    "Photochemical reaction",
+    null
+   ],
+   [
+    "Mix Examples-Chemical Kinetics",
+    null
+   ]
+  ],
+  "12th|Chemistry|The d- and f-Block Elements": [
+   [
+    "General Characteristics",
+    "4.3"
+   ],
+   [
+    "Physical properties",
+    "4.3.1"
+   ],
+   [
+    "Chemical properties",
+    "4.3.8"
+   ],
+   [
+    "Compounds of Transitional elements",
+    "4.4"
+   ],
+   [
+    "Lanthanoids and Actinoids",
+    "4.5"
+   ],
+   [
+    "Mix Examples-d and f-Block Elements",
+    null
+   ]
+  ],
+  "12th|Chemistry|Coordination Compounds": [
+   [
+    "Basic Terms",
+    "5.2"
+   ],
+   [
+    "Nomenclature and oxidation State",
+    "5.3.2"
+   ],
+   [
+    "EAN number",
+    null
+   ],
+   [
+    "Isomerism and Magnetic properties",
+    "5.4"
+   ],
+   [
+    "Hybridisation and Geometry",
+    "5.5.1"
+   ],
+   [
+    "Complexes and complex stability",
+    null
+   ],
+   [
+    "Crystal Field theory",
+    "5.5.4"
+   ],
+   [
+    "Organometallic compounds",
+    "5.6"
+   ],
+   [
+    "Application of Co-ordination compounds",
+    "5.7"
+   ],
+   [
+    "Mix Examples-Co-ordination Chemistry",
+    null
+   ]
+  ],
+  "12th|Chemistry|Haloalkanes and Haloarenes": [
+   [
+    "Introduction of Halogen containing compounds",
+    null
+   ],
+   [
+    "Preparation of Haloalkanes",
+    "6.4"
+   ],
+   [
+    "Preparation of Haloarenes",
+    "6.5"
+   ],
+   [
+    "Properties of Haloalkanes",
+    "6.7"
+   ],
+   [
+    "Properties of Haloarenes",
+    "6.7"
+   ],
+   [
+    "Polyhalogenated compounds",
+    "6.8"
+   ],
+   [
+    "Uses of Halogen containing compounds",
+    null
+   ],
+   [
+    "Mix Examples-Haloalkanes and Haloarenes",
+    null
+   ]
+  ],
+  "12th|Chemistry|Alcohols, Phenols and Ethers": [
+   [
+    "General introduction of alcohol, Phenol and Ethers",
+    "7.1"
+   ],
+   [
+    "Preparation of alcohol",
+    "7.4.1"
+   ],
+   [
+    "Preparation of Phenols",
+    "7.4.2"
+   ],
+   [
+    "Properties of alcohol",
+    "7.4.3"
+   ],
+   [
+    "Properties of Phenols",
+    "7.4.3"
+   ],
+   [
+    "Preparation of Ethers",
+    "7.6.1"
+   ],
+   [
+    "Properties of Ethers",
+    "7.6.3"
+   ],
+   [
+    "Mix Examples-Alcohol, Phenol and Ethers",
+    null
+   ]
+  ],
+  "12th|Chemistry|1 Aldehydes, Ketones and Carboxylic Acids: Aldehydes and Ketones": [
+   [
+    "Introduction",
+    "8.1"
+   ],
+   [
+    "Preparation",
+    "8.2"
+   ],
+   [
+    "Properties",
+    "8.3"
+   ],
+   [
+    "Uses of Aldehydes and Ketones",
+    "8.5"
+   ]
+  ],
+  "12th|Chemistry|2 Aldehydes, Ketones and Carboxylic Acids: Carboxylic Acids and their Derivatives": [
+   [
+    "General Introduction of Carboxylic Acids and Their Derivatives",
+    "8.6"
+   ],
+   [
+    "Preparation of Carboxylic Acids and Their Derivatives",
+    "8.7"
+   ],
+   [
+    "Properties of Carboxylic Acids and Their Derivatives",
+    "8.8"
+   ],
+   [
+    "Uses of Carboxylic Acids and Their Derivatives",
+    "8.10"
+   ],
+   [
+    "Mix Examples-Carboxylic acids and Their derivative",
+    null
+   ]
+  ],
+  "12th|Chemistry|Amines": [
+   [
+    "Introduction of Nitrogen Containing Compounds",
+    "9.1"
+   ],
+   [
+    "Preparation of Amines",
+    "9.4"
+   ],
+   [
+    "Properties of Amines",
+    "9.5"
+   ],
+   [
+    "Tests for Nitrogen Containing Compounds",
+    "9.6"
+   ],
+   [
+    "Mix Examples of Amines",
+    null
+   ]
+  ],
+  "12th|Chemistry|Biomolecules": [
+   [
+    "Carbohydrates",
+    "10.1"
+   ],
+   [
+    "Amino Acids and Proteins",
+    "10.2"
+   ],
+   [
+    "Enzymes and Hormones",
+    "10.3"
+   ],
+   [
+    "Vitamins",
+    "10.4"
+   ],
+   [
+    "Nucleic Acids",
+    "10.5"
+   ],
+   [
+    "Fats and Lipids",
+    null
+   ],
+   [
+    "Mix Examples-Biomolecules",
+    null
+   ]
+  ],
+  "12th|Chemistry|Principles Related to Practical Chemistry": [
+   [
+    "Preliminary Test",
+    null
+   ],
+   [
+    "Wet Test for Acid Radical",
+    null
+   ],
+   [
+    "Wet Test for Basic Radical",
+    null
+   ],
+   [
+    "Volumetric Analysis",
+    null
+   ],
+   [
+    "Titrations",
+    null
+   ],
+   [
+    "Mix Examples of Principles Related to Practical Chemistry",
+    null
+   ]
+  ],
+  "12th|Chemistry|Solid State": [
+   [
+    "Type of solid and Their properties",
+    null
+   ],
+   [
+    "Crystallography and Lattice",
+    null
+   ],
+   [
+    "Crystal packing",
+    null
+   ],
+   [
+    "Mathematical analysis of cubic system and Bragg’s equation",
+    null
+   ],
+   [
+    "Crystal structure and Coordination number",
+    null
+   ],
+   [
+    "Defects in crystal",
+    null
+   ],
+   [
+    "Mix Examples-Solid state",
+    null
+   ]
+  ],
+  "12th|Chemistry|Surface Chemistry": [
+   [
+    "Adsorption and Adsorption isotherm",
+    null
+   ],
+   [
+    "Catalyst and Catalysis",
+    null
+   ],
+   [
+    "Colloids, Emulsion, Gel and Their properties with application",
+    null
+   ],
+   [
+    "Mix Examples-Surface Chemistry",
+    null
+   ]
+  ],
+  "12th|Chemistry|General Principles and Processes of Isolation of Elements": [
+   [
+    "Occurrence",
+    null
+   ],
+   [
+    "Concentration",
+    null
+   ],
+   [
+    "Roasting and Calcination",
+    null
+   ],
+   [
+    "Reduction to free Metal",
+    null
+   ],
+   [
+    "Refining of crude Metal",
+    null
+   ],
+   [
+    "Mix Examples of General Principles and processes of Isolation of Elements",
+    null
+   ]
+  ],
+  "12th|Chemistry|p-Block Elements (Class 12)": [
+   [
+    "Nitrogen family",
+    null
+   ],
+   [
+    "Oxygen family",
+    null
+   ],
+   [
+    "Halogen family",
+    null
+   ],
+   [
+    "Noble gases",
+    null
+   ]
+  ],
+  "12th|Chemistry|Polymers": [
+   [
+    "Classification of Polymer",
+    null
+   ],
+   [
+    "General methods of preparation and mechanism of polymerisation",
+    null
+   ],
+   [
+    "Composition, Properties and Uses of Polymer",
+    null
+   ],
+   [
+    "Mix Examples-Polymer",
+    null
+   ]
+  ],
+  "12th|Chemistry|Chemistry in Everyday Life": [
+   [
+    "Dyes and Pigment",
+    null
+   ],
+   [
+    "Drugs and Medicines",
+    null
+   ],
+   [
+    "Rocket - Propellant and Other",
+    null
+   ],
+   [
+    "Mix Examples of Chemistry in Everyday life",
+    null
+   ]
+  ],
+  "12th|Chemistry|Nuclear Chemistry": [
+   [
+    "Nucleus (Stability and Reaction)",
+    null
+   ],
+   [
+    "Radioactivity and a,b and g rays",
+    null
+   ],
+   [
+    "Causes of radioactivity and Group displacement law",
+    null
+   ],
+   [
+    "Rate of decay and Half-life",
+    null
+   ],
+   [
+    "Artificial transmutation",
+    null
+   ],
+   [
+    "Isotopes-Isotones and Nuclear isomers",
+    null
+   ]
+  ],
+  "12th|Mathematics|Relations and Functions": [
+   [
+    "Types of Relations",
+    "1.2"
+   ],
+   [
+    "Functional Equations",
+    null
+   ],
+   [
+    "Type of Functions based on Mapping",
+    "1.3"
+   ],
+   [
+    "Domain and Range",
+    "1.3"
+   ],
+   [
+    "Composition of Functions",
+    "1.4"
+   ],
+   [
+    "Inverse Function",
+    "1.4"
+   ],
+   [
+    "Binary Operation",
+    null
+   ],
+   [
+    "Mix Examples of Relation and Function",
+    null
+   ]
+  ],
+  "12th|Mathematics|Inverse Trigonometric Functions": [
+   [
+    "Basic Concepts of ITF",
+    "2.2"
+   ],
+   [
+    "Domain and Range of ITF",
+    "2.2"
+   ],
+   [
+    "Properties of ITF",
+    "2.3"
+   ],
+   [
+    "Mix Examples-ITF",
+    null
+   ]
+  ],
+  "12th|Mathematics|3-4. Matrices and Determinants": [
+   [
+    "Types of matrices, Algebra of matrices",
+    "3.3"
+   ],
+   [
+    "Special types of matrices, Transpose of matrices and Trace of matrices",
+    "3.5"
+   ],
+   [
+    "Expansion of determinants, Solution of equation in the form of determinants and area of triangle and Equation of Line",
+    "4.2"
+   ],
+   [
+    "Properties of determinants",
+    "4.4"
+   ],
+   [
+    "Minors and Co-factors, Product of determinants",
+    "4.4"
+   ],
+   [
+    "Adjoint and inverse of matrices",
+    "4.5"
+   ],
+   [
+    "Solution of the Linear equations using Matrices",
+    "4.6"
+   ],
+   [
+    "Rank of Matrices , Some special determinants, differentiation and integration of determinants",
+    null
+   ],
+   [
+    "Mix Examples-Determinants and Matrices",
+    null
+   ]
+  ],
+  "12th|Mathematics|Continuity and Differentiability": [
+   [
+    "Continuity",
+    "5.2"
+   ],
+   [
+    "Differentiability",
+    "5.3"
+   ],
+   [
+    "Derivative at a point, Standard differentiation",
+    "5.3"
+   ],
+   [
+    "Differentiation of implicit function",
+    "5.3.2"
+   ],
+   [
+    "Differentiation of Exponential and Logarithmic",
+    "5.4"
+   ],
+   [
+    "Differentiation of infinite series",
+    null
+   ],
+   [
+    "Logarithmic Differentiation",
+    "5.5"
+   ],
+   [
+    "Derivatives of Functions in Parametric Forms",
+    "5.6"
+   ],
+   [
+    "Higher order derivatives",
+    "5.7"
+   ],
+   [
+    "Differentiation by substitution",
+    null
+   ],
+   [
+    "Partial differentiation",
+    null
+   ],
+   [
+    "Rolle’s theorem, Lagrange's mean value theorem",
+    null
+   ],
+   [
+    "Mix Examples-Continuity and Differentiation",
+    null
+   ]
+  ],
+  "12th|Mathematics|Application of Derivatives": [
+   [
+    "Rate of Change of Quantities",
+    "6.2"
+   ],
+   [
+    "Increasing and Decreasing function",
+    "6.3"
+   ],
+   [
+    "Maxima and Minima",
+    "6.4"
+   ],
+   [
+    "Tangent and Normal",
+    null
+   ],
+   [
+    "Approximate Value",
+    null
+   ],
+   [
+    "Mix Example of Applications of Derivatives",
+    null
+   ]
+  ],
+  "12th|Mathematics|1 Integrals: Indefinite Integrals": [
+   [
+    "Fundamental integration",
+    "7.2"
+   ],
+   [
+    "Integration by substitution",
+    "7.3.1"
+   ],
+   [
+    "Integration of rational function by using partial fractions,",
+    "7.5"
+   ],
+   [
+    "Integration by Parts",
+    "7.6"
+   ],
+   [
+    "Integral of the form ex(F(x) + F'(x)) dx",
+    "7.6.1"
+   ],
+   [
+    "Evaluation of various forms of integration",
+    null
+   ],
+   [
+    "Mix Examples-Indefinite Integral",
+    null
+   ]
+  ],
+  "12th|Mathematics|2 Integrals: Definite Integrals": [
+   [
+    "Fundamental definite integration",
+    "7.8"
+   ],
+   [
+    "Definite integration by substitution",
+    "7.9"
+   ],
+   [
+    "Properties of definite integration",
+    "7.10"
+   ],
+   [
+    "Leibnitz's rule, Wall's Formula",
+    null
+   ],
+   [
+    "Summation of series by definite integration",
+    null
+   ],
+   [
+    "Gamma function",
+    null
+   ],
+   [
+    "Mix Examples-Definite Integral",
+    null
+   ]
+  ],
+  "12th|Mathematics|Application of Integrals": [
+   [
+    "Area bounded by region of single curve",
+    "8.2"
+   ],
+   [
+    "Area bounded by region of multi curve",
+    "8.2"
+   ]
+  ],
+  "12th|Mathematics|Differential Equations": [
+   [
+    "Order and degree of differential equations",
+    "9.2"
+   ],
+   [
+    "Formation of differential equations",
+    null
+   ],
+   [
+    "Variable separable type differential equations",
+    "9.4.1"
+   ],
+   [
+    "Homogeneous differential equations",
+    "9.4.2"
+   ],
+   [
+    "Linear differential equations",
+    "9.4.3"
+   ],
+   [
+    "Application of differential equations",
+    null
+   ],
+   [
+    "Exact differential equations",
+    null
+   ],
+   [
+    "Mix Examples-Differential Equations",
+    null
+   ]
+  ],
+  "12th|Mathematics|Vector Algebra": [
+   [
+    "Basic , Modulus and Algebra of vectors",
+    "10.2"
+   ],
+   [
+    "Scalar or Dot product of two vectors and its applications",
+    "10.6.1"
+   ],
+   [
+    "Vector or Cross product of two vectors and its applications",
+    "10.6.3"
+   ],
+   [
+    "Scalar triple product and their applications",
+    null
+   ],
+   [
+    "Vector triple product",
+    null
+   ],
+   [
+    "Mix Examples-Vector Algebra",
+    null
+   ]
+  ],
+  "12th|Mathematics|Three Dimensional Geometry": [
+   [
+    "System of co-ordinates, Direction cosines and direction ratios, Projection",
+    "11.2"
+   ],
+   [
+    "Line",
+    "11.3"
+   ],
+   [
+    "Plane",
+    null
+   ],
+   [
+    "Line and Plane",
+    null
+   ],
+   [
+    "Sphere",
+    null
+   ],
+   [
+    "Mix Examples-Co-ordinate Geometry of Three Dimensions",
+    null
+   ]
+  ],
+  "12th|Mathematics|Linear Programming": [
+   [
+    "Word problem of Linear programming",
+    "12.2.1"
+   ],
+   [
+    "MCQ based Question",
+    "12.2.2"
+   ]
+  ],
+  "12th|Mathematics|Probability": [
+   [
+    "Conditional probability",
+    "13.2"
+   ],
+   [
+    "Multiplication Theorem on Probability",
+    "13.3"
+   ],
+   [
+    "Baye's theorem",
+    "13.5"
+   ],
+   [
+    "Probability distribution",
+    null
+   ],
+   [
+    "Binomial distribution",
+    null
+   ],
+   [
+    "Mix Examples-Probability",
+    null
+   ]
+  ],
+  "12th|Physics|Electric Charges and Fields": [
+   [
+    "Electric Charge, It's Properties and Method of Charging",
+    "1.2"
+   ],
+   [
+    "Electrostatic Force and Coulombs Law",
+    "1.5"
+   ],
+   [
+    "Electric Field",
+    "1.7"
+   ],
+   [
+    "Motion of Charge particle in Electric filed",
+    null
+   ],
+   [
+    "Electric Field Lines, Electric Flux and Gauss's Law",
+    "1.8"
+   ],
+   [
+    "Electric Dipole and Electric Field",
+    "1.10"
+   ],
+   [
+    "Charge and Charge Density (Distribution of Charges)",
+    "1.12"
+   ],
+   [
+    "Electric Field and usage of Gauss's Law",
+    "1.14"
+   ],
+   [
+    "Mix Examples-Electric Charges and Fields",
+    null
+   ]
+  ],
+  "12th|Physics|Electrostatic Potential and Capacitance": [
+   [
+    "Electric potential",
+    "2.2"
+   ],
+   [
+    "Electric potential and Potential Energy of dipole",
+    "2.4"
+   ],
+   [
+    "Equipotential Surface",
+    "2.6"
+   ],
+   [
+    "Relation between Electric Field and Potential and Potential Gradient",
+    "2.6.1"
+   ],
+   [
+    "Potential Energy and Work Done in uniform and non uniform Electric Field",
+    "2.8"
+   ],
+   [
+    "Conductor, Electrostatic Shielding, Induced Charge and Charge Redistribution on conductor",
+    "2.9"
+   ],
+   [
+    "Dielectric and Polarisation",
+    "2.10"
+   ],
+   [
+    "Basic of Capacitor and type of capacitor (Spherical, Cylindrical)",
+    "2.11"
+   ],
+   [
+    "Parallel Plate Capacitor",
+    "2.12"
+   ],
+   [
+    "Effect of Dielectric Inside Capacitor",
+    "2.13"
+   ],
+   [
+    "Equivalent Capacitance of Capacitor connected in Series and Parallel",
+    "2.14"
+   ],
+   [
+    "Sharing of Charge in Capacitor Circuit",
+    "2.14"
+   ],
+   [
+    "Energy Stored in a Capacitor",
+    "2.15"
+   ],
+   [
+    "Charging and Discharging of Capacitance and RC circuit (DC)",
+    null
+   ],
+   [
+    "Mix Examples - Electric Potential and Capacitance",
+    null
+   ]
+  ],
+  "12th|Physics|Current Electricity": [
+   [
+    "Electric Current",
+    "3.2"
+   ],
+   [
+    "Ohm's Law",
+    "3.4"
+   ],
+   [
+    "Resistance of wire, Resistivity and Conductivity",
+    "3.4"
+   ],
+   [
+    "Current Density, Drift Velocity and Mobility",
+    "3.5"
+   ],
+   [
+    "Carbon resistors and Color code for Carbon resistors",
+    null
+   ],
+   [
+    "Equivalent Resistance - Series and Parallel , Circuit",
+    null
+   ],
+   [
+    "Electrical Energy and Power",
+    "3.9"
+   ],
+   [
+    "Electric Cells and Combination of cells in Series and Parallel",
+    "3.10"
+   ],
+   [
+    "Circuit Solving for current and Voltage",
+    "3.12"
+   ],
+   [
+    "Kirchhoff's Law and Whitestone Bridge Circuit solving",
+    "3.12"
+   ],
+   [
+    "Meter Bridge",
+    null
+   ],
+   [
+    "Potentiometer",
+    null
+   ],
+   [
+    "Mix Examples-Current Electricity",
+    null
+   ]
+  ],
+  "12th|Physics|Moving Charges and Magnetism": [
+   [
+    "Lorentz Force",
+    "4.2.2"
+   ],
+   [
+    "Force on a Current Carrying Conductor",
+    "4.2.3"
+   ],
+   [
+    "Motion of Charged Particle In Magnetic Field",
+    "4.3"
+   ],
+   [
+    "Biot-Savart's Law and its application",
+    "4.4"
+   ],
+   [
+    "Ampere’s circuital law and its application (Solenoid and Toroid)",
+    "4.6"
+   ],
+   [
+    "Torque , Potential Energy and Work Done in Mangetic Field",
+    "4.9"
+   ],
+   [
+    "Magnetic Moment of Current Carrying Coil",
+    "4.9.2"
+   ],
+   [
+    "The Moving Coil Galvanometer (Sensitivity) and Ammeter and Voltmeter Conversion",
+    "4.10"
+   ],
+   [
+    "Cyclotron",
+    null
+   ],
+   [
+    "Bohr Magnetron",
+    null
+   ],
+   [
+    "Mix Examples-Moving Charges and Magnetism",
+    null
+   ]
+  ],
+  "12th|Physics|Magnetism and Matter": [
+   [
+    "Bar Magnet and Magnetic Dipole and Magnetic Moment",
+    "5.2"
+   ],
+   [
+    "Magnetic field due to magnetic dipole and Dipole in Magnetic Field and Poential Energy and Work Done",
+    "5.2"
+   ],
+   [
+    "Earth Magnetism",
+    null
+   ],
+   [
+    "Magnetic Equipment's (Tangent galvanometer, Vibration magnetometer and Neutral point)",
+    null
+   ],
+   [
+    "Magnetization, Magnetic Induction Susceptibility",
+    "5.4"
+   ],
+   [
+    "Magnetic Materials (Diamagnetic, Paramagnetic and Ferromagnetic)",
+    "5.5"
+   ],
+   [
+    "Magnetic Hysteresis",
+    null
+   ],
+   [
+    "Mix Examples-Magnetism and Matter",
+    null
+   ]
+  ],
+  "12th|Physics|Electromagnetic Induction": [
+   [
+    "Magnetic Flux and Gauss law for Magnetism",
+    "6.3"
+   ],
+   [
+    "Faraday's and Lenz's Law",
+    "6.4"
+   ],
+   [
+    "Static EMI (Time Varying Magnetic Field)",
+    "6.4"
+   ],
+   [
+    "Eddy Current",
+    "6.5"
+   ],
+   [
+    "Motional EMI (Induced Parameter)",
+    "6.6"
+   ],
+   [
+    "Mutual Induction",
+    "6.7.1"
+   ],
+   [
+    "Self Induction",
+    "6.7.2"
+   ],
+   [
+    "Energy Stored in Inductor",
+    "6.7.2"
+   ],
+   [
+    "Combination of Inductor",
+    "6.7.2"
+   ],
+   [
+    "Dynamic EMI and Periodic EMI",
+    "6.8"
+   ],
+   [
+    "R-L D.C. Circuit",
+    null
+   ],
+   [
+    "Transformer",
+    "6.8"
+   ],
+   [
+    "Application of EMI (DC Motor)",
+    null
+   ],
+   [
+    "Mix Examples-Electromagnetic Induction",
+    null
+   ]
+  ],
+  "12th|Physics|Alternating Current": [
+   [
+    "Alternating Current, Voltage (rms and Average)",
+    "7.2"
+   ],
+   [
+    "Phase and Impedance, Reactance, Admittance and Susceptance",
+    "7.4"
+   ],
+   [
+    "Only Inductor, Only Capacitor and Only Resistor Circuit",
+    "7.4"
+   ],
+   [
+    "RL, RC and LC AC Circuits",
+    "7.6"
+   ],
+   [
+    "Inductance, Capacitance and Resistance in Series and Parallel",
+    "7.6"
+   ],
+   [
+    "Half Power Frequency , Quality Factor ,Resonance in AC Circuit",
+    "7.6.2"
+   ],
+   [
+    "Power in AC and Power Factor",
+    "7.7"
+   ],
+   [
+    "LC Oscillations",
+    null
+   ],
+   [
+    "Mix Examples-Alternating Current",
+    null
+   ]
+  ],
+  "12th|Physics|Electromagnetic Waves": [
+   [
+    "Maxwell's equations , Concept of displacement current and Hertz experiment",
+    "8.2"
+   ],
+   [
+    "Properties of Electromagnetic Waves",
+    "8.3.2"
+   ],
+   [
+    "Electromagnetic Spectrum",
+    "8.4"
+   ],
+   [
+    "Mix Examples- Electromagnetic waves",
+    null
+   ]
+  ],
+  "12th|Physics|Ray Optics and Optical Instruments": [
+   [
+    "Plane Mirror",
+    "9.2"
+   ],
+   [
+    "Spherical Mirror",
+    "9.2"
+   ],
+   [
+    "Velocity in Mirrors (Kinematics)",
+    "9.2"
+   ],
+   [
+    "Combination of Mirrors and Cutting of Mirror",
+    "9.2"
+   ],
+   [
+    "Refraction of Light",
+    "9.3"
+   ],
+   [
+    "Refraction through Plane Surface and Glass Slab",
+    "9.3"
+   ],
+   [
+    "Critical Angle and Total Internal Reflection",
+    "9.4"
+   ],
+   [
+    "Refraction Through Single Curved Surface",
+    "9.5.1"
+   ],
+   [
+    "Refraction by Lenses",
+    "9.5.2"
+   ],
+   [
+    "Combination of Lenses",
+    "9.5.4"
+   ],
+   [
+    "Combination of Lens and Mirror and Silvering of Lens, Cutting of Mirror",
+    "9.5.4"
+   ],
+   [
+    "Refraction Through Prism",
+    "9.6"
+   ],
+   [
+    "Dispersion of Light",
+    "9.6"
+   ],
+   [
+    "Aberrations in Optical Elements",
+    "9.7"
+   ],
+   [
+    "Human Eye and Defects of Vision",
+    "9.7"
+   ],
+   [
+    "Microscope",
+    "9.7.1"
+   ],
+   [
+    "Telescope",
+    "9.7.2"
+   ],
+   [
+    "Scattering of light and Some Natural Phenomenon of Sunlight",
+    null
+   ],
+   [
+    "Mix Examples-Ray Optics",
+    null
+   ]
+  ],
+  "12th|Physics|Wave Optics": [
+   [
+    "Huygens’ Principle and Wave-fronts",
+    "10.2"
+   ],
+   [
+    "Wave Nature and Interference of Light (Intensity)",
+    "10.5"
+   ],
+   [
+    "Young's Double Slit Experiment (YDSE)",
+    "10.5"
+   ],
+   [
+    "Intensity in Young's Double Slit Experiment",
+    "10.5"
+   ],
+   [
+    "Variations in YDSE (Young's Double Slit Experiment)",
+    "10.5"
+   ],
+   [
+    "Doppler's Effect of Light",
+    null
+   ],
+   [
+    "Thin film Interference, fresnel biprism, lloyd's mirror",
+    "10.5"
+   ],
+   [
+    "Single Slit Diffraction of Light",
+    "10.6"
+   ],
+   [
+    "Fresnel distance, Diffraction through circular slit, concept of Airy Disc, Rayleigh Criterion of Resolution , Fraunhofer diffraction",
+    "10.6"
+   ],
+   [
+    "Resolving power-Human eye, Microscopes and Telescopes",
+    null
+   ],
+   [
+    "Polarisation of Light and Malus' Law",
+    "10.7"
+   ],
+   [
+    "Brewster's Law and Other methods of polarisation",
+    "10.7"
+   ],
+   [
+    "Mix Examples-Wave Optics",
+    null
+   ]
+  ],
+  "12th|Physics|Dual Nature of Radiation and Matter": [
+   [
+    "Cathode Rays and Electron Emission",
+    "11.2"
+   ],
+   [
+    "Radiation Force and Pressure",
+    null
+   ],
+   [
+    "Photoelectric Effect by Lenard and it's Observations",
+    "11.3.2"
+   ],
+   [
+    "Einstein's Photoelectric Equation and Energy Quantum of Radiation",
+    "11.6"
+   ],
+   [
+    "Particle Nature of Light : Photon",
+    "11.7"
+   ],
+   [
+    "Matter Waves and de Broglie Wavelength",
+    "11.8"
+   ],
+   [
+    "Davisson-Germer Experiment and Heisenberg Uncertainty Principle",
+    "11.8"
+   ],
+   [
+    "Mix Examples-Dual Nature of Radiation and matter",
+    null
+   ]
+  ],
+  "12th|Physics|Atoms": [
+   [
+    "Atomic Models and Scattering of Alpha particle",
+    "12.2"
+   ],
+   [
+    "Bohr's Model of Hydrogen Atom",
+    "12.4"
+   ],
+   [
+    "Electron Energy and Electron Energy Levels in Hydrogen Atom",
+    "12.4"
+   ],
+   [
+    "Spectral Series of Hydrogen Atom",
+    "12.5"
+   ],
+   [
+    "X-Rays",
+    null
+   ],
+   [
+    "Mix Example - Atoms",
+    null
+   ]
+  ],
+  "12th|Physics|Nuclei": [
+   [
+    "Composition of Nucleus, Size of the Nucleus, Nuclear force",
+    "13.2"
+   ],
+   [
+    "Mass-Energy, Nuclear Binding Energy, Nuclear Stability",
+    "13.4"
+   ],
+   [
+    "Properties of Alpha, Beta and Gamma Rays and Decay Process",
+    "13.6"
+   ],
+   [
+    "Law of Radioactivity by Rutherford and Soddy and Half Life and Mean Life",
+    "13.6"
+   ],
+   [
+    "Nuclear Fission, Fusion and Nuclear Reactor",
+    "13.7"
+   ],
+   [
+    "Mix Examples-Nuclei",
+    null
+   ]
+  ],
+  "12th|Physics|Semiconductor Electronics": [
+   [
+    "Valve Electronics",
+    null
+   ],
+   [
+    "Classification of Materials and Energy Band Theory",
+    "14.2"
+   ],
+   [
+    "Types Semiconductors (P type and N type)",
+    "14.3"
+   ],
+   [
+    "PN Junction and Diode",
+    "14.5"
+   ],
+   [
+    "Application of junction diode (Rectifier)",
+    "14.7"
+   ],
+   [
+    "Light Emitting Diode (L.E.D), Photodiode, Solar Cell",
+    null
+   ],
+   [
+    "Zener Diode",
+    null
+   ],
+   [
+    "Junction Transistor",
+    null
+   ],
+   [
+    "Boolean Algebra and Logic Gates",
+    null
+   ],
+   [
+    "Mix Examples- Semiconductor Electronics",
+    null
+   ]
+  ],
+  "12th|Physics|Communication": [
+   [
+    "Communication",
+    null
+   ],
+   [
+    "Mix Examples-Communication",
+    null
+   ]
+  ],
+  "12th|Physics|Universe": [
+   [
+    "Universe",
+    null
+   ]
+  ]
+ }
+}

@@ -4,6 +4,7 @@ import Question, { NOT_A_BANK_COPY } from "@/models/Question";
 import { buildFilter } from "@/lib/queryFilters";
 import { examFilterOf } from "@/lib/examFilter";
 import { HttpError } from "@/lib/http";
+import { chapterPosition, topicPosition } from "@/lib/syllabus-order";
 
 // Chapters and topics grow with every upload. Without this, Next pre-renders
 // the route at build time and keeps serving that (often empty) snapshot.
@@ -21,6 +22,18 @@ const nonEmpty = (values: unknown[]) =>
   Array.from(new Set(values.filter((v): v is string => typeof v === "string" && v.trim() !== ""))).sort(
     (a, b) => a.localeCompare(b, undefined, { numeric: true })
   );
+
+// Chapters and topics are listed in teaching order (syllabus-order.ts), not A→Z.
+// A name found under several classes or subjects takes its earliest place.
+const CLASS_ORDER = ["9th", "10th", "11th", "12th"];
+const SCHOOL_SUBJECT: Record<string, string> = { Botany: "Biology", Zoology: "Biology" };
+const before = (x: number[], y: number[]) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+const keepEarliest = (places: Map<string, number[]>, name: string, place: number[]) => {
+  const seen = places.get(name);
+  if (!seen || before(place, seen) < 0) places.set(name, place);
+};
+const inTeachingOrder = (names: string[], places: Map<string, number[]>) =>
+  nonEmpty(names).sort((a, b) => before(places.get(a) ?? [], places.get(b) ?? []) || a.localeCompare(b, undefined, { numeric: true }));
 
 // Optional query params (examCategory, standard, subject, chapter) narrow the
 // chapter and topic lists to what actually exists under that selection, so
@@ -59,7 +72,7 @@ export async function GET(req: NextRequest) {
 
     // One pass over the selection gives every chapter, every topic, and both counts.
     const [groups, subjects] = await Promise.all([
-      Question.aggregate<{ _id: { chapter?: string; topic?: string }; count: number }>([
+      Question.aggregate<{ _id: { standard?: string; subject?: string; chapter?: string; topic?: string }; count: number }>([
         {
           $match: {
             ...buildFilter(scope, "subject"),
@@ -70,7 +83,7 @@ export async function GET(req: NextRequest) {
         },
         {
           $group: {
-            _id: { chapter: "$chapter", topic: "$topic" },
+            _id: { standard: "$standard", subject: "$subject", chapter: "$chapter", topic: "$topic" },
             count: { $sum: { $cond: [{ $eq: ["$answerType", "Descriptive"] }, 0, 1] } },
           },
         },
@@ -81,24 +94,39 @@ export async function GET(req: NextRequest) {
     const chapterCounts: Record<string, number> = {};
     const topicCounts: Record<string, number> = {};
     const chapterTopics: Record<string, string[]> = {};
+    const chapterPlaces = new Map<string, number[]>();
+    const topicPlaces = new Map<string, number[]>();
+    const topicInChapterPlaces = new Map<string, Map<string, number[]>>();
     for (const { _id, count } of groups) {
       const chapterName = _id.chapter?.trim();
       const topicName = _id.topic?.trim();
-      if (chapterName) chapterCounts[chapterName] = (chapterCounts[chapterName] ?? 0) + count;
-      if (chapterName && topicName) (chapterTopics[chapterName] ??= []).push(topicName);
+      const standard = _id.standard ?? "";
+      const subject = SCHOOL_SUBJECT[_id.subject ?? ""] ?? _id.subject ?? "";
+      const classAt = CLASS_ORDER.includes(standard) ? CLASS_ORDER.indexOf(standard) : CLASS_ORDER.length;
+      const chapterPlace = chapterName ? [classAt, chapterPosition(standard, subject, chapterName)] : [];
+      if (chapterName) {
+        chapterCounts[chapterName] = (chapterCounts[chapterName] ?? 0) + count;
+        keepEarliest(chapterPlaces, chapterName, chapterPlace);
+      }
+      if (chapterName && topicName) {
+        (chapterTopics[chapterName] ??= []).push(topicName);
+        if (!topicInChapterPlaces.has(chapterName)) topicInChapterPlaces.set(chapterName, new Map());
+        keepEarliest(topicInChapterPlaces.get(chapterName)!, topicName, [topicPosition(standard, subject, chapterName, topicName)]);
+      }
       // Topics are narrowed to the chosen chapters, matched the way buildFilter matches them.
       if (topicName && (!chosenChapters.size || chosenChapters.has(chapterName?.toLowerCase() ?? ""))) {
         topicCounts[topicName] = (topicCounts[topicName] ?? 0) + count;
+        keepEarliest(topicPlaces, topicName, [...chapterPlace, topicPosition(standard, subject, chapterName ?? "", topicName)]);
       }
     }
-    for (const name of Object.keys(chapterTopics)) chapterTopics[name] = nonEmpty(chapterTopics[name]);
+    for (const name of Object.keys(chapterTopics)) chapterTopics[name] = inTeachingOrder(chapterTopics[name], topicInChapterPlaces.get(name)!);
 
     return NextResponse.json({
       examCategories: EXAM_CATEGORIES,
       standards: STANDARDS,
       subjects: nonEmpty([...subjects, ...BASE_SUBJECTS]),
-      chapters: nonEmpty(Object.keys(chapterCounts)),
-      topics: nonEmpty(Object.keys(topicCounts)),
+      chapters: inTeachingOrder(Object.keys(chapterCounts), chapterPlaces),
+      topics: inTeachingOrder(Object.keys(topicCounts), topicPlaces),
       chapterCounts,
       topicCounts,
       chapterTopics,
