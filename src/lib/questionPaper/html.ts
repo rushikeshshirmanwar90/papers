@@ -2,6 +2,7 @@ import { readFileSync } from "fs";
 import path from "path";
 import katex from "katex";
 import { splitLatex } from "./latex";
+import { syllabusLabel } from "../syllabus-label";
 import { PAGE_MARGIN_MM, TEXT_INSET_MM } from "./layoutFit";
 import { splitMath } from "./mathBreak";
 import { FONT_SIZE_PT, normalizePaperStyle, SPACING_VALUES, type PaperFont, type PaperStyle } from "./style";
@@ -256,7 +257,7 @@ export const DEFAULT_PAPER_TITLE = "Question paper";
 function headingOf(paper: QuestionPaper): string {
   const title = paper.title.trim();
   if (title && title !== DEFAULT_PAPER_TITLE) return title;
-  const chapters = [...new Set(paper.questions.map((q) => q.chapter.trim()).filter(Boolean))];
+  const chapters = [...new Set(paper.questions.map((q) => syllabusLabel(q.chapter.trim())).filter(Boolean))];
   const joined = chapters.join(" · ");
   return joined && joined.length <= 80 ? joined : title;
 }

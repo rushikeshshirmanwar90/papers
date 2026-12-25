@@ -8,6 +8,7 @@ import { RULES, STRONG_FROM, WEAK_BELOW, classify, legacyLevel, type QuestLevel,
 import TestAttempt from "@/models/TestAttempt";
 import type { TestRoomDoc } from "@/models/TestRoom";
 import User from "@/models/User";
+import { syllabusLabel } from "@/lib/syllabus-label";
 
 // Results and performance analytics for a test. Read-only: every figure comes from the
 // finalized TestAttempts (their persisted score and counts, which finalize() in
@@ -241,7 +242,7 @@ export function topicPerformance(test: TestForResults, attempts: AttemptRow[], r
     const key = classified ? `${subject}|${chapter.toLowerCase()}|${topic.toLowerCase()}` : "unclassified";
     let g = groups.get(key);
     if (!g) {
-      g = { subject, chapter, topic, label: topic || chapter || "Unclassified", classified, questions: 0, questionsAnswered: 0, possible: 0, attempted: 0, correct: 0, incorrect: 0, unanswered: 0, accuracy: null, marks: 0, maxMarks: 0, level: "not-enough", seen: new Set(), asked: 0 };
+      g = { subject, chapter, topic, label: syllabusLabel(topic || chapter) || "Unclassified", classified, questions: 0, questionsAnswered: 0, possible: 0, attempted: 0, correct: 0, incorrect: 0, unanswered: 0, accuracy: null, marks: 0, maxMarks: 0, level: "not-enough", seen: new Set(), asked: 0 };
       groups.set(key, g);
     }
     g.questions++;

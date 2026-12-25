@@ -26,6 +26,7 @@ import PracticeAnswer from "@/models/PracticeAnswer";
 import Question from "@/models/Question";
 import SelfAssessment, { type AssessmentScope, type SelfAssessmentDoc } from "@/models/SelfAssessment";
 import type { TestQuestion } from "@/models/TestRoom";
+import { syllabusLabel } from "@/lib/syllabus-label";
 
 // Self-assessment: a test the student makes for themselves from their
 // program's past-year questions (JEE or NEET bank; other programs have none
@@ -352,10 +353,11 @@ export function titleOf(scope: AssessmentScope[]): string {
     const topics = scope.reduce((n, s) => n + (s.topics.length || 1), 0);
     return `${subjects.join(" + ")} · ${topics} topic${topics === 1 ? "" : "s"}`;
   }
-  if (scope.length > 1) return `${first.chapter} + ${scope.length - 1} chapter${scope.length === 2 ? "" : "s"}`;
-  if (first.topics.length === 1) return `${first.chapter} · ${first.topics[0]}`;
-  if (first.topics.length > 1) return `${first.chapter} · ${first.topics.length} topics`;
-  return first.chapter;
+  const chapter = syllabusLabel(first.chapter);
+  if (scope.length > 1) return `${chapter} + ${scope.length - 1} chapter${scope.length === 2 ? "" : "s"}`;
+  if (first.topics.length === 1) return `${chapter} · ${syllabusLabel(first.topics[0])}`;
+  if (first.topics.length > 1) return `${chapter} · ${first.topics.length} topics`;
+  return chapter;
 }
 
 /** Makes the assessment (not started yet), with its questions chosen and copied. */

@@ -18,6 +18,7 @@
 //    answered wrongly before, then ones answered right; random within each.
 // 5. The paper runs easy → medium → hard, with topics interleaved in each band.
 import { STRONG_FROM, WEAK_BELOW, legacyLevel, levelForShare } from "@/lib/quest-ai/classify";
+import { syllabusLabel } from "@/lib/syllabus-label";
 
 export const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
@@ -393,7 +394,7 @@ function tally(rows: { correct: boolean | null; selected: string | null }[]): Ta
 }
 
 const low = (s: string) => s.trim().toLowerCase();
-const topicName = (t: { chapter: string; topic: string }) => t.topic || t.chapter;
+const topicName = (t: { chapter: string; topic: string }) => syllabusLabel(t.topic || t.chapter);
 
 /**
  * The result, topic by topic: how much of each the student got (strength %)

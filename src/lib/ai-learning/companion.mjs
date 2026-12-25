@@ -1,5 +1,6 @@
 import { LEVEL_LABELS, fromLegacy } from '../quest-ai/classify.ts';
 import { compareInSyllabus } from '../syllabus-order.ts';
+import { syllabusLabel } from '../syllabus-label.ts';
 // Presentation over the existing intelligence engine. No scoring, inference,
 // assessment writes, or guessed textbook/official-syllabus joins happen here.
 export function examOf(student) {
@@ -9,7 +10,8 @@ export function examOf(student) {
 export const subjectsFor = exam => exam === 'JEE' ? ['Physics', 'Chemistry', 'Mathematics'] : exam === 'NEET' ? ['Physics', 'Chemistry', 'Biology'] : [];
 const subjectOf = value => ['Botany', 'Zoology'].includes(value) ? 'Biology' : value;
 const sufficient = area => ['strong', 'weak', 'developing'].includes(area.classification);
-const titleOf = area => area.subtopic || area.topic || area.chapter || area.subject;
+// Shown to the student, so the label; area.chapter and area.topic stay the keys.
+const titleOf = area => syllabusLabel(area.subtopic || area.topic || area.chapter || area.subject);
 
 export function trendText(stats, subject = 'Your performance') {
   if (stats?.trend === 'improving') return `${subject} is improving. Keep practising to build on your recent answers.`;
