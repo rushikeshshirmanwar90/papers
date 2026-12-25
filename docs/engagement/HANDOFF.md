@@ -108,7 +108,7 @@ exactly as before; the old engagement tests prove it.
 
 | Screen | What it does |
 |---|---|
-| **Home** | progress header (streak, goal, level + title). Tapping it opens **"Your progress"**: level, next title, and how XP is earned at your level, in the server's numbers. **League card** below "Next up": a rank chip, what's next, a bar; last week's result on Mondays |
+| **Home** | progress header (streak, goal, level + title). Under it, while today's goal is open, "40 XP to go today · How to earn". Tapping either opens **"Your progress"**: today's goal and what's left ("about 3 Medium PYQs"), one main button (Continue what's unfinished, else Practise PYQs; goodnight instead after 11 PM IST), **Ways to earn XP** (Practise PYQs, study plan, syllabus, tests, each one tap away with the server's numbers), the level in one card, the league, and **How XP is counted** folded (the full table at your level). **League card** below "Next up": a rank chip, what's next, a bar; last week's result on Mondays |
 | **League** (`/league`) | "Your spot" (rank, weekly XP, bar to the next rank, **Practise to climb**), the board with initials, levels, gold/silver/bronze medals, "You" pinned below the top 10, a hide row, "How the league works" |
 | **Practice** | the XP card lists Hard / Medium / Easy separately and says when a difficulty pays less at your level; "Learn & check: 2 of 3" → "+15 XP" |
 | **Level-up** | the banner names a new title ("You’re now Lv 5 · New title: Molecule") |
