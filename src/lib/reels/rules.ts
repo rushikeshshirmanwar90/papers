@@ -1,4 +1,5 @@
 import type { ReelPlan, ReelPlanTopic } from "@/models/ReelProfile";
+import { addDays, istDate, istHour } from "@/lib/engagement/time";
 import type { ReelKind, ReelOutcome } from "@/models/ReelServe";
 
 // Question Reels: one question at a time, 60 seconds each, XP up when right and down when
@@ -54,7 +55,23 @@ export const REELS = {
   planMs: 30 * 60_000,
   /** A reel is kept for 30 days. */
   keepMs: 30 * DAY,
+  /** No new reels from 11 PM to 5 AM India time: sleep locks in the day's learning. */
+  night: { from: 23, to: 5 },
 };
+
+/** 11 PM to 5 AM India time: Reels rest (a reel already on the phone can still be answered). */
+export function isNight(now: Date): boolean {
+  const h = istHour(now);
+  const { from, to } = REELS.night;
+  return from > to ? h >= from || h < to : h >= from && h < to;
+}
+
+/** When Reels open again: the next 5 AM India time. */
+export function reelsOpenAt(now: Date): Date {
+  const at = (date: string) => new Date(`${date}T${String(REELS.night.to).padStart(2, "0")}:00:00+05:30`);
+  const today = at(istDate(now));
+  return today.getTime() > now.getTime() ? today : at(addDays(istDate(now), 1));
+}
 
 /** Why a reel came up, as the card says it. */
 export const WHY: Record<ReelKind, string> = {

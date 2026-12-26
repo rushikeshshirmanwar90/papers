@@ -26,6 +26,7 @@ describe("figure sources", () => {
     delete process.env.PDF_FIGURE_HOSTS;
     assert.ok(allowed("https://quest.devaneclasses.tech/quest-images/1098-12.jpg"));
     assert.ok(allowed("https://quest.devaneclasses.tech/quest-images/1098-s43(a).jpg"));
+    assert.ok(allowed("https://quest.devaneclasses.tech/quest-uploads/paper-6ada88301aa9e8d314aba7c2-1f2e3d4c5b6a7980.png"));
     assert.ok(allowed("https://res.cloudinary.com/rbpepl7c/image/upload/v1795582612/quest/1098-12.jpg"));
   });
 

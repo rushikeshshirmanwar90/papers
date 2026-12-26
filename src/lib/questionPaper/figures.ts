@@ -26,11 +26,12 @@ function remember(url: string, dataUri: string) {
   }
 }
 
-// Question-bank figures are served by our VPS under /quest-images/. Images
-// uploaded through the Cloudinary uploader live in our cloud ("rbpepl7c");
-// res.cloudinary.com serves every Cloudinary customer, so it is allowed only
-// under our own cloud's path.
-const DEFAULT_FIGURE_SOURCES = "quest.devaneclasses.tech/quest-images/,res.cloudinary.com/rbpepl7c/";
+// Question-bank figures are served by our VPS under /quest-images/, and newly
+// uploaded ones under /quest-uploads/. Images uploaded through the Cloudinary
+// uploader live in our cloud ("rbpepl7c"); res.cloudinary.com serves every
+// Cloudinary customer, so it is allowed only under our own cloud's path.
+const DEFAULT_FIGURE_SOURCES =
+  "quest.devaneclasses.tech/quest-images/,quest.devaneclasses.tech/quest-uploads/,res.cloudinary.com/rbpepl7c/";
 
 /** One allowed figure source: a host, optionally limited to paths under `pathPrefix`. */
 interface FigureSource {

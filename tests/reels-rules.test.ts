@@ -1,6 +1,6 @@
 // Question Reels, the pure rules: XP for each outcome, question ratings from the solve rate or the
 // label, the rating windows as Mongo filters, the Elo-style rating moves, the aim (about a 70%
-// chance), the 10-reel mix, spaced mistakes, subject weights and the server's clock.
+// chance), the 10-reel mix, spaced mistakes, subject weights, the server's clock and the night rest.
 // Run with: npm test
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
@@ -11,11 +11,13 @@ import {
   expectedScore,
   isDue,
   isFast,
+  isNight,
   planFrom,
   questionRating,
   rateAnswer,
   ratingFilter,
   reelXp,
+  reelsOpenAt,
   slotKind,
   standardOf,
   standardsFor,
@@ -238,5 +240,34 @@ describe("the server's clock", () => {
     assert.equal(clockOf({ status: "live", usedMs: 0, runStartedAt: start }, at(REELS.limitMs + REELS.graceMs)).late, false);
     assert.equal(clockOf({ status: "live", usedMs: 0, runStartedAt: start }, at(REELS.limitMs + REELS.graceMs + 1)).late, true);
     assert.equal(clockOf({ status: "live", usedMs: 0, runStartedAt: start }, at(70_000)).msLeft, 0);
+  });
+});
+
+describe("reels rest at night", () => {
+  // India time is UTC+5:30, so 11 PM there is 17:30 UTC; the oracle is the date itself.
+  const ist = (date: string, time: string) => new Date(`${date}T${time}+05:30`);
+
+  test("no new reels from 11 PM to 5 AM India time", () => {
+    assert.deepEqual(REELS.night, { from: 23, to: 5 });
+    const times = [
+      ["05:00:00", false],
+      ["12:00:00", false],
+      ["22:59:59", false],
+      ["23:00:00", true],
+      ["23:59:59", true],
+      ["00:00:00", true],
+      ["02:30:00", true],
+      ["04:59:59", true],
+    ] as const;
+    for (const [time, night] of times) assert.equal(isNight(ist("2026-12-21", time)), night, time);
+  });
+
+  test("they open again at the next 5 AM India time, across a month and a year", () => {
+    const opens = (date: string, time: string) => reelsOpenAt(ist(date, time)).toISOString();
+    assert.equal(opens("2026-12-21", "23:00:00"), "2026-12-21T23:30:00.000Z");
+    assert.equal(opens("2026-12-22", "02:30:00"), "2026-12-21T23:30:00.000Z");
+    assert.equal(opens("2026-12-22", "04:59:59"), "2026-12-21T23:30:00.000Z");
+    assert.equal(opens("2026-11-30", "23:45:00"), ist("2026-12-01", "05:00:00").toISOString());
+    assert.equal(opens("2026-12-31", "23:30:00"), ist("2027-01-01", "05:00:00").toISOString());
   });
 });

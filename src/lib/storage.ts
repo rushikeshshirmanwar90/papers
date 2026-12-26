@@ -1,6 +1,7 @@
 import { Types } from "mongoose";
 import { connectDB } from "./db";
 import StoredFile from "@/models/StoredFile";
+import { deleteImagesForPaper } from "./imageStore";
 
 // Durable storage for uploaded PDFs and the diagram PNGs cut out of them.
 //
@@ -52,8 +53,12 @@ export async function openFile(id: string): Promise<OpenedFile | null> {
   return { filename: doc.filename, contentType: doc.contentType, size: doc.size, data: doc.data };
 }
 
-/** Removes every file stored for a paper (its PDF and all its diagrams). */
+/**
+ * Removes every file stored for a paper: its PDF and diagrams in the database,
+ * and its diagrams in the image folder on the VPS.
+ */
 export async function deleteFilesForPaper(paperId: Types.ObjectId | string): Promise<void> {
   await connectDB();
   await StoredFile.deleteMany({ paperId: new Types.ObjectId(paperId) });
+  await deleteImagesForPaper(String(paperId));
 }

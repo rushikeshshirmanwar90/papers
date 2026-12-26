@@ -126,6 +126,14 @@ services:
     environment:
       <<: *app-env
       PORT: 3000
+      # Uploaded images (diagrams cut out of paper PDFs) are written to this folder,
+      # which nginx serves at IMAGE_PUBLIC_BASE (src/lib/imageStore.ts). Set the folder
+      # up once with quest-uploads-setup.sh on the VPS; without it, uploads fall back
+      # to the database.
+      IMAGE_UPLOAD_DIR: /data/quest-uploads
+      IMAGE_PUBLIC_BASE: ${IMAGE_PUBLIC_BASE:-https://quest.devaneclasses.tech/quest-uploads/}
+    volumes:
+      - ${IMAGE_UPLOAD_HOST_DIR:-/var/www/quest-uploads}:/data/quest-uploads
     # Students' requests come first when the CPU is busy (the worker has 256).
     cpu_shares: 1024
     restart: always

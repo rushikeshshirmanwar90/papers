@@ -1,32 +1,25 @@
 import type { Types } from "mongoose";
-import { uploadImageBuffer } from "./image-uploader";
+import { saveImage } from "./imageStore";
 import { saveFile } from "./storage";
 
-const CLOUDINARY_FOLDER = "papers/diagrams";
-
 /**
- * Uploads extracted diagram PNGs for a paper to Cloudinary and returns their
- * URLs, in the same order as the input buffers. Each image is tagged with
- * its paper's id so a paper's diagrams can be found (and purged) together in
- * the Cloudinary console.
+ * Saves the diagram PNGs extracted for a paper and returns their URLs, in the
+ * same order as the input buffers. Each goes to the image folder on the VPS
+ * (src/lib/imageStore.ts), named after its paper so the paper's images can be
+ * deleted with it.
  *
- * If Cloudinary rejects an image the diagram is kept in the database instead,
- * so a Cloudinary outage or preset change never loses a diagram or fails the
- * whole paper upload.
+ * If that fails (uploads to the VPS not set up, as in local development, or
+ * the disk refuses the file) the diagram is kept in the database instead, so
+ * a diagram is never lost and the paper upload never fails because of it.
  */
 export async function saveDiagrams(buffers: Buffer[], paperId: Types.ObjectId): Promise<string[]> {
   return Promise.all(
     buffers.map(async (buffer, i) => {
-      const filename = `${paperId}-${i}.png`;
       try {
-        return await uploadImageBuffer(buffer, {
-          filename,
-          contentType: "image/png",
-          folder: CLOUDINARY_FOLDER,
-          tags: [`paper:${paperId}`],
-        });
+        return await saveImage(buffer, { paperId: paperId.toString() });
       } catch (err) {
-        console.warn(`Cloudinary upload failed for ${filename}, storing in database instead:`, err);
+        const filename = `${paperId}-${i}.png`;
+        console.warn(`Saving ${filename} on the VPS failed, storing it in the database instead:`, err);
         return saveFile(buffer, { filename, contentType: "image/png", kind: "diagram", paperId });
       }
     })

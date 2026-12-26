@@ -8,17 +8,15 @@ const CLOUDINARY_CLOUD_NAME = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || '
 const CLOUDINARY_UPLOAD_PRESET = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET || 'website';
 const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
 
+// Browser helpers for uploading a picked image to Cloudinary. Nothing in the
+// app calls them at the moment: the diagrams cut out of uploaded papers are
+// saved on the VPS by src/lib/saveDiagrams.ts instead.
+
 /** Posts one file to Cloudinary's unsigned upload endpoint and returns its secure URL. */
-const postToCloudinary = async (
-    file: Blob,
-    filename: string,
-    extra: { folder?: string; tags?: string[] } = {}
-): Promise<string> => {
+const postToCloudinary = async (file: Blob, filename: string): Promise<string> => {
     const formData = new FormData();
     formData.append('file', file, filename);
     formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
-    if (extra.folder) formData.append('folder', extra.folder);
-    if (extra.tags?.length) formData.append('tags', extra.tags.join(','));
 
     const response = await fetch(CLOUDINARY_UPLOAD_URL, { method: 'POST', body: formData });
     if (!response.ok) {
@@ -28,22 +26,6 @@ const postToCloudinary = async (
     }
     const data = await response.json();
     return data.secure_url as string;
-};
-
-/**
- * Server-side upload of an in-memory image (e.g. a diagram cut out of a PDF
- * during parsing). Uses the same unsigned preset as the browser helpers
- * below; nothing here touches the DOM, so it is safe in API routes.
- */
-export const uploadImageBuffer = async (
-    buffer: Buffer,
-    opts: { filename: string; contentType: string; folder?: string; tags?: string[] }
-): Promise<string> => {
-    if (buffer.length > MAX_UPLOAD_BYTES) {
-        throw new Error(`Image ${opts.filename} is ${buffer.length} bytes, over the ${MAX_UPLOAD_BYTES} byte limit`);
-    }
-    const blob = new Blob([new Uint8Array(buffer)], { type: opts.contentType });
-    return postToCloudinary(blob, opts.filename, { folder: opts.folder, tags: opts.tags });
 };
 
 // Downscale/re-encode an image in the browser until it fits under the upload limit

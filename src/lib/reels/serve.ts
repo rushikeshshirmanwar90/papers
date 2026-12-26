@@ -18,11 +18,13 @@ import {
   clockOf,
   isDue,
   isFast,
+  isNight,
   planFrom,
   questionRating,
   rateAnswer,
   ratingFilter,
   reelXp,
+  reelsOpenAt,
   slotKind,
   standardsFor,
   startRating,
@@ -41,6 +43,7 @@ import Question from "@/models/Question";
 import ReelProfile, { type ReelPlan, type ReelRating } from "@/models/ReelProfile";
 import ReelServe, { type ReelKind, type ReelOutcome, type ReelStatus } from "@/models/ReelServe";
 import SyllabusProgress from "@/models/SyllabusProgress";
+import XpEvent from "@/models/XpEvent";
 
 // Question Reels against the bank: which question comes next (lib/reels/rules.ts says how),
 // the server's 60-second clock, and the answer: checked here, kept as topic practice and paid
@@ -471,12 +474,18 @@ async function dropLost(studentId: Oid, now: Date) {
 /**
  * GET /api/reels/next: the reels waiting (oldest first), topped up to `count` (at most 3) with
  * new ones, without their answers. { available: false } when the student's program has no
- * question bank; an empty list when every question is used up.
+ * question bank, or from 11 PM to 5 AM India time (with when Reels open again); an empty list
+ * when every question is used up.
  */
 export async function nextReels(session: Session, count: number) {
   const bank = practiceBankOf(session.user);
   if (!bank) return { available: false as const, reason: "no-bank" as const };
   const now = reelsEnv.now();
+  // Night: none handed out, waiting or new (a reel already on the phone can still be answered).
+  if (isNight(now)) {
+    const opensAt = reelsOpenAt(now);
+    return { available: false as const, reason: "night" as const, opensAt: opensAt.toISOString(), opensInMs: opensAt.getTime() - now.getTime() };
+  }
   const studentId = session.user._id as Oid;
   await dropLost(studentId, now);
   let profile = await profileOf(session);
@@ -593,10 +602,16 @@ export async function answerReel(session: Session, body: Record<string, unknown>
     await ReelServe.updateOne({ _id: serve._id, status: serve.status }, { $set: { status: "dropped", settledAt: now } });
     throw new HttpError(409, "This question is no longer in the bank. Swipe up for the next one.");
   }
-  if (outcome === "skip") return settle(session, serve, { outcome: "skip", selected: null, correct: null }, now, q);
+  if (outcome === "skip") {
+    // Past the minute and its grace, a skip can't dodge the time-out.
+    const verdict = serve.status === "live" && clockOf(serve, now).late ? "timeout" : "skip";
+    return settle(session, serve, { outcome: verdict, selected: null, correct: null }, now, q);
+  }
   if (serve.status !== "live") throw new HttpError(409, "This question isn't on screen. Open it again to answer it.");
   if (outcome === "timeout" || clockOf(serve, now).late) return settle(session, serve, { outcome: "timeout", selected: null, correct: null }, now, q);
-  const selected = cleanAnswer(q, body.selected);
+  // Only text or a number is an answer: an object, a list or true would be read as text and marked.
+  const raw = body.selected;
+  const selected = typeof raw === "string" || (typeof raw === "number" && Number.isFinite(raw)) ? cleanAnswer(q, raw) : null;
   if (selected === null) throw new HttpError(400, q.answerType === "Numerical" ? "Enter your answer." : "Pick an option.");
   const correct = isCorrect(q, selected);
   if (correct === null) throw new HttpError(400, "This question has no answer key to check against.");
@@ -639,10 +654,11 @@ async function finish(session: Session, serve: Serve, q?: AnswerRow | null): Pro
       );
     }
     if ((await ReelServe.updateOne({ _id: serve._id, rated: { $ne: true } }, { $set: { rated: true } })).modifiedCount) requeue = await rate(session, serve);
+    const key = `reel:${String(serve._id)}`;
     engagement = await safeAward({
       student: studentOf(session),
       kind: `reel.${serve.outcome}`,
-      key: `reel:${String(serve._id)}`,
+      key,
       xp: serve.xpPlanned ?? 0,
       signed: true,
       practice: true,
@@ -651,8 +667,16 @@ async function finish(session: Session, serve: Serve, q?: AnswerRow | null): Pro
       meta: { reelId: String(serve._id), questionId: String(serve.questionId), subject: serve.subject, chapter: serve.chapter, topic: serve.topic, difficulty: serve.difficulty, kind: serve.kind, outcome: serve.outcome, ms: serve.ms },
     });
     if (engagement) {
-      xp = engagement.enabled ? engagement.xpAwarded : null;
-      await ReelServe.updateOne({ _id: serve._id }, { $set: { applied: true, xp } });
+      if (engagement.enabled && engagement.duplicate) {
+        // Another request for this reel paid it first (a double tap, a retry): report what that one applied.
+        const paid = await XpEvent.findOne({ key }).select("xp breakdown").lean<{ xp: number; breakdown?: Record<string, unknown> }>();
+        xp = paid?.xp ?? 0;
+        if (paid?.breakdown) engagement = { ...engagement, breakdown: paid.breakdown };
+      } else {
+        xp = engagement.enabled ? engagement.xpAwarded : null;
+      }
+      // Kept once: a request that comes second never writes over the first one's XP.
+      await ReelServe.updateOne({ _id: serve._id, applied: { $ne: true } }, { $set: { applied: true, xp } });
     }
   } else {
     const now = await progressOf(session, reelsEnv.now());

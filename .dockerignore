@@ -4,6 +4,8 @@ node_modules
 .git
 .env*
 backups
+# The local copy of the question-bank images (served by the VPS, not the app)
+question_images
 docs
 tests
 /*.pdf

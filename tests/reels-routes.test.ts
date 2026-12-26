@@ -2,12 +2,14 @@
 // cards never carry an answer; the server's 60-second clock (right, wrong, timed out, the 5 s
 // grace, skipped, set aside and resumed, lost); XP up and down (never below 0, levels that drop,
 // the league, a goal already met, the day's practice cap); the mix (taught in class, weak topics,
-// mistakes due again) and easier questions after 3 misses in a row; XP switched off.
+// mistakes due again) and easier questions after 3 misses in a row; XP switched off; who may call
+// each route (every kind of caller), input of the wrong kind, and one reel answered five times at once.
 // Run with: npm test
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { NextRequest } from "next/server";
+import { SignJWT } from "jose";
 
 const BASE = "http://localhost:3000";
 const DAY = 86_400_000;
@@ -260,6 +262,14 @@ describe("the clock and the answer", () => {
     r = await play("s3", card, { outcome: "timeout" }, 60_000);
     assert.equal(r.outcome, "timeout");
     assert.equal(r.xp, card.xp.wrong);
+
+    // A skip within the grace is a skip; past it, the time had run out.
+    r = await play("s3", await first("s3"), { outcome: "skip" }, 63_000);
+    assert.equal(r.outcome, "skip");
+    card = await first("s3");
+    r = await play("s3", card, { outcome: "skip" }, 66_000);
+    assert.equal(r.outcome, "timeout", "a skip can't dodge the time-out");
+    assert.equal(r.xp, card.xp.wrong);
   });
 
   test("an answer needs the reel on screen, and a real option", async () => {
@@ -440,5 +450,196 @@ describe("XP that goes down", () => {
     r = enabled(await give("s9", 15, { practice: true, signed: true }));
     assert.equal(r.xpAwarded, 0);
     assert.equal(r.me.xp.total, total);
+  });
+});
+
+describe("who can use Reels, and what the app can send", () => {
+  /** One call as anyone (null: logged out): the status and the body. */
+  async function callAs(token: string | null, route: "next" | "start" | "leave" | "answer", body: Record<string, unknown> = {}) {
+    const path = route === "next" ? "/api/reels/next?count=1" : `/api/reels/${route}`;
+    const r = new NextRequest(`${BASE}${path}`, {
+      method: route === "next" ? "GET" : "POST",
+      headers: { ...(token === null ? {} : { authorization: `Bearer ${token}` }), "content-type": "application/json" },
+      body: route === "next" ? undefined : JSON.stringify(body),
+    });
+    const res = route === "next" ? await m.next.GET(r, {}) : await { start: m.start, leave: m.leave, answer: m.answer }[route].POST(r, {});
+    return { status: res.status, body: await res.json() };
+  }
+  const seconds = () => Math.floor(Date.now() / 1000);
+  /** A login token for `subject`, signed with `secret`, that expires at `exp` (seconds). */
+  const jwt = (subject: string, secret: string, exp: number) =>
+    new SignJWT({ role: "student", tid: ids.tuition, v: 0 }).setProtectedHeader({ alg: "HS256" }).setSubject(subject).setIssuedAt(seconds() - 7200).setExpirationTime(exp).sign(new TextEncoder().encode(secret));
+  /** What a refused call must leave alone: the reel's state and the XP it moved. */
+  async function stateOf(id: string) {
+    const s = await m.ReelServe.findById(id).lean<Record<string, unknown>>();
+    return { status: s?.status, usedMs: s?.usedMs ?? 0, leaves: s?.leaves ?? 0, xp: s?.xp ?? null, events: await m.XpEvent.countDocuments({ key: `reel:${id}` }) };
+  }
+  const shown = (v: unknown) => String(JSON.stringify(v)).slice(0, 24);
+  const BAD_IDS: unknown[] = [{ $gt: "" }, { $ne: null }, 12345, true, null, "", "x".repeat(10_000), "0123456789abcdef01234567 "];
+
+  before(async () => {
+    const { User, Tuition, auth } = m;
+    const make = (email: string, role: string, tuitionId: unknown, extra: Record<string, unknown> = {}) =>
+      User.create({ email, name: email, passwordHash: "x", role, tuitionId, emailVerified: true, ...extra });
+    const other = await Tuition.create({ name: "Tuition B" });
+    const student = { track: "JEE", standard: "11th" };
+    const people: Record<string, Awaited<ReturnType<typeof make>>> = {
+      me: await make("me@test.local", "student", ids.tuition, { ...student, batchId: ids.batch }),
+      mate: await make("mate@test.local", "student", ids.tuition, { ...student, batchId: ids.batch }),
+      elsewhere: await make("elsewhere@test.local", "student", other._id, student),
+      owner: await make("owner@test.local", "tuition", ids.tuition),
+      fresh: await make("fresh@test.local", "student", ids.tuition, { ...student, batchId: ids.batch, mustChangePassword: true }),
+    };
+    for (const [key, u] of Object.entries(people)) {
+      tokens[key] = await auth.signToken(u);
+      ids[key] = String(u._id);
+    }
+  });
+
+  test("only the student, on their own reels: logged out, forged or expired is 401; a teacher, the owner or a login not set up is 403; anyone else on my reel gets 404", async () => {
+    const card = (await callAs(tokens.me, "next")).body.reels[0] as Card;
+    const untouched = await stateOf(card.id);
+    const rows: [who: string, token: string | null, onNext: number, onMine: number][] = [
+      ["logged out", null, 401, 401],
+      ["a forged token", await jwt(ids.me, "not-the-server-secret-0123456789abcdef", seconds() + 3600), 401, 401],
+      ["an expired token", await jwt(ids.me, process.env.JWT_SECRET!, seconds() - 60), 401, 401],
+      ["a teacher", tokens.teacher, 403, 403],
+      ["the tuition owner", tokens.owner, 403, 403],
+      ["a student who must change the password first", tokens.fresh, 403, 403],
+      ["a batchmate", tokens.mate, 200, 404],
+      ["a student of another tuition", tokens.elsewhere, 200, 404],
+    ];
+    for (const [who, token, onNext, onMine] of rows) {
+      assert.equal((await callAs(token, "next")).status, onNext, `${who} · next`);
+      for (const route of ["start", "leave", "answer"] as const) {
+        const res = await callAs(token, route, route === "answer" ? { id: card.id, selected: "A" } : { id: card.id });
+        assert.equal(res.status, onMine, `${who} · ${route} on my reel`);
+      }
+    }
+    assert.deepEqual(await stateOf(card.id), untouched, "none of them moved it");
+    // The student: every route works on their own reel, and no answer shows before it's answered.
+    for (const route of ["start", "leave", "start"] as const) {
+      const res = await callAs(tokens.me, route, { id: card.id });
+      assert.equal(res.status, 200, route);
+      assert.doesNotMatch(JSON.stringify(res.body), /correctAnswer|explanation/, `${route}: no answer yet`);
+    }
+    tick(5_000);
+    assert.equal((await callAs(tokens.me, "answer", { id: card.id, selected: rightOf(card) })).status, 200);
+  });
+
+  test("ids or answers of the wrong kind are refused and change nothing; XP, a verdict or a clock sent along is ignored", async () => {
+    // Three reels, made an MCQ (answer A) and two numericals (answer 12.5) whatever was picked.
+    const [a, b, c] = (await next("me", 3)).reels as Card[];
+    const mcq = await m.Question.findOne({ answerType: "MCQ", optionD: "4", source: "JEE MAIN 2022" }).lean<{ _id: unknown }>();
+    const num = await m.Question.findOne({ answerType: "Numerical" }).lean<{ _id: unknown }>();
+    await m.ReelServe.updateOne({ _id: a.id }, { $set: { questionId: mcq!._id } });
+    await m.ReelServe.updateMany({ _id: { $in: [b.id, c.id] } }, { $set: { questionId: num!._id } });
+
+    await start("me", a.id);
+    const live = await stateOf(a.id);
+    for (const id of BAD_IDS) {
+      for (const route of ["start", "leave", "answer"] as const) {
+        const res = await callAs(tokens.me, route, route === "answer" ? { id, selected: "A" } : { id });
+        assert.equal(res.status, 404, `${route} · id ${shown(id)}`);
+      }
+    }
+    for (const selected of [{ $gt: "" }, { $ne: null }, ["A"], true, 1, "", "   ", "A".repeat(10_000), "E"]) {
+      assert.equal((await callAs(tokens.me, "answer", { id: a.id, selected })).status, 400, `MCQ · ${shown(selected)}`);
+    }
+    for (const outcome of [{ $ne: null }, "right", "SKIP", ["skip"], 1]) {
+      assert.equal((await callAs(tokens.me, "answer", { id: a.id, outcome })).status, 400, `outcome ${shown(outcome)}`);
+    }
+    assert.deepEqual(await stateOf(a.id), live, "still on screen, nothing moved");
+    tick(5_000);
+    assert.equal((await answer("me", { id: a.id, selected: "a" })).outcome, "right", "a small letter still counts");
+
+    await start("me", b.id);
+    const liveB = await stateOf(b.id);
+    for (const selected of [{ $gt: "" }, {}, ["12.5"], true, "", "  "]) {
+      assert.equal((await callAs(tokens.me, "answer", { id: b.id, selected })).status, 400, `numerical · ${shown(selected)}`);
+    }
+    assert.deepEqual(await stateOf(b.id), liveB, "not marked wrong, no XP taken");
+    tick(5_000);
+    const total = await totalOf("me");
+    const wrong = await answer("me", { id: b.id, selected: "3", xp: 999, correct: true, fast: true, planned: 20, msLeft: 60_000, status: "done" });
+    assert.equal(wrong.outcome, "wrong", "the server marks it");
+    assert.ok(wrong.xp < 0, "a wrong answer never gains");
+    assert.equal(await totalOf("me"), total + wrong.xp);
+
+    await start("me", c.id);
+    tick(5_000);
+    assert.equal((await answer("me", { id: c.id, selected: 12.5 })).outcome, "right", "a number is a fine numerical answer");
+  });
+
+  test("one reel answered five times at once (a double tap, a retry): the first counts, all five get its result, the XP moves once", async () => {
+    const card = await first("me");
+    await start("me", card.id);
+    tick(30_000);
+    const total = await totalOf("me");
+    const sent = [rightOf(card), wrongOf(card), rightOf(card), wrongOf(card), rightOf(card)];
+    const results = await Promise.all(sent.map((selected) => callAs(tokens.me, "answer", { id: card.id, selected })));
+    assert.deepEqual(results.map((r) => r.status), [200, 200, 200, 200, 200]);
+    const [one] = results;
+    for (const r of results) assert.deepEqual({ outcome: r.body.outcome, xp: r.body.xp }, { outcome: one.body.outcome, xp: one.body.xp });
+    assert.ok((await m.XpEvent.countDocuments({ key: `reel:${card.id}` })) <= 1, "one XP event at most");
+    assert.equal(await totalOf("me"), total + one.body.xp);
+  });
+});
+
+describe("11 PM to 5 AM: Reels rest", () => {
+  const HOUR = 3_600_000;
+  /** Moves the server's clock on to the next hh:mm India time (UTC+5:30). */
+  const toIst = (h: number, min = 0) => {
+    const ist = 5.5 * HOUR;
+    let t = Math.floor((clock + ist) / DAY) * DAY + (h * 60 + min) * 60_000 - ist;
+    while (t <= clock) t += DAY;
+    clock = t;
+  };
+
+  before(async () => {
+    const u = await m.User.create({ email: "night@test.local", name: "night@test.local", passwordHash: "x", role: "student", tuitionId: ids.tuition, emailVerified: true, track: "JEE", standard: "11th", batchId: ids.batch });
+    tokens.night = await m.auth.signToken(u);
+    ids.night = String(u._id);
+  });
+
+  test("no new reels from 11 PM, for any student, until 5 AM; one already on the phone can still be answered; in the morning the one set aside comes back first", async () => {
+    toIst(22, 59);
+    const evening = await next("night", 2);
+    assert.equal(evening.reels.length, 2);
+    const [a, b]: Card[] = evening.reels;
+    tick(30_000);
+    await start("night", a.id);
+
+    toIst(23, 0); // 30 s into the first reel
+    const opensAt = new Date(clock + 6 * HOUR).toISOString();
+    const made = await m.ReelServe.countDocuments({ studentId: ids.night });
+    for (const who of ["night", "s1", "off"]) assert.deepEqual(await next(who), { available: false, reason: "night", opensAt, opensInMs: 6 * HOUR }, who);
+    assert.equal(await m.ReelServe.countDocuments({ studentId: ids.night }), made, "no reel is made at night");
+    // Who may ask, and a program with no bank, still come first.
+    await next("teacher", 3, 403);
+    assert.deepEqual(await next("general"), { available: false, reason: "no-bank" });
+
+    // The reel on screen at 11 is answered as usual, and its XP counts.
+    tick(10_000);
+    const total = await totalOf("night");
+    const r = await answer("night", { id: a.id, selected: rightOf(a) });
+    assert.equal(r.outcome, "right");
+    assert.ok(r.xp > 0);
+    assert.equal(await totalOf("night"), total + r.xp);
+    // So can the next one on the phone; set aside, it keeps the time it had left.
+    await start("night", b.id);
+    tick(15_000);
+    assert.equal((await leave("night", b.id)).status, "paused");
+
+    toIst(4, 59);
+    assert.deepEqual(await next("night"), { available: false, reason: "night", opensAt, opensInMs: 60_000 });
+
+    toIst(5, 0);
+    const morning = await next("night");
+    assert.equal(morning.available, true);
+    assert.equal(morning.reels.length, 3);
+    assert.equal(morning.reels[0].id, b.id, "the reel set aside comes first");
+    assert.equal(morning.reels[0].status, "paused");
+    assert.equal(morning.reels[0].msLeft, 45_000);
   });
 });
