@@ -43,6 +43,19 @@ test('later evidence updates priorities without claiming that opening a task com
   assert.notDeepEqual(after.roadmap, before.roadmap);
   assert(!after.roadmap.some(s => 'completed' in s || 'minutes' in s));
 });
+test('each area says which way it moved as a word (Mr. Owl\'s "Getting better"), agreeing with its trend line', () => {
+  for (const student of data.students) {
+    for (const a of buildCompanion(profile(student.studentId)).areas) {
+      assert([null, 'improving', 'declining', 'stable'].includes(a.movement), `${student.studentId}: ${a.movement}`);
+      assert.equal(a.movement === 'improving', / is improving\./.test(a.trend));
+      assert.equal(a.movement === 'declining', / has dipped /.test(a.trend));
+    }
+  }
+  assert(buildCompanion(profile('synthetic-03')).areas.some(a => a.movement === 'improving'));
+  assert(buildCompanion(profile('synthetic-04')).areas.some(a => a.movement === 'declining'));
+  // Too few answers: no direction is claimed.
+  assert(buildCompanion(profile('synthetic-10')).areas.every(a => a.movement === null));
+});
 test('foreign exams, subjects and standards cannot enter a roadmap', () => {
   const p = profile('synthetic-02');
   const base = p.subtopics[0];

@@ -92,7 +92,7 @@ export default function DeleteAccountPage() {
       {/* Header */}
       <div className="space-y-1">
         <Link href="/" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
-          ← Back to Dashboard
+          ← Back to home
         </Link>
         <h1 className="mt-3 text-2xl font-bold text-slate-900">Delete your account</h1>
         <p className="text-slate-500">

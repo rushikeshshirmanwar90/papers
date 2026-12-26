@@ -28,8 +28,8 @@ export interface QuestionDoc extends Document {
   diagramUrls?: string[];
   explanationDiagramUrls?: string[];
   optionDiagramUrls?: { A: string[]; B: string[]; C: string[]; D: string[] };
-  /** The question's id on Vedclass, set by the extractor. */
-  vedclassId?: number;
+  /** The question's id in the bank it was imported from. */
+  sourceQuestionId?: number;
   /** Part of a previous-year paper loaded by the extractor (extractor/pyq_jobs.py). */
   pyqPaper?: boolean;
   /**
@@ -90,7 +90,7 @@ const QuestionSchema = new Schema<QuestionDoc>({
     ),
     default: () => ({ A: [], B: [], C: [], D: [] }),
   },
-  vedclassId: { type: Number },
+  sourceQuestionId: { type: Number },
   pyqPaper: { type: Boolean },
   bankCopy: { type: Boolean },
   /** Set by scripts/flag-broken-mcq-options.mjs: why this question's options need a person to fix them. */
@@ -107,13 +107,12 @@ export const NOT_A_BANK_COPY = { bankCopy: { $ne: true } } as const;
 export const NOT_FLAGGED = { "reviewFlags.options.0": { $exists: false } } as const;
 
 // A paper's questions in order; per-paper subject counts (/api/papers) read
-// straight from the index; the filters the apps search by; a question's
-// Vedclass id. The Vedclass extractor (extractor/papers_db.py) creates the
-// same four.
+// straight from the index; the filters the apps search by; a question's id
+// in the bank it was imported from.
 QuestionSchema.index({ paperId: 1, questionNumber: 1 });
 QuestionSchema.index({ paperId: 1, subject: 1 });
 QuestionSchema.index({ standard: 1, subject: 1, chapter: 1, topic: 1 });
-QuestionSchema.index({ vedclassId: 1 }, { sparse: true });
+QuestionSchema.index({ sourceQuestionId: 1 }, { sparse: true });
 
 // Full-text search across question text, options and explanation.
 // Used by /api/questions?search=… instead of a slow regex scan.

@@ -19,7 +19,7 @@ const section = (number: string, name: string, extra: Record<string, unknown> = 
 });
 const crosswalk = (chapter: string, topic: string, status: string, sections: unknown[]) => ({
   kind: 'mapping', identity: `crosswalk:${id(chapter, topic)}`, versionId: JEE, synthetic: false, standard: '11', subject: 'Physics', reviewStatus: status,
-  data: { layer: CROSSWALK_LAYER, builder: 'vedclasses-ncert-crosswalk-v1', status, basis: 'exact-name', reason: 'test', sections, rawLabels: [{ subject: 'Physics', chapter, topic }] },
+  data: { layer: CROSSWALK_LAYER, builder: 'bank-ncert-crosswalk-v1', status, basis: 'exact-name', reason: 'test', sections, rawLabels: [{ subject: 'Physics', chapter, topic }] },
 });
 
 let server: MongoMemoryServer, client: MongoClient, db: Db;

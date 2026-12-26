@@ -255,7 +255,7 @@ describe("request validation", () => {
   test("a paper with too many figures is refused (400)", async () => {
     const paper = appPaper(60);
     paper.questions.forEach((q, i) => {
-      q.diagramUrls = Array.from({ length: 11 }, (_, j) => `https://vedclass-cdn.s3.ap-south-1.amazonaws.com/${i}-${j}.png`) as never;
+      q.diagramUrls = Array.from({ length: 11 }, (_, j) => `https://quest.devaneclasses.tech/quest-images/${i}-${j}.png`) as never;
     });
     const body = await expectError(await post("teacher", paper), 400);
     assert.match(body.error, /at most 600/);

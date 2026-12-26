@@ -11,9 +11,9 @@ export interface XpEventDoc extends Document {
   studentId: Types.ObjectId;
   tuitionId: Types.ObjectId;
   batchId: Types.ObjectId | null;
-  /** 'practice.correct' | 'practice.wrong' | 'mistake.fixed' | 'self.submitted' | 'test.submitted' */
+  /** 'practice.correct' | 'practice.wrong' | 'mistake.fixed' | 'self.submitted' | 'test.submitted' | 'reel.right' | 'reel.wrong' | 'reel.timeout' | 'reel.skip' */
   kind: string;
-  /** After caps and guards; may be 0 (still recorded). */
+  /** After caps and guards; may be 0 (still recorded). Negative for a Reels loss. */
   xp: number;
   /** IST 'YYYY-MM-DD'. */
   date: string;

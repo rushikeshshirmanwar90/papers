@@ -26,10 +26,11 @@ function remember(url: string, dataUri: string) {
   }
 }
 
-// Question-bank figures live in our Cloudinary account (cloud "rbpepl7c").
+// Question-bank figures are served by our VPS under /quest-images/. Images
+// uploaded through the Cloudinary uploader live in our cloud ("rbpepl7c");
 // res.cloudinary.com serves every Cloudinary customer, so it is allowed only
-// under our own cloud's path. One legacy figure still points at the old CDN.
-const DEFAULT_FIGURE_SOURCES = "res.cloudinary.com/rbpepl7c/,vedclass-cdn.s3.ap-south-1.amazonaws.com";
+// under our own cloud's path.
+const DEFAULT_FIGURE_SOURCES = "quest.devaneclasses.tech/quest-images/,res.cloudinary.com/rbpepl7c/";
 
 /** One allowed figure source: a host, optionally limited to paths under `pathPrefix`. */
 interface FigureSource {

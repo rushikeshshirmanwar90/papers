@@ -2,10 +2,12 @@
 const nextConfig = {
   // The Dockerfile sets NEXT_OUTPUT=standalone to get a self-contained server.js.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
-  // Question diagrams are served from Cloudinary (cloud "rbpepl7c", folder "quest").
+  // Question diagrams are served by our VPS (quest.devaneclasses.tech/quest-images/).
+  // The Cloudinary entry covers images uploaded through the Cloudinary uploader.
   // Lets next/image load them; plain <img> tags don't need this.
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "quest.devaneclasses.tech", pathname: "/quest-images/**" },
       { protocol: "https", hostname: "res.cloudinary.com", pathname: "/rbpepl7c/**" },
     ],
   },

@@ -7,6 +7,9 @@ export interface StudentEngagementDoc extends Document {
   tuitionId: Types.ObjectId;
   batchId: Types.ObjectId | null;
   totalXp: number;
+  /** The highest total before a Reels loss (missing until the first loss): a level won back isn't a new level-up. */
+  peakXp?: number;
+  /** The best level reached. */
   level: number;
   /** chill | regular | serious | beast. Everyone starts on regular. */
   goal: string;
@@ -26,6 +29,7 @@ const StudentEngagementSchema = new Schema<StudentEngagementDoc>(
     tuitionId: { type: Schema.Types.ObjectId, ref: "Tuition", required: true },
     batchId: { type: Schema.Types.ObjectId, ref: "Batch", default: null },
     totalXp: { type: Number, default: 0, min: 0 },
+    peakXp: { type: Number },
     level: { type: Number, default: 1 },
     goal: { type: String, enum: ["chill", "regular", "serious", "beast"], default: "regular" },
     streak: {

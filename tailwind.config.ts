@@ -27,9 +27,28 @@ const config: Config = {
           fail: "#B42318",
           "fail-soft": "#FDECEA",
         },
+        // Quest marketing page: the app's owl theme (pcmb-paper
+        // src/design/owl-tokens.ts), its light colours and the dark "night" ones.
+        owl: {
+          page: "#FFF8EE",
+          sky: "#FFF0D6",
+          ink: "#1B2340",
+          muted: "#655D4E",
+          line: "#EEDDC2",
+          navy: "#16213E",
+          gold: "#F5B82E",
+          "gold-ink": "#2A1C05",
+          night: "#0A1128",
+          "night-card": "#121C3A",
+          "night-line": "#33467A",
+          "night-text": "#FBF3E4",
+          "night-muted": "#B4BCD3",
+        },
       },
       fontFamily: {
         admin: ["var(--font-admin)", "system-ui", "sans-serif"],
+        fredoka: ["var(--font-fredoka)", "system-ui", "sans-serif"],
+        nunito: ["var(--font-nunito)", "system-ui", "sans-serif"],
       },
     },
   },

@@ -16,7 +16,7 @@
 // Inputs: the final Vedclasses–NCERT audit (vedclasses/ncert inventories, candidate matches), plus
 // pcmb.questions and pcmb.textbooks read with find/aggregate only. The model judges whether the
 // supplied NCERT passages teach each topic; this script only prepares inputs, validates replies and
-// writes reports. Every run writes a NEW timestamped directory under reports/vedclasses-ncert-ollama/;
+// writes reports. Every run writes a NEW timestamped directory under reports/bank-ncert-ollama/;
 // --resume copies the earlier run's completed records into the new one and processes the rest.
 // Question and textbook text go only to the local Ollama endpoint. The connection string is never printed.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -34,7 +34,7 @@ const PAPERS = resolve(import.meta.dirname, "..", "..");
 // Local material that is never committed (NCERT PDFs, generated runs, reports, backups) lives beside the
 // repository by default; NCERT_WORKSPACE points elsewhere. Committed inputs are under papers/data/ncert-grounding.
 const WORKSPACE = resolve(process.env.NCERT_WORKSPACE ?? join(PAPERS, ".."));
-const OUT_BASE = join(WORKSPACE, "reports", "vedclasses-ncert-ollama");
+const OUT_BASE = join(WORKSPACE, "reports", "bank-ncert-ollama");
 const DEFAULT_AUDIT = join(PAPERS, "data", "ncert-grounding", "audit");
 const require = createRequire(join(PAPERS, "package.json"));
 const { MongoClient } = require("mongodb") as typeof import("mongodb");
@@ -267,7 +267,7 @@ async function questionsFor(node: VcNode) {
   const pick = selectQuestions(rows, ARGS.questions);
   const { ObjectId } = require("mongodb") as typeof import("mongodb");
   const docs = await readOnly("questions").find({ _id: { $in: pick.ids.map((id) => new ObjectId(id)) } },
-    { projection: { questionText: 1, optionA: 1, optionB: 1, optionC: 1, optionD: 1, correctAnswer: 1, answerType: 1, explanation: 1, source: 1, vedclassId: 1, diagramUrls: 1 } }).toArray();
+    { projection: { questionText: 1, optionA: 1, optionB: 1, optionC: 1, optionD: 1, correctAnswer: 1, answerType: 1, explanation: 1, source: 1, sourceQuestionId: 1, diagramUrls: 1 } }).toArray();
   const byId = new Map(docs.map((d) => [String(d._id), d]));
   const questions = pick.ids.map((id, i) => {
     const d = byId.get(id)!;
@@ -278,7 +278,7 @@ async function questionsFor(node: VcNode) {
         explanation: clip(cleanText(d.explanation), 380), hasDiagram: (d.diagramUrls ?? []).length > 0 } satisfies PromptQuestion,
       // The lean prompt shows no options, so an MCQ answer is given as its option text.
       answerText: clip(/^[A-D]$/i.test(cleanText(d.correctAnswer)) ? `${cleanText(d.correctAnswer).toUpperCase()}) ${cleanText(d[`option${cleanText(d.correctAnswer).toUpperCase()}`])}` : cleanText(d.correctAnswer), 100),
-      ref: { label: `Q${i + 1}`, questionId: id, vedclassId: d.vedclassId ?? null, source: cleanText(d.source), answerType: d.answerType, tier: c.tier, position: c.position },
+      ref: { label: `Q${i + 1}`, questionId: id, sourceQuestionId: d.sourceQuestionId ?? null, source: cleanText(d.source), answerType: d.answerType, tier: c.tier, position: c.position },
     };
   });
   return { questions, selection: { method: pick.method, totalQuestions: pick.totalQuestions, uniqueQuestions: pick.uniqueQuestions } };
@@ -399,7 +399,7 @@ async function processNode(node: VcNode): Promise<DecisionRecord> {
     const { c, s, row } = byLabel.get(m.section)!;
     return { label: m.section, ...sectionMeta(s), pdfPath: s.pdfPath, sourcePdf: s.sourcePdf, pages: pagesOf(s), pdfSection: s.pdfMatch ?? null, coverage: m.coverage,
       conceptsCovered: m.conceptsCovered, conceptsMissing: m.conceptsMissing, evidenceFromTextbook: m.evidence,
-      relatedQuestions: m.relatedQuestions.map((l) => ({ label: l, questionId: qByLabel.get(l)!.questionId, vedclassId: qByLabel.get(l)!.vedclassId })),
+      relatedQuestions: m.relatedQuestions.map((l) => ({ label: l, questionId: qByLabel.get(l)!.questionId, sourceQuestionId: qByLabel.get(l)!.sourceQuestionId })),
       reason: m.reason, qualityGrade: s.qualityGrade, qualityWarnings: s.qualityIssues, auditStatus: row?.status ?? null, auditScore: row?.score ?? null, passageTruncated: c.passage.truncated };
   });
   const rejectedCandidates = v.rejected.map((r) => { const hit = byLabel.get(r.section); return { label: r.section, ...(hit ? sectionMeta(hit.s) : {}), reason: r.reason, addedByScript: !!r.addedByScript }; });

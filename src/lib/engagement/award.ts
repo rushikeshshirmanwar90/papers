@@ -53,6 +53,12 @@ export interface AwardInput {
   streakDate?: string;
   /** Practice counters for the day. */
   counts?: { question?: boolean; correct?: boolean; fixed?: boolean };
+  /**
+   * Reels: the XP may be negative, a loss. A loss never takes the total below 0, comes off the
+   * day, the week's league and the level too, and never undoes a goal already met. With
+   * `practice`, once the day's practice XP is full the award changes nothing either way.
+   */
+  signed?: boolean;
 }
 
 /** What the app shows in the progress header (GET /api/engagement/me and every `engagement` field). */
@@ -72,8 +78,15 @@ export interface LevelUp {
   title: string;
 }
 
+/** A loss that took the student back below where their level starts. */
+export interface LevelDown {
+  from: number;
+  to: number;
+  title: string;
+}
+
 export type EngagementField =
-  | { enabled: true; xpAwarded: number; duplicate: boolean; me: MeSnapshot; levelUp?: LevelUp | null; breakdown?: Record<string, unknown> }
+  | { enabled: true; xpAwarded: number; duplicate: boolean; me: MeSnapshot; levelUp?: LevelUp | null; levelDown?: LevelDown | null; breakdown?: Record<string, unknown> }
   | { enabled: false };
 
 /** The award target for a logged-in student (requireUser guarantees the tuition). */
@@ -160,11 +173,11 @@ export function snapshotOf(eng: StudentEngagementDoc, day: Pick<DailyActivityDoc
     xp: { total, ...levelsFor(version).levelProgress(total) },
     today: {
       date: today,
-      xp: day?.xp ?? 0,
+      xp: Math.max(0, day?.xp ?? 0),
       goal: day?.goalXp ?? goalXpOf(eng.goal),
       goalKey: eng.goal ?? ENGAGEMENT.defaultGoal,
       goalMet: day?.goalMet ?? false,
-      practiceXp: day?.practiceXp ?? 0,
+      practiceXp: Math.max(0, day?.practiceXp ?? 0),
       practiceCap: practiceCapOf(version),
     },
     streak: { current: s.current, longest: s.longest, freezes: s.freezes, maxFreezes: ENGAGEMENT.streak.maxFreezes, securedToday: s.lastGoalDate === today },
@@ -201,19 +214,38 @@ export async function award(input: AwardInput): Promise<EngagementField> {
 
   let eng = await ensureEngagement(student, today);
   const levelBefore = levels.levelForXp(eng.totalXp ?? 0);
+  const bestBefore = levels.levelForXp(Math.max(eng.peakXp ?? 0, eng.totalXp ?? 0));
   const last = eng.lastAnswerAt;
   const context: XpContext = { version, level: levelBefore, msSinceLastAnswer: last && at.getTime() >= last.getTime() ? at.getTime() - last.getTime() : null };
   const decision: XpDecision = typeof input.xp === "function" ? input.xp(context) : { xp: input.xp };
-  const base = Math.max(0, Math.round(decision.xp));
+  const rounded = Math.round(decision.xp) || 0;
+  const base = input.signed ? rounded : Math.max(0, rounded);
   let xp = base;
   const breakdown: Record<string, unknown> = { ...decision.breakdown, base };
   if (input.practice) {
-    xp = await speedGuard(eng, at, xp);
-    if (xp < base) breakdown.speedGuard = true;
+    // The guard only ever holds back a gain; a loss still counts as an answer for its timing.
+    const guarded = await speedGuard(eng, at, Math.max(0, xp));
+    if (xp > 0 && guarded < xp) {
+      breakdown.speedGuard = true;
+      xp = guarded;
+    }
     const sofar = await DailyActivity.findOne({ studentId, date: today }).select("practiceXp").lean<{ practiceXp?: number }>();
-    const capped = Math.max(0, Math.min(xp, practiceCapOf(version) - (sofar?.practiceXp ?? 0)));
-    if (capped < xp) breakdown.capped = true;
-    xp = capped;
+    const room = practiceCapOf(version) - (sofar?.practiceXp ?? 0);
+    if (input.signed && room <= 0) {
+      // The day's practice XP is full: Reels neither add nor take XP until tomorrow.
+      if (xp !== 0) breakdown.capped = true;
+      xp = 0;
+    } else if (xp > 0) {
+      const capped = Math.max(0, Math.min(xp, room));
+      if (capped < xp) breakdown.capped = true;
+      xp = capped;
+    }
+  }
+  // A loss never takes the total below 0.
+  const totalBefore = Math.max(0, eng.totalXp ?? 0);
+  if (xp < 0 && -xp > totalBefore) {
+    breakdown.floored = true;
+    xp = totalBefore > 0 ? -totalBefore : 0;
   }
   const hour = istHour(at);
   const lateNight = hour >= ENGAGEMENT.lateNight.fromHour && hour < ENGAGEMENT.lateNight.toHour;
@@ -247,9 +279,17 @@ export async function award(input: AwardInput): Promise<EngagementField> {
     if (!isDuplicateKey(e)) throw e; // a concurrent first award of the day created the row
     day = (await DailyActivity.findOneAndUpdate({ studentId, date: today }, dayUpdate, { returnDocument: "after" })) as DailyActivityDoc;
   }
+  // A loss never takes the day below 0.
+  if (xp < 0 && ((day.xp ?? 0) < 0 || (day.practiceXp ?? 0) < 0)) {
+    await Promise.all([
+      DailyActivity.updateOne({ _id: day._id, xp: { $lt: 0 } }, { $set: { xp: 0 } }),
+      DailyActivity.updateOne({ _id: day._id, practiceXp: { $lt: 0 } }, { $set: { practiceXp: 0 } }),
+    ]);
+    day = ((await DailyActivity.findById(day._id)) as DailyActivityDoc | null) ?? day;
+  }
 
-  // The weekly leaderboards: league XP only (not late night). A failure here never loses the award.
-  if (xp > 0 && !lateNight) {
+  // The weekly leaderboards: league XP only (not late night), losses too. A failure here never loses the award.
+  if (xp !== 0 && !lateNight) {
     try {
       await addLeagueXp({ studentId: studentId!, tuitionId: str(student.tuitionId)!, boards: await boardsOf(studentId!, str(student.tuitionId)!), weekKey: istWeekKey(at), xp, at, hidden: !!eng.leagueHidden });
     } catch (error) {
@@ -261,6 +301,14 @@ export async function award(input: AwardInput): Promise<EngagementField> {
     eng = (await StudentEngagement.findOneAndUpdate({ _id: eng._id }, { $inc: { totalXp: xp } }, { returnDocument: "after" })) as StudentEngagementDoc;
     const level = levels.levelForXp(eng.totalXp);
     if (level > (eng.level ?? 1)) eng = (await StudentEngagement.findOneAndUpdate({ _id: eng._id }, { $max: { level } }, { returnDocument: "after" })) as StudentEngagementDoc;
+  } else if (xp < 0) {
+    // peakXp keeps the highest total before a loss, so winning a lost level back isn't a new level-up.
+    eng = (await StudentEngagement.findOneAndUpdate({ _id: eng._id }, { $inc: { totalXp: xp }, $max: { peakXp: totalBefore } }, { returnDocument: "after" })) as StudentEngagementDoc;
+    if ((eng.totalXp ?? 0) < 0) {
+      // Two losses at once: the floor holds.
+      await StudentEngagement.updateOne({ _id: eng._id, totalXp: { $lt: 0 } }, { $set: { totalXp: 0 } });
+      eng = ((await StudentEngagement.findById(eng._id)) as StudentEngagementDoc | null) ?? eng;
+    }
   }
 
   // The goal counts once per day: only the request that flips goalMet marks the streak.
@@ -275,8 +323,10 @@ export async function award(input: AwardInput): Promise<EngagementField> {
   if (testDay) eng = await markDay(eng, today);
 
   const me = snapshotOf(eng, day, today, version);
-  const levelUp = me.xp.level > levelBefore ? { from: levelBefore, to: me.xp.level, title: me.xp.title } : null;
-  return { enabled: true, xpAwarded: xp, duplicate: false, me, levelUp, breakdown };
+  // A level-up is a level never reached before (a level lost in Reels and won back isn't one).
+  const levelUp = me.xp.level > bestBefore ? { from: levelBefore, to: me.xp.level, title: me.xp.title } : null;
+  const levelDown = me.xp.level < levelBefore ? { from: levelBefore, to: me.xp.level, title: me.xp.title } : null;
+  return { enabled: true, xpAwarded: xp, duplicate: false, me, levelUp, ...(levelDown ? { levelDown } : {}), breakdown };
 }
 
 /**

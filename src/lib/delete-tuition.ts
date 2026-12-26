@@ -10,6 +10,8 @@ import LearnCheck from "@/models/LearnCheck";
 import InstituteLogo from "@/models/InstituteLogo";
 import JoinRequest from "@/models/JoinRequest";
 import PracticeAnswer from "@/models/PracticeAnswer";
+import ReelProfile from "@/models/ReelProfile";
+import ReelServe from "@/models/ReelServe";
 import SelfAssessment from "@/models/SelfAssessment";
 import StudentEngagement from "@/models/StudentEngagement";
 import SyllabusProgress from "@/models/SyllabusProgress";
@@ -54,6 +56,8 @@ export async function deleteTuition(tuitionId: Types.ObjectId) {
     StudentEngagement.deleteMany(scoped),
     LeagueScore.deleteMany(scoped),
     LearnCheck.deleteMany(scoped),
+    ReelProfile.deleteMany(scoped),
+    ReelServe.deleteMany(scoped),
   ]);
   await Tuition.deleteOne({ _id: tuitionId });
   await Promise.all([forgetTuition(tuitionId), forgetSession(...affected.map((u) => u._id))]);

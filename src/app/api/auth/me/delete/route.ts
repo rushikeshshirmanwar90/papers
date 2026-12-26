@@ -8,6 +8,8 @@ import LeagueScore from "@/models/LeagueScore";
 import LearnCheck from "@/models/LearnCheck";
 import JoinRequest from "@/models/JoinRequest";
 import PracticeAnswer from "@/models/PracticeAnswer";
+import ReelProfile from "@/models/ReelProfile";
+import ReelServe from "@/models/ReelServe";
 import SelfAssessment from "@/models/SelfAssessment";
 import StudentEngagement from "@/models/StudentEngagement";
 import TestAttempt from "@/models/TestAttempt";
@@ -24,7 +26,8 @@ export const dynamic = "force-dynamic";
  * What is removed per role:
  *   All roles  — User document, JoinRequests
  *   student    — Attempt, TestAttempt, SelfAssessment, PracticeAnswer,
- *                DailyActivity, StudentEngagement, XpEvent, LeagueScore, LearnCheck
+ *                DailyActivity, StudentEngagement, XpEvent, LeagueScore, LearnCheck,
+ *                ReelProfile, ReelServe
  *   tuition    — a request: its batches, tests and members' records go
  *                with it, so the admin console completes it (within 7
  *                days) with "Delete tuition permanently". Returns { requested: true }.
@@ -64,6 +67,8 @@ export const DELETE = route(async (req) => {
     XpEvent.deleteMany({ studentId: uid }),
     LeagueScore.deleteMany({ studentId: uid }),
     LearnCheck.deleteMany({ studentId: uid }),
+    ReelProfile.deleteMany({ studentId: uid }),
+    ReelServe.deleteMany({ studentId: uid }),
   ]);
 
   await User.deleteOne({ _id: uid });

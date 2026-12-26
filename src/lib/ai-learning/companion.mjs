@@ -13,6 +13,9 @@ const sufficient = area => ['strong', 'weak', 'developing'].includes(area.classi
 // Shown to the student, so the label; area.chapter and area.topic stay the keys.
 const titleOf = area => syllabusLabel(area.subtopic || area.topic || area.chapter || area.subject);
 
+/** Which way recent answers moved (intelligence.mjs); "insufficient data" is left out (null). */
+export const MOVEMENTS = ['improving', 'declining', 'stable'];
+
 export function trendText(stats, subject = 'Your performance') {
   if (stats?.trend === 'improving') return `${subject} is improving. Keep practising to build on your recent answers.`;
   if (stats?.trend === 'declining') return `${subject} has dipped in recent answers. Revisit mistakes before trying another assessment.`;
@@ -81,7 +84,10 @@ export function buildCompanion(profile) {
       progress: { attempted: area.attempted || 0, correct: area.correct || 0, mistakes: mistake?.incorrect || 0 },
       level: !sufficient(area) ? null : LEVEL_LABELS[fromLegacy(area.classification)],
       next: !area.asked || !sufficient(area) ? 'Check your understanding with an assessment.' : review ? `Revisit ${titleOf(area)} in your class notes, then try related questions.` : 'Solve a question without looking at the solution, then review your steps.',
-      trend: trendText(area, area.subject), repeated: !!mistake?.repeatedQuestions?.length,
+      trend: trendText(area, area.subject),
+      // The same trend as a word, for the app to sort by (Mr. Owl's "Getting better"): never a score.
+      movement: MOVEMENTS.includes(area.trend) ? area.trend : null,
+      repeated: !!mistake?.repeatedQuestions?.length,
       hasMistakes: !!mistake?.incorrect, lastEvidenceAt: area.lastEvidenceAt || null,
       examNote: r?.reviewStatus === 'verified' ? 'Exam applicability has been reviewed for this topic.' : 'Priority comes from your learning history. Official exam weightage is not available for this topic.',
       foundation: area.standard !== profile.student.standard,

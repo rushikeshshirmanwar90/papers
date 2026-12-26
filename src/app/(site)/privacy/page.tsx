@@ -178,7 +178,7 @@ export default function PrivacyPolicyPage() {
       {/* Back link */}
       <div className="border-t border-slate-200 pt-6">
         <Link href="/" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
-          ← Back to Dashboard
+          ← Back to home
         </Link>
       </div>
     </div>

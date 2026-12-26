@@ -7,7 +7,7 @@
 //   options: --ollama-run <dir|all|none> (repeatable; default all)  --prune (remove this builder's records no longer produced)  --audit-dir <dir>
 //
 // Records: kind "mapping", identity "crosswalk:<app node id>", versionId "unversioned:<JEE|NEET>",
-// data.layer "bank-textbook-crosswalk", data.builder "vedclasses-ncert-crosswalk-v1". Only records of this
+// data.layer "bank-textbook-crosswalk", data.builder "bank-ncert-crosswalk-v1". Only records of this
 // builder are ever written or removed; the syllabus-mapping-v1 records and everything else are untouched.
 // Sections come from the final audit (exact-name / strong matches on usable text) and from local-model
 // decisions (scripts/ai-syllabus-crosswalk-ollama.mts) for the unsure topics. A section is groundable only
@@ -23,12 +23,12 @@ const PAPERS = resolve(import.meta.dirname, "..", "..");
 // Local material that is never committed (NCERT PDFs, generated runs, reports, backups) lives beside the
 // repository by default; NCERT_WORKSPACE points elsewhere. Committed inputs are under papers/data/ncert-grounding.
 const WORKSPACE = resolve(process.env.NCERT_WORKSPACE ?? join(PAPERS, ".."));
-const OLLAMA_RUNS = join(WORKSPACE, "reports", "vedclasses-ncert-ollama");
-const REPORT_BASE = join(WORKSPACE, "reports", "vedclasses-ncert-crosswalk-import");
+const OLLAMA_RUNS = join(WORKSPACE, "reports", "bank-ncert-ollama");
+const REPORT_BASE = join(WORKSPACE, "reports", "bank-ncert-crosswalk-import");
 const BACKUP_BASE = join(WORKSPACE, "backups");
 const COLLECTION = "ai_syllabus_mappings";
 export const LAYER = "bank-textbook-crosswalk";
-export const BUILDER = "vedclasses-ncert-crosswalk-v1";
+export const BUILDER = "bank-ncert-crosswalk-v1";
 const require = createRequire(join(PAPERS, "package.json"));
 const { MongoClient } = require("mongodb") as typeof import("mongodb");
 

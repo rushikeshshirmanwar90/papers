@@ -89,14 +89,16 @@ export default function PapersPage() {
                 >
                   View / Edit Questions
                 </Link>
-                <a
-                  href={paper.pdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  {isPdf(paper.pdfUrl) ? "View PDF" : "Source page"}
-                </a>
+                {paper.pdfUrl && (
+                  <a
+                    href={paper.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    {isPdf(paper.pdfUrl) ? "View PDF" : "Source page"}
+                  </a>
+                )}
                 <button
                   onClick={() => handleDelete(paper._id)}
                   className="ml-auto rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50"

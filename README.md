@@ -24,7 +24,8 @@ API used by the `/mobile` Expo app.
    npm run dev
    ```
 
-4. Open http://localhost:3000 — go to **Upload Paper** to upload a PDF.
+4. Open http://localhost:3000/dashboard — go to **Upload Paper** to upload a PDF.
+   (http://localhost:3000 is the public Quest marketing page.)
 
 ## PDF format expected by the extractor
 

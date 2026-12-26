@@ -49,9 +49,18 @@ export async function boardsOf(studentId: Id, tuitionId: Id): Promise<BoardRef[]
   return boards;
 }
 
-/** Adds league XP for one award to each board (an upsert per board). */
+/**
+ * Adds league XP for one award to each board (an upsert per board). A loss (Reels) comes off the
+ * week's rows the student has, never below 0, and counts as when they reached their new score.
+ */
 export async function addLeagueXp(input: { studentId: Id; tuitionId: Id; boards: BoardRef[]; weekKey: string; xp: number; at: Date; hidden: boolean }) {
-  if (input.xp <= 0) return;
+  if (input.xp < 0) {
+    const rows = input.boards.map((b) => ({ weekKey: input.weekKey, board: b.board, boardKey: b.boardKey, studentId: str(input.studentId) }));
+    await Promise.all(rows.map((row) => LeagueScore.updateOne(row, { $inc: { xp: input.xp }, $set: { reachedAt: input.at } })));
+    await Promise.all(rows.map((row) => LeagueScore.updateOne({ ...row, xp: { $lt: 0 } }, { $set: { xp: 0 } })));
+    return;
+  }
+  if (input.xp === 0) return;
   await Promise.all(
     input.boards.map((b) =>
       LeagueScore.updateOne(

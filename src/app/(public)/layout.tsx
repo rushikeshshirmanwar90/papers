@@ -8,7 +8,7 @@ export default function QuestPublicLayout({ children }: { children: React.ReactN
     <div className="flex min-h-full flex-1 flex-col bg-[#FFFAF0] text-[#2B3350]">
       <header className="border-b border-[#ECDCB8]">
         <div className="mx-auto flex min-h-16 w-full max-w-4xl items-center justify-between gap-4 px-5">
-          <Link href="/about" className="flex items-center gap-2.5 text-xl font-extrabold text-[#17213D]">
+          <Link href="/" className="flex items-center gap-2.5 text-xl font-extrabold text-[#17213D]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/quest/mark.png" alt="" width={24} height={28} />
             Quest

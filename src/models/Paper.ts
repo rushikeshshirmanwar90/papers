@@ -32,7 +32,8 @@ const PaperSchema = new Schema<PaperDoc>({
     },
   ],
   totalQuestions: { type: Number, default: 0 },
-  pdfUrl: { type: String, required: true },
+  // The uploaded PDF; empty for papers imported from a question bank, which have no file.
+  pdfUrl: { type: String, default: "" },
   uploadedDate: { type: Date, default: Date.now },
 });
 
