@@ -6,6 +6,7 @@ import TestAttempt from "@/models/TestAttempt";
 import type { TestRoomDoc } from "@/models/TestRoom";
 import Batch from '@/models/Batch';
 import User from "@/models/User";
+import { cleanFlags, riskOf, type IntegrityFlags, type RiskLevel } from "@shared/integrity";
 
 // Live monitoring for teachers: who has not started, who is answering, who has
 // finished. Read-only apart from scoring attempts whose time is up (the same
@@ -24,6 +25,8 @@ export interface MonitorAttempt {
   suspendedAt?: Date | null;
   remainingMs?: number;
   events?: { type: string; at: Date; awayMs: number; ended: boolean }[];
+  /** The web exam's proctoring record, when the test was taken on the web. */
+  integrity?: { flags?: unknown } | null;
   answered: number;
 }
 
@@ -59,6 +62,9 @@ export interface MonitorRow {
   suspendedAt?: Date | null;
   resumable?: boolean;
   events?: MonitorAttempt["events"];
+  /** Web exam proctoring: counts per signal (empty for app-only attempts) and the risk they add up to. */
+  flags?: IntegrityFlags;
+  risk?: RiskLevel;
 }
 
 export interface MonitorCounts {
@@ -107,6 +113,8 @@ export function buildMonitor(
       suspendedAt: a?.suspendedAt ?? null,
       resumable: !!a?.suspendedAt && !a.submittedAt,
       events: a?.events ?? [],
+      flags: cleanFlags(a?.integrity?.flags),
+      risk: riskOf(cleanFlags(a?.integrity?.flags)).level,
       remainingSeconds: a?.suspendedAt ? Math.floor((a.remainingMs ?? 0) / 1000) : state === "in-progress" && deadline ? Math.max(0, Math.floor((deadline.getTime() - now) / 1000)) : null,
     };
   });
@@ -138,6 +146,7 @@ export async function monitorTest(test: TestRoomDoc) {
           suspendedAt: 1,
           remainingMs: 1,
           events: 1,
+          "integrity.flags": 1,
           // `$gt: null` is false for a skipped (null) or missing answer, true for any given one.
           answered: { $size: { $filter: { input: { $ifNull: ["$answers", []] }, as: "a", cond: { $gt: ["$$a.selected", null] } } } },
         },

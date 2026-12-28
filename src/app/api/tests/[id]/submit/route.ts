@@ -5,6 +5,7 @@ import { testEngagement } from "@/lib/engagement/rules";
 import { HttpError, readJson, route } from "@/lib/http";
 import { completionReleased } from '@/lib/test-completion';
 import { testFor, withCachedQuestions } from "@/lib/tests";
+import { assertActiveClient } from "@/lib/web-exam";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export const POST = route<{ params: { id: string } }>(async (req, { params }) =>
   if (!attempt) throw new HttpError(400, "Start the test first.");
   if (attempt.suspendedAt) throw new HttpError(409, "Test paused due to violations. Waiting for teacher decision.");
   if (!attempt.submittedAt) {
+    assertActiveClient(attempt, req);
     const body = await readJson(req).catch(() => ({}) as Record<string, unknown>);
     attempt = await submitAnswers(test, attempt, body);
   }

@@ -1,0 +1,104 @@
+/*
+ * The student web exam's motion, from the app's owl look (pcmb-paper
+ * src/design/owl-motion.tsx and owl-exam.tsx), as CSS. Every animation is off
+ * when the student's device asks for reduced motion.
+ */
+
+/* The answer letter pops when it is picked: 0.6 → 1.25 (210 ms, ease-out) → 1 (140 ms). */
+@keyframes owl-pick-pop {
+  0% { transform: scale(0.6); animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+  60% { transform: scale(1.25); animation-timing-function: cubic-bezier(0.455, 0.03, 0.515, 0.955); }
+  100% { transform: scale(1); }
+}
+.owl-pick-pop { animation: owl-pick-pop 350ms both; }
+
+/*
+ * Turning to another question (HANDOFF §5): 0.9 s, each keyframe segment eased
+ * with cubic-bezier(0.45, 0.05, 0.35, 1), perspective 1400, around the page's
+ * left edge. Next: the old page lifts 7° and turns away to −180°, darkening,
+ * while the new page settles in beneath. Previous: the earlier page swings
+ * back over the current one, which dims.
+ */
+.owl-turn-stage { position: relative; perspective: 1400px; }
+.owl-turn-leaf {
+  position: absolute;
+  inset: 0 0 auto 0;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform;
+}
+.owl-turn-leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: linear-gradient(90deg, rgba(22, 33, 62, 0.02), rgba(22, 33, 62, 0.18));
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes owl-leaf-next {
+  0% { transform: rotateY(0deg); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  22% { transform: rotateY(-7deg); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  100% { transform: rotateY(-180deg); }
+}
+@keyframes owl-leaf-prev {
+  0% { transform: rotateY(-180deg); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  78% { transform: rotateY(-7deg); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  100% { transform: rotateY(0deg); }
+}
+@keyframes owl-shade-in { 0% { opacity: 0; } 55% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes owl-shade-out { 0% { opacity: 1; } 45% { opacity: 1; } 100% { opacity: 0; } }
+.owl-turn-leaf.next { animation: owl-leaf-next 900ms both; }
+.owl-turn-leaf.next::after { animation: owl-shade-in 900ms ease-in-out both; }
+.owl-turn-leaf.prev { animation: owl-leaf-prev 900ms both; }
+.owl-turn-leaf.prev::after { animation: owl-shade-out 900ms ease-in-out both; }
+
+@keyframes owl-under-reveal {
+  0% { opacity: 0.45; transform: scale(0.985); }
+  60% { opacity: 0.9; }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes owl-under-dim {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.5; transform: scale(0.985); }
+}
+.owl-under-reveal { animation: owl-under-reveal 900ms cubic-bezier(0, 0, 0.58, 1) both; }
+.owl-under-dim { animation: owl-under-dim 900ms cubic-bezier(0.42, 0, 1, 1) both; }
+
+/* The reading owl hops when it is clicked. */
+@keyframes owl-hop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-10px) rotate(-6deg); }
+  60% { transform: translateY(0) rotate(4deg); }
+}
+.owl-hop { animation: owl-hop 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Sheets and dialogs: the scrim fades in (180 ms), the sheet slides up (260 ms), a dialog grows in. */
+@keyframes owl-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes owl-slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes owl-dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes owl-drop-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.owl-scrim { animation: owl-fade-in 180ms ease-out both; }
+.owl-sheet { animation: owl-slide-up 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.owl-dialog { animation: owl-dialog-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.owl-toast { animation: owl-drop-in 220ms ease-out both; }
+
+/* The last minute: the timer pill breathes. */
+@keyframes owl-urgent { 0%, 100% { box-shadow: 0 0 0 0 rgba(232, 113, 30, 0.35); } 50% { box-shadow: 0 0 0 6px rgba(232, 113, 30, 0); } }
+.owl-urgent { animation: owl-urgent 1.6s ease-in-out infinite; }
+
+/* The gold progress line along the top bar grows smoothly. */
+.owl-progress { transition: width 400ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* While a test is being written, question text can't be selected. The numerical answer box still can. */
+.owl-no-select { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.owl-no-select input { -webkit-user-select: text; user-select: text; }
+
+@media (prefers-reduced-motion: reduce) {
+  .owl-pick-pop, .owl-turn-leaf, .owl-turn-leaf::after, .owl-under-reveal, .owl-under-dim, .owl-hop,
+  .owl-scrim, .owl-sheet, .owl-dialog, .owl-toast, .owl-urgent { animation: none !important; }
+  .owl-progress { transition: none; }
+}

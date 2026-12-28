@@ -2,6 +2,7 @@ import { requireMember } from "@/lib/auth";
 import { currentAttempt, saveAnswers } from "@/lib/attempts";
 import { HttpError, readJson, route } from "@/lib/http";
 import { mustBeAllowed, testFor } from "@/lib/tests";
+import { assertActiveClient } from "@/lib/web-exam";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,8 @@ export const PUT = route<{ params: { id: string } }>(async (req, { params }) => 
   mustBeAllowed(access);
   const attempt = await currentAttempt(test, session, known);
   if (!attempt) throw new HttpError(400, "Start the test first.");
+  // A web exam tab another tab or device took over can't write.
+  assertActiveClient(attempt, req);
   const body = await readJson(req);
   return saveAnswers(test, attempt, body.answers, body.resumeVersion);
 });

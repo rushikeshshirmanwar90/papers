@@ -142,7 +142,7 @@ function build(node: Record<string, any>): Built {
     const said = md.finalStatus === "proposed" ? "proposed only sections with low confidence, unusable text or unverified quotes" : `said ${md.finalStatus}`;
     return { status: md.finalStatus === "no_match" ? "model-no-match" : "needs-review", basis: "model-checked", sections: listed, model, reason: `local model ${said}` };
   }
-  return { status: tier, basis: "audit", sections: [], model, reason: tier === "no-ncert-chapter" ? "no NCERT chapter matches this Vedclasses chapter" : "no candidate NCERT section has usable text" };
+  return { status: tier, basis: "audit", sections: [], model, reason: tier === "no-ncert-chapter" ? "no NCERT chapter matches this question-bank chapter" : "no candidate NCERT section has usable text" };
 }
 
 const hash = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex");

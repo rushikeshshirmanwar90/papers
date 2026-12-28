@@ -547,7 +547,9 @@ describe('examination visibility grace and durable heartbeat', () => {
     const reopened = await report(id, packet({ clientId: currentClient }));
     assert.equal(reopened.attempt.state, 'in-progress');
     const before = await stored(id);
-    await report(id, packet({ sequence: 999, visible: false, interruptions: [{ id: randomUUID(), reason: 'app-background', startedAt: iso(Date.now()) }] }));
+    // The retired client is told another one took over (the web exam offers "Continue here").
+    const refused = await report(id, packet({ sequence: 999, visible: false, interruptions: [{ id: randomUUID(), reason: 'app-background', startedAt: iso(Date.now()) }] }), 409);
+    assert.equal(refused.code, 'session_taken');
     const after = await stored(id);
     assert.equal(after.visibility.clientId, currentClient);
     assert.equal(after.visibility.lastSeenAt.getTime(), before.visibility.lastSeenAt.getTime());

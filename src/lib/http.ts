@@ -10,7 +10,9 @@ import { measured, perfOn, serverTiming } from "@/lib/perf";
 export class HttpError extends Error {
   constructor(
     public status: number,
-    message: string
+    message: string,
+    /** A stable name for the client to branch on (e.g. "session_taken"); sent as `code`. */
+    public code?: string
   ) {
     super(message);
   }
@@ -83,7 +85,7 @@ function answerWith<C>(handler: Handler<C>) {
       const result = await handler(req, context);
       return result instanceof Response ? result : NextResponse.json(result ?? { ok: true });
     } catch (error) {
-      if (error instanceof HttpError) return NextResponse.json({ error: error.message }, { status: error.status });
+      if (error instanceof HttpError) return NextResponse.json(error.code ? { error: error.message, code: error.code } : { error: error.message }, { status: error.status });
       // Mongo's duplicate-key error, e.g. an email that's already registered.
       const mongoError = error as { code?: number; keyPattern?: Record<string, unknown> };
       if (mongoError?.code === 11000) {

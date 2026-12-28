@@ -10,6 +10,7 @@ import { HttpError } from "@/lib/http";
 import { cleanAnswer, scoreAnswers } from "@/lib/marking";
 import { lastStartOf, statusOf } from "@/lib/tests";
 import TestAttempt, { type TestAttemptDoc } from "@/models/TestAttempt";
+import { integritySummary } from "@shared/integrity";
 import type { TestRoomDoc } from "@/models/TestRoom";
 
 // A student's go at a test: started when they open it, saved as they answer,
@@ -282,6 +283,8 @@ export async function attemptOut(test: TestRoomDoc, attempt: TestAttemptDoc | nu
     deadline: deadlineOf(test, attempt),
     /** The server's clock now, so the app can work out the time left without trusting the phone's. */
     serverTime: new Date(),
+    /** The web exam's proctoring count (violations since the start or last resume, and the limit); null for app-only attempts. */
+    integrity: attempt.integrity ? integritySummary(attempt.integrity, attempt.resumeVersion ?? 0) : null,
     answers: [...attempt.answers].sort((a, b) => a.index - b.index).map((a) => ({ index: a.index, selected: a.selected, version: a.version ?? 0, correct: attempt.submittedAt && reveal ? a.correct : null })),
     // Until the test closes a submitted student only gets confirmation: the submission time, no marks.
     result: attempt.submittedAt && !reveal

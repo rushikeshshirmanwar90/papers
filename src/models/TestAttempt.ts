@@ -33,6 +33,22 @@ export interface AttemptVisibility {
   interruption?: { id: string; reason: string; startedAt: Date } | null;
 }
 
+/**
+ * What the student web exam's proctoring saw (src/shared/integrity.ts): counts
+ * per signal, the latest events, the network addresses used and the browser tab
+ * holding the test. `window` counts violations since the attempt started or was
+ * last resumed by a teacher: reaching MAX_VIOLATIONS pauses it. Absent for
+ * attempts taken only in the app.
+ */
+export interface AttemptIntegrity {
+  flags: Record<string, number>;
+  events: { type: string; at: Date; detail: string }[];
+  ipAddresses: string[];
+  tab: string;
+  tabSeenAt: Date | null;
+  window: { resumeVersion: number; violations: number };
+}
+
 /** A student's go at a test: started when they open it, scored when they submit. */
 export interface TestAttemptDoc extends Document {
   tuitionId: Types.ObjectId;
@@ -62,6 +78,7 @@ export interface TestAttemptDoc extends Document {
   visibility?: AttemptVisibility | null;
   versionedAnswers?: boolean;
   controls?: { requestId: string; action: string; teacherId: Types.ObjectId; at: Date; minutes: number; oldDeadline: Date; newDeadline: Date }[];
+  integrity?: AttemptIntegrity | null;
 }
 
 const TestAnswerSchema = new Schema<TestAnswer>(
@@ -115,6 +132,14 @@ const TestAttemptSchema = new Schema<TestAttemptDoc>({
     interruption: { type: new Schema({ id: String, reason: String, startedAt: Date }, { _id: false }), default: null },
   }, { _id: false }), default: null },
   controls: { type: [{ _id: false, requestId: String, action: String, teacherId: Schema.Types.ObjectId, at: Date, minutes: Number, oldDeadline: Date, newDeadline: Date }], default: [] },
+  integrity: { type: new Schema<AttemptIntegrity>({
+    flags: { type: Schema.Types.Mixed, default: {} },
+    events: { type: [{ _id: false, type: { type: String }, at: Date, detail: String }], default: [] },
+    ipAddresses: { type: [String], default: [] },
+    tab: { type: String, default: "" },
+    tabSeenAt: { type: Date, default: null },
+    window: { type: new Schema({ resumeVersion: Number, violations: Number }, { _id: false }), default: () => ({ resumeVersion: 0, violations: 0 }) },
+  }, { _id: false, minimize: false }), default: undefined },
 });
 
 // One attempt per student per test.

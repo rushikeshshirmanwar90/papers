@@ -43,7 +43,26 @@ const config: Config = {
           "night-line": "#33467A",
           "night-text": "#FBF3E4",
           "night-muted": "#B4BCD3",
+          // The rest of the app's light owl tokens, for the student web exam.
+          surface: "#FFFFFF",
+          surface2: "#FBEFDC",
+          "gold-soft": "#FFF0C9",
+          "gold-text": "#7A4A2A",
+          orange: "#E8711E",
+          "orange-soft": "#FDE3CE",
+          "orange-ink": "#A3440A",
+          green: "#2E8B57",
+          "green-soft": "#DDF1E5",
+          "green-ink": "#22693F",
+          "slate-soft": "#E6E9F5",
+          "slate-ink": "#3F4C7E",
+          tile: "#F7E6CC",
+          track: "#F1E3CC",
         },
+      },
+      boxShadow: {
+        // The owl look's soft warm card shadow (owl-tokens.ts softShadow).
+        owl: "0px 6px 18px 0px rgba(122,74,42,0.10)",
       },
       fontFamily: {
         admin: ["var(--font-admin)", "system-ui", "sans-serif"],

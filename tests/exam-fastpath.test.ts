@@ -89,9 +89,9 @@ describe("heartbeat fast path", () => {
     sequence = 1;
     const cases = [
       { sequence: 1 }, // repeated
-      { clientId: "client-bbbbbbbbbbbb" }, // another device
-      { interruptions: [{ id: "gone-123456789", reason: "focus-loss", startedAt: new Date(Date.now() - 3000).toISOString(), returnedAt: new Date().toISOString() }] },
-      { visible: false, interruptions: [{ id: "gone-987654321", reason: "focus-loss", startedAt: new Date(Date.now() - 1000).toISOString() }] },
+      { clientId: "client-bbbbbbbbbbbb" }, // another device (it now holds the test: the first one is refused from here on)
+      { clientId: "client-bbbbbbbbbbbb", interruptions: [{ id: "gone-123456789", reason: "focus-loss", startedAt: new Date(Date.now() - 3000).toISOString(), returnedAt: new Date().toISOString() }] },
+      { clientId: "client-bbbbbbbbbbbb", visible: false, interruptions: [{ id: "gone-987654321", reason: "focus-loss", startedAt: new Date(Date.now() - 1000).toISOString() }] },
     ];
     for (const extra of cases) {
       const before = await locks(r._id);

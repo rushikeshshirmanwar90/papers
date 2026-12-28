@@ -89,7 +89,10 @@ export async function reportVisibility(test: TestRoomDoc, studentId: unknown, bo
     if (fresh.manuallyEndedAt) return finalizeLocked(fresh, attempt, session, now, true);
     if (attempt.submittedAt || Number(body.resumeVersion) !== (attempt.resumeVersion ?? 0)) return attempt;
     const previous = attempt.visibility;
-    if (previous?.retiredClients.includes(String(body.clientId)) || (previous && previous.clientId === body.clientId && Number(body.sequence) <= previous.sequence)) return attempt;
+    // Another tab, window or device took the test over: this one is told so (409 session_taken). The web
+    // exam page offers to continue here (a new client id); the app stays blocked until the test is reopened.
+    if (previous?.retiredClients.includes(String(body.clientId))) throw new HttpError(409, 'This test is open in another tab or on another device.', 'session_taken');
+    if (previous && previous.clientId === body.clientId && Number(body.sequence) <= previous.sequence) return attempt;
     const observedAt = dateOf(body.observedAt, now);
     if (observedAt < attempt.startedAt || (previous && observedAt < previous.lastSeenAt)) return attempt;
     const interruptions: Interruption[] = (body.interruptions as Record<string, unknown>[]).map(raw => {
