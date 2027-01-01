@@ -8,6 +8,7 @@ import { XP_HANDLERS } from "@/lib/engagement/rules";
 import { DIFFICULTY_HANDLERS } from "@/lib/difficulty/jobs";
 import { TEST_HANDLERS } from "@/lib/test-jobs";
 import { AI_HANDLERS } from "@/lib/quest-ai/jobs";
+import { sendPlanReminders } from "@/lib/plan-reminders";
 
 // What the worker does for each job: one handler per job name, per queue. A
 // step that adds a job adds its data type in lib/infra/queues.ts (JobData)
@@ -20,6 +21,7 @@ export const HANDLERS: Handlers = {
   system: {
     /** Proves the path from the API through Redis to a worker and back (/api/health?detail=1&ping=1). */
     ping: async (data) => ({ pong: Date.now(), from: data.from, by: `${hostname()}:${process.pid}` }),
+    planReminders: async () => sendPlanReminders(),
   },
   mail: MAIL_HANDLERS,
   push: PUSH_HANDLERS,

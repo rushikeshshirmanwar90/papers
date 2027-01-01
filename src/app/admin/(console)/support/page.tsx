@@ -50,7 +50,7 @@ export default function SupportPage() {
 
   return (
     <>
-      <PageHeader title="Support" description="Find anyone on PCMB to help them log in: reset a forgotten password, unlock them after wrong guesses, or turn a login on or off." />
+      <PageHeader title="Support" description="Find anyone on Quest to help them log in: reset a forgotten password, unlock them after wrong guesses, or turn a login on or off." />
       <div className="flex flex-wrap items-center gap-3">
         <SearchBox value={search} onChange={setSearch} placeholder="Name, email or phone" label="Search people" />
         <Choice<RoleFilter>

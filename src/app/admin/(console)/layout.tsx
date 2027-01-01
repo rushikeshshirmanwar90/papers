@@ -8,6 +8,7 @@ import { Bubble, adminFetch } from "../ui";
 const NAV = [
   { href: "/admin", label: "Dashboard", match: (p: string) => p === "/admin" },
   { href: "/admin/tuitions", label: "Tuitions", match: (p: string) => p.startsWith("/admin/tuitions") },
+  { href: "/admin/plans", label: "Plan settings", match: (p: string) => p.startsWith("/admin/plans") },
   { href: "/admin/teachers", label: "Teachers", match: (p: string) => p.startsWith("/admin/teachers") },
   { href: "/admin/students", label: "Students", match: (p: string) => p.startsWith("/admin/students") },
   { href: "/admin/support", label: "Support", match: (p: string) => p.startsWith("/admin/support") },
@@ -49,7 +50,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
     <div className="flex min-h-screen w-full flex-col md:flex-row">
       {/* Phones: a top bar with a menu. */}
       <div className="flex items-center justify-between border-b border-omr-rule bg-omr-sheet px-4 py-3 md:hidden">
-        <span className="font-semibold">PCMB Admin</span>
+        <span className="font-semibold">Quest Admin</span>
         <button
           type="button"
           aria-expanded={menuOpen}
@@ -73,7 +74,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col justify-between border-r border-omr-rule bg-omr-sheet px-4 py-6 md:flex">
         <div className="space-y-8">
           <div className="px-3">
-            <p className="text-[17px] font-bold">PCMB Admin</p>
+            <p className="text-[17px] font-bold">Quest Admin</p>
             <p className="text-sm text-omr-lead">Tuition network</p>
           </div>
           {nav}

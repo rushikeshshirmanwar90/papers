@@ -10,7 +10,7 @@ const publicSans = localFont({
 
 export const metadata: Metadata = {
   title: { default: "Tuition console", template: "%s | Tuition console" },
-  description: "Run your tuition on PCMB: batches, students, teachers and requests.",
+  description: "Run your tuition on Quest: batches, students, teachers and requests.",
   robots: { index: false, follow: false },
 };
 

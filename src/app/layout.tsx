@@ -11,7 +11,7 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "PCMB Paper Reader",
+  title: "Quest Paper Reader",
   description: "JEE/NEET paper upload, extraction, and review platform",
 };
 

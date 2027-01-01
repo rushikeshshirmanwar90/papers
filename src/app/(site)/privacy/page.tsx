@@ -4,7 +4,7 @@ import { QUEST_SUPPORT_EMAIL } from "@/lib/quest-public";
 
 export const metadata: Metadata = {
   title: "Privacy Policy – Quest",
-  description: "How the Quest app and PCMB Paper Reader collect, use and protect your data.",
+  description: "How the Quest app and Quest Paper Reader collect, use and protect your data.",
 };
 
 const LAST_UPDATED = "22 November 2026";
@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
         <h1 className="text-3xl font-bold text-slate-900">Privacy Policy</h1>
         <p className="text-sm text-slate-500">Last updated: {LAST_UPDATED}</p>
         <p className="mt-3 text-slate-600">
-          This policy explains what data the Quest mobile app and the PCMB Paper
+          This policy explains what data the Quest mobile app and the Quest Paper
           Reader platform behind it collect, how it is
           used, and the choices you have. By using the platform you agree to these
           terms.
@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
       {/* Sections */}
       <Section id="who-we-are" title="1. Who we are">
         <P>
-          PCMB Paper Reader is an educational platform that helps tuition centres
+          Quest Paper Reader is an educational platform that helps tuition centres
           upload JEE and NEET question papers, manage students and teachers, and
           deliver online tests. The platform is operated by the tuition that invited
           you (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;).
@@ -75,7 +75,7 @@ export default function PrivacyPolicyPage() {
           items={[
             "Your tuition's admin and teachers — to manage batches, monitor test results and support you.",
             "Other students in your batch — only your name is visible, never your contact details or scores.",
-            "The PCMB platform administrators — to operate and maintain the service.",
+            "The Quest platform administrators — to operate and maintain the service.",
           ]}
         />
         <P>

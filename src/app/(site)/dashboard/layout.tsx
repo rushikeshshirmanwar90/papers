@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 // The page itself is a client component, so its metadata lives here.
 export const metadata: Metadata = {
-  title: "Dashboard – PCMB Paper Reader",
+  title: "Dashboard – Quest Paper Reader",
   robots: { index: false, follow: false },
 };
 

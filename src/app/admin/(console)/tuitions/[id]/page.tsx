@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { Bubble, Choice, Empty, ErrorNote, Loading, Panel, Status, Table, Td, formatDate, formatNumber, timeAgo, useAdminData } from "../../../ui";
+import { Bubble, Choice, Empty, ErrorNote, Loading, Panel, Table, Td, formatDate, formatNumber, timeAgo, useAdminData } from "../../../ui";
+import { PlanBadge, formatDay, planSummary, type PlanView } from "../../../plans";
 import { AnnouncementsTab } from "./announcements";
 import { BatchesTab } from "./batches";
 import { RequestsTab } from "./requests";
@@ -21,6 +22,7 @@ interface Person {
 
 interface TuitionDetail {
   tuition: TuitionInfo;
+  plan: PlanView;
   login: OwnerLogin | null;
   pending: { teachers: number; students: number };
   batches: { id: string; name: string; program?: string; track: string; academicYear?: string | null; standard: string | null; subjects: string[]; teachers: string[]; students: number }[];
@@ -42,7 +44,7 @@ function Workspace({ id }: { id: string }) {
   const { data, error, loading, reload } = useAdminData<TuitionDetail>(`/api/admin/tuitions/${id}`);
   if (loading && !data) return <Loading />;
   if (!data) return <ErrorNote message={error ?? "Couldn't load this tuition."} onRetry={reload} />;
-  const { tuition, login } = data;
+  const { tuition, login, plan } = data;
   const pending = data.pending.teachers + data.pending.students;
   // Owner routes run as the owner's login; without one, only what the admin API covers works.
   const managed = !!login;
@@ -56,17 +58,26 @@ function Workspace({ id }: { id: string }) {
         <div className="mt-3 border-b border-omr-rule pb-5">
           <h1 className="text-[28px] font-bold leading-tight">{tuition.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px] text-omr-lead">
-            <Status active={tuition.active} />
-            <span>Joined {formatDate(tuition.createdAt)}</span>
-            {login ? <span>Owner: {login.name}</span> : null}
-            {tuition.address ? <span>{tuition.address}</span> : null}
+            <PlanBadge plan={plan} />
+            <span>{planSummary(plan)}</span>
+            <span>Registered {formatDate(tuition.createdAt)}</span>
+            {login ? <span>Owner: {login.name}{login.setUp ? "" : " (not set up yet)"}</span> : null}
+            {tuition.city || tuition.address ? <span>{[tuition.city, tuition.state].filter(Boolean).join(", ") || tuition.address}</span> : null}
           </div>
         </div>
       </div>
 
       {!tuition.active ? (
         <p className="rounded-lg border border-omr-fail/25 bg-omr-fail-soft px-4 py-3 text-[15px] text-omr-fail">
-          This tuition is turned off: its owner, teachers and students can&apos;t log in. You can still manage it here. Turn it back on from Settings.
+          This tuition is suspended: its owner, teachers and students can&apos;t log in. You can still manage it here. Lift the suspension from Settings.
+        </p>
+      ) : plan.state === "expired" ? (
+        <p className="rounded-lg border border-omr-fail/25 bg-omr-fail-soft px-4 py-3 text-[15px] text-omr-fail">
+          Its plan has expired: teachers and students can&apos;t log in, and the owner sees only the Renew screen. Extend the plan from Settings.
+        </p>
+      ) : plan.state === "grace" ? (
+        <p className="rounded-lg border border-omr-fail/25 bg-omr-fail-soft px-4 py-3 text-[15px] text-omr-fail">
+          Its plan ended on {formatDay(plan.validTill)}. Everything works until {formatDay(plan.graceEndsOn)} (grace days); after that it stops.
         </p>
       ) : null}
       {!managed ? (

@@ -48,14 +48,14 @@ export default function TuitionLoginPage() {
             <Bubble on={false} size={14} />
             <Bubble on={false} size={14} />
           </span>
-          <span className="text-sm font-semibold text-omr-lead">PCMB Tuition</span>
+          <span className="text-sm font-semibold text-omr-lead">Quest Tuition</span>
         </div>
         <h1 className="text-[28px] font-bold leading-tight">Log in to your tuition</h1>
         <p className="mb-8 mt-2 text-[15px] text-omr-lead">Create batches, approve students and teachers, and keep your classes running from a bigger screen.</p>
         <Suspense>
           <LoginForm />
         </Suspense>
-        <p className="mt-8 text-sm text-omr-lead">Teachers and students: please use the PCMB app.</p>
+        <p className="mt-8 text-sm text-omr-lead">Teachers and students: please use the Quest app.</p>
       </div>
     </main>
   );

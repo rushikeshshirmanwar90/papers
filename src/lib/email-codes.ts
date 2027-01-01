@@ -30,6 +30,11 @@ const COPY: Record<CodePurpose, { subject: string; title: string; intro: string 
     title: "Reset your password",
     intro: "Someone (hopefully you) asked to reset your password. Enter this code in the app to choose a new one.",
   },
+  "setup-account": {
+    subject: "Your code to set up your account",
+    title: "Set up your account",
+    intro: "Enter this code in the app, then create the password you'll log in with.",
+  },
 };
 
 /**

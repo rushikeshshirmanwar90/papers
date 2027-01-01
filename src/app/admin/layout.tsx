@@ -9,8 +9,8 @@ const publicSans = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "PCMB Admin", template: "%s | PCMB Admin" },
-  description: "Run the tuitions on PCMB: onboard, oversee and support.",
+  title: { default: "Quest Admin", template: "%s | Quest Admin" },
+  description: "Run the tuitions on Quest: onboard, oversee and support.",
   robots: { index: false, follow: false },
 };
 

@@ -79,6 +79,14 @@ async function main() {
     );
   }
 
+  // Every morning at 09:00 IST: plan reminders to tuition owners (lib/plan-reminders.ts). PLAN_REMINDERS=false stops them.
+  if (workers.has("system")) {
+    const set = process.env.PLAN_REMINDERS !== "false"
+      ? repeatCron("system", "plan-reminders", process.env.PLAN_REMINDERS_CRON || "0 9 * * *", "Asia/Kolkata", "planReminders", {})
+      : stopRepeating("system", "plan-reminders");
+    await set.catch((error) => console.warn("[worker] couldn't set the plan reminders:", error instanceof Error ? error.message : error));
+  }
+
   const guard = startLiveGuard(workers);
   const heavy = [...workers.keys()].filter((name) => infra.liveTests.heavyQueues.includes(name));
   console.log(

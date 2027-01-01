@@ -336,7 +336,7 @@ function AddTuitionDialog({ open, onClose, onAdded }: { open: boolean; onClose: 
 
   const copy = async () => {
     if (!created) return;
-    await navigator.clipboard?.writeText(`PCMB login for ${created.name}\nEmail: ${created.email}\nPassword: ${created.password}`).catch(() => {});
+    await navigator.clipboard?.writeText(`Quest login for ${created.name}\nEmail: ${created.email}\nPassword: ${created.password}`).catch(() => {});
     setCopied(true);
   };
 

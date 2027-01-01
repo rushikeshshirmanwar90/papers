@@ -22,6 +22,11 @@ export const POST = route(async (req) => {
   user.failedLogins = 0;
   user.lockedUntil = null;
   user.emailVerified = true;
+  // A registered owner who used Forgot password instead of "Set up your account" ends up set up all the same.
+  if (user.role === "tuition" && user.accountStatus === "invited") {
+    user.accountStatus = "active";
+    user.invitationStatus = "sent";
+  }
   await user.save();
   await forgetSession(user._id);
   return { ok: true };

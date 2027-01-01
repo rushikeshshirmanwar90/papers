@@ -19,7 +19,11 @@ import type { Sealed } from "@/lib/infra/seal";
 
 /** The jobs of each queue and the data each takes. Each step adds its own jobs here and a handler in src/worker/registry.ts. */
 export interface JobData {
-  system: { ping: { from: string; at: number } };
+  system: {
+    ping: { from: string; at: number };
+    /** Every morning: reminds tuition owners whose plan ends soon, has expired or is paused (lib/plan-reminders.ts). */
+    planReminders: Record<string, never>;
+  };
   /** Every email carries a secret (a password or a code), so the whole email is sealed (lib/infra/seal.ts). */
   mail: {
     /** A new student's welcome email; invitationStatus follows it. */

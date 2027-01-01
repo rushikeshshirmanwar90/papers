@@ -191,7 +191,7 @@ function TeacherDialog({ open, teacher, onClose, tuitionId, tuitionName, onSaved
       {created ? (
         <div className="space-y-3 text-[15px]">
           <p>They can log in to the app now. Send them these details; the password is only shown here. Assign them to batches from the Batches tab.</p>
-          <Credentials email={created.email} password={created.password} title={`PCMB teacher login for ${tuitionName}`} />
+          <Credentials email={created.email} password={created.password} title={`Quest teacher login for ${tuitionName}`} />
         </div>
       ) : (
         <>

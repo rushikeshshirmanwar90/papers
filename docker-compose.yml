@@ -60,7 +60,18 @@ x-app-env: &app-env
   SMTP_SECURE: ${SMTP_SECURE:-false}
   SMTP_USER: ${SMTP_USER:-}
   SMTP_PASS: ${SMTP_PASS:-}
-  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-PCMB Paper}
+  # Empty: emails come from APP_NAME.
+  MAIL_FROM_NAME: ${MAIL_FROM_NAME:-}
+  # What emails and the app say about us (src/lib/app-info.ts); empty ones are left out.
+  APP_NAME: ${APP_NAME:-}
+  PLAY_STORE_URL: ${PLAY_STORE_URL:-}
+  APP_STORE_URL: ${APP_STORE_URL:-}
+  SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+  SUPPORT_PHONE: ${SUPPORT_PHONE:-}
+  SUPPORT_WHATSAPP: ${SUPPORT_WHATSAPP:-}
+  # Tuition plan reminders (lib/plan-reminders.ts): an empty value keeps the default written in the code.
+  PLAN_REMINDERS: ${PLAN_REMINDERS:-}
+  PLAN_REMINDERS_CRON: ${PLAN_REMINDERS_CRON:-}
   PDF_FIGURE_HOSTS: ${PDF_FIGURE_HOSTS:-}
   AI_LEARNING_OLLAMA_URL: ${AI_LEARNING_OLLAMA_URL:-}
   AI_LEARNING_OLLAMA_MODEL: ${AI_LEARNING_OLLAMA_MODEL:-}

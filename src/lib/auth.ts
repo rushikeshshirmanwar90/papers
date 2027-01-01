@@ -3,11 +3,13 @@ import { SignJWT, jwtVerify } from "jose";
 import type { NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { HttpError, isObjectId } from "@/lib/http";
+import { appInfo } from "@/lib/app-info";
+import { accessExpired, planView, type TuitionAccess } from "@/lib/plan-state";
 import { programOf, type Role } from "@/lib/school";
-import { sessionUser, tuitionActive } from "@/lib/session-cache";
+import { loadTuitionAccess, sessionUser, tuitionAccess } from "@/lib/session-cache";
 import { STUDENT_COOKIE, STUDENT_WEB_HEADER } from "@/lib/student-web-session";
 import { TUITION_COOKIE } from "@/lib/tuition-session";
-import Tuition from "@/models/Tuition";
+import Tuition, { type TuitionPlan } from "@/models/Tuition";
 import User, { type UserDoc } from "@/models/User";
 
 // Logins for the tuition app. Passwords are stored as bcrypt hashes; a login
@@ -45,12 +47,38 @@ export async function signToken(user: Pick<UserDoc, "_id" | "role" | "tuitionId"
     .sign(secretKey());
 }
 
-/** Checks the email and password; returns the user, or throws 401 / 429. */
+/** The `code` of a 403 for a tuition whose plan has run out (past its grace period): the app shows its plan screen. */
+export const PLAN_EXPIRED = "plan_expired";
+/** The `code` of a 403 for a tuition owner the admin registered who hasn't chosen a password yet. */
+export const SETUP_REQUIRED = "setup_required";
+
+/**
+ * Whether a member of this tuition may go on. A turned-off tuition stops
+ * everyone. A plan past its grace period stops its teachers and students, and
+ * its owner everywhere except their own account (`ownerMaySee`): they still
+ * log in, see the plan and renew it.
+ */
+function checkTuition(access: TuitionAccess | null, role: Role | null, ownerMaySee: boolean, offStatus: 401 | 403) {
+  if (!access || !access.active) throw new HttpError(offStatus, "This tuition's account is turned off.");
+  if (!accessExpired(access)) return;
+  if (role === "tuition") {
+    if (ownerMaySee) return;
+    throw new HttpError(403, `Your plan has expired. Renew it to keep using ${appInfo().name}.`, PLAN_EXPIRED);
+  }
+  throw new HttpError(403, `${access.name}'s plan has expired. Please ask your tuition to renew it.`, PLAN_EXPIRED);
+}
+
+/** Checks the email and password; returns the user, or throws 401 / 403 / 429. */
 export async function checkLogin(email: string, password: string): Promise<UserDoc> {
   const user = await User.findOne({ email }).select("+passwordHash +failedLogins +lockedUntil");
   if (!user) {
     await bcrypt.compare(password, await getDummyHash());
     throw new HttpError(401, "Wrong email or password.");
+  }
+  // A registered owner's password is random until they set up the account (/api/auth/setup): no password can be right.
+  if (user.role === "tuition" && user.accountStatus === "invited") {
+    await bcrypt.compare(password, await getDummyHash());
+    throw new HttpError(403, "This account isn't set up yet. Tap \"First time? Set up your account\" to get a code.", SETUP_REQUIRED);
   }
   if (user.lockedUntil && user.lockedUntil > new Date()) {
     const minutes = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000);
@@ -69,9 +97,7 @@ export async function checkLogin(email: string, password: string): Promise<UserD
     throw new HttpError(401, "Wrong email or password.");
   }
   if (!user.active) throw new HttpError(403, "This account has been turned off. Ask your tuition.");
-  if (user.tuitionId && !(await Tuition.exists({ _id: user.tuitionId, active: true }))) {
-    throw new HttpError(403, "This tuition's account is turned off.");
-  }
+  if (user.tuitionId) checkTuition(await loadTuitionAccess(String(user.tuitionId)), user.role ?? null, true, 403);
   // Record the successful login; if the write fails (e.g. Atlas storage quota
   // exceeded) the login still succeeds — lastLoginAt is cosmetic, not
   // security-critical. Resetting failedLogins can also wait for the next write.
@@ -149,19 +175,20 @@ async function verifiedToken(req: NextRequest): Promise<TokenClaims> {
 async function checkedUser<U extends SessionUser>(
   payload: TokenClaims,
   loadUser: (id: string) => Promise<U | null>,
-  tuitionOn: (id: string) => Promise<boolean>
+  loadAccess: (id: string) => Promise<TuitionAccess | null>,
+  ownerMaySee: boolean
 ): Promise<U> {
   const tokenTuition = typeof payload.tid === "string" && isObjectId(payload.tid) ? payload.tid : null;
-  const [user, tokenTuitionActive] = await Promise.all([
+  const [user, tokenTuitionAccess] = await Promise.all([
     payload.sub ? loadUser(payload.sub) : null,
-    tokenTuition ? tuitionOn(tokenTuition) : null,
+    tokenTuition ? loadAccess(tokenTuition) : null,
   ]);
   if (!user || !user.active || user.tokenVersion !== payload.v) {
     throw new HttpError(401, "Your login has expired. Log in again.");
   }
   if (user.tuitionId) {
-    const active = String(user.tuitionId) === tokenTuition ? !!tokenTuitionActive : await tuitionOn(String(user.tuitionId));
-    if (!active) throw new HttpError(401, "This tuition's account is turned off.");
+    const access = String(user.tuitionId) === tokenTuition ? tokenTuitionAccess : await loadAccess(String(user.tuitionId));
+    checkTuition(access, user.role ?? null, ownerMaySee, 401);
   }
   return user;
 }
@@ -175,16 +202,16 @@ const accountOf = <U extends SessionUser>(user: U) => ({
 
 /**
  * Anyone logged in, including people who registered but haven't joined a
- * tuition yet. Only their own account and join requests use this.
+ * tuition yet. Only their own account and join requests use this. The owner of
+ * a tuition whose plan has expired gets through (to see their plan); nothing
+ * else of the tuition's does.
  */
 export async function requireAccount(req: NextRequest): Promise<AccountSession> {
-  const user = await checkedUser<UserDoc>(
-    await verifiedToken(req),
-    (id) => User.findById(id),
-    async (id) => !!(await Tuition.exists({ _id: id, active: true }))
-  );
-  return accountOf(user);
+  return accountOf(await accountUser(req, true));
 }
+
+const accountUser = async (req: NextRequest, ownerMaySee: boolean) =>
+  checkedUser<UserDoc>(await verifiedToken(req), (id) => User.findById(id), loadTuitionAccess, ownerMaySee);
 
 /** Header the admin console sends to manage one tuition as its owner would. */
 export const ADMIN_TUITION_HEADER = "x-admin-tuition";
@@ -226,7 +253,7 @@ export async function requireUser(req: NextRequest, ...roles: Role[]): Promise<S
     if (roles.length && !roles.includes("tuition")) throw new HttpError(403, "Your account can't do this.");
     return bridged;
   }
-  return asMember(await requireAccount(req), req, roles) as Session;
+  return asMember(accountOf(await accountUser(req, false)), req, roles) as Session;
 }
 
 /**
@@ -236,7 +263,7 @@ export async function requireUser(req: NextRequest, ...roles: Role[]): Promise<S
  * fields. Changes that must take effect at once call forgetSession/forgetTuition.
  */
 export async function requireMember(req: NextRequest, ...roles: Role[]): Promise<MemberSession> {
-  const user = await checkedUser(await verifiedToken(req), sessionUser, tuitionActive);
+  const user = await checkedUser(await verifiedToken(req), sessionUser, tuitionAccess, false);
   return asMember(accountOf(user), req, roles);
 }
 
@@ -252,7 +279,8 @@ function asMember<A extends { user: SessionUser; role: Role | null; tuitionId: s
 
 /** What the app gets to know about a user. */
 export async function publicUser(user: UserDoc) {
-  const tuition = user.tuitionId ? await Tuition.findById(user.tuitionId).select("name").lean<{ name: string }>() : null;
+  const tuition = user.tuitionId ? await Tuition.findById(user.tuitionId).select("name active plan").lean<{ name: string; active: boolean; plan?: TuitionPlan | null }>() : null;
+  const plan = tuition ? planView(tuition) : null;
   return {
     id: String(user._id),
     email: user.email,
@@ -271,5 +299,10 @@ export async function publicUser(user: UserDoc) {
     batchId: user.batchId ? String(user.batchId) : null,
     parentPhone: user.parentPhone ?? "",
     mustChangePassword: user.mustChangePassword ?? false,
+    /**
+     * The tuition's plan: all of it for the owner; for anyone else only whether
+     * it has expired (they never see plan names or dates). null without a tuition.
+     */
+    plan: plan ? (user.role === "tuition" ? plan : { state: plan.state === "expired" ? "expired" : "ok" }) : null,
   };
 }

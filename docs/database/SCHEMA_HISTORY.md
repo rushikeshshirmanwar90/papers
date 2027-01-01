@@ -4,6 +4,23 @@ Newest first. Each entry lists only what changed. The current full shape of the
 enrollment-related models is in [SCHEMA_CURRENT.md](SCHEMA_CURRENT.md); each
 data migration has its own file under [migrations/](migrations/).
 
+## 2027-01-01: Tuition plans and registration (no migration)
+
+Tuitions get a plan (how long they may use the app) and more details; the admin
+registers a tuition without a password and its owner sets one up with an emailed
+code. See [docs/tuition-plans/PLAN.md](../tuition-plans/PLAN.md).
+
+| Model | Change |
+|---|---|
+| `tuitions` | New optional `plan` { code, label, startsAt, endsAt (exclusive, India midnight), graceDays, reminderDays[], remindersSent[] }, written only by `changePlan` (lib/plan.ts). New optional details: `city`, `state`, `pincode`, `website`, `gstin`, `programs[]`, `expectedStudents`, `expectedTeachers`, `source`, `notes`. New index `plan.endsAt_1`. |
+| `planchanges` | New collection: one row per plan change (started / extended / changed / ended_early), with who made it, a note, and an optional payment { amount, currency INR, method, reference }. Index `tuitionId_1_createdAt_-1`. |
+| `plansettings` | New collection, one document `_id: "default"`: the defaults the admin console offers (grace days, reminder days, plan presets, default preset). Missing = the built-in defaults in lib/plan.ts. |
+| `emailcodes` | New `purpose` value `setup-account`. |
+| `users` | No new fields. A registered owner starts `accountStatus: "invited"` with a random password nobody knows; setting up (or Forgot password, or the admin setting a password) makes it `active`. |
+
+No data is changed. Tuitions without `plan` (every existing one) have no end date and work as before.
+The session cache key for a tuition changed from `tuition-on:` to `tuition-access:` (old keys are simply unread).
+
 ## 2026-11-01: Test scheduling (migration `2026-11-01-test-scheduling`)
 
 Tests always have a closing time, and are listed by when they open.

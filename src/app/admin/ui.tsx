@@ -324,7 +324,7 @@ export function ErrorNote({ message, onRetry }: { message: string | null; onRetr
 // ─── Dialog ────────────────────────────────────────────────────────────────
 
 /** A modal dialog (native <dialog>: focus is trapped, Esc closes it). */
-export function Dialog({ open, title, onClose, children, footer }: { open: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Dialog({ open, title, onClose, children, footer, wide = false }: { open: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -340,7 +340,7 @@ export function Dialog({ open, title, onClose, children, footer }: { open: boole
         e.preventDefault();
         onClose();
       }}
-      className="w-[min(520px,calc(100vw-2rem))] rounded-xl border border-omr-rule bg-omr-sheet p-0 text-omr-ink shadow-[0_24px_60px_-20px_rgba(35,38,45,0.35)] backdrop:bg-omr-ink/40"
+      className={`${wide ? "w-[min(720px,calc(100vw-2rem))]" : "w-[min(520px,calc(100vw-2rem))]"} rounded-xl border border-omr-rule bg-omr-sheet p-0 text-omr-ink shadow-[0_24px_60px_-20px_rgba(35,38,45,0.35)] backdrop:bg-omr-ink/40`}
     >
       {open ? (
         <div className="flex max-h-[85vh] flex-col">

@@ -35,8 +35,12 @@ const BULK = { priority: 10 };
 // A code is useless after 10 minutes: three quick tries (now, 5 s, 10 s), not five over 7 minutes.
 const CODE_TRIES = { attempts: 3, backoff: { type: "exponential", delay: 5000 } };
 
-/** The welcome email for a student account just created (invitationStatus "pending_send"). */
-export async function sendWelcome(userId: string, mail: Mail): Promise<EmailOutcome> {
+/**
+ * The welcome email for an account just created (invitationStatus "pending_send"):
+ * a student's, or a registered tuition owner's. A resend needs its own jobId:
+ * a failed job keeps its id for a day.
+ */
+export async function sendWelcome(userId: string, mail: Mail, jobId = `welcome-${userId}`): Promise<EmailOutcome> {
   const out = await enqueueOr("mail", "welcome", () => ({ userId, mail: seal(mail) }), async () => {
     try {
       await sendMail(mail);
@@ -47,7 +51,7 @@ export async function sendWelcome(userId: string, mail: Mail): Promise<EmailOutc
       await User.updateOne({ _id: userId }, { invitationStatus: "send_failed" });
       return failed(error);
     }
-  }, { ...BULK, jobId: `welcome-${userId}` });
+  }, { ...BULK, jobId });
   return out.queued ? queued : out.result;
 }
 

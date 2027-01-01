@@ -113,7 +113,7 @@ export async function peopleCsv(params: URLSearchParams): Promise<NextResponse> 
   // The BOM lets Excel read names in any script (Devanagari, etc.) correctly.
   const body = "﻿" + [head.join(","), ...lines].join("\r\n");
   const role = params.get("role");
-  const name = `pcmb-${role === "student" ? "students" : role === "teacher" ? "teachers" : "people"}-${new Date().toISOString().slice(0, 10)}.csv`;
+  const name = `quest-${role === "student" ? "students" : role === "teacher" ? "teachers" : "people"}-${new Date().toISOString().slice(0, 10)}.csv`;
   return new NextResponse(body, {
     headers: {
       "content-type": "text/csv; charset=utf-8",

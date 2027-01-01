@@ -308,7 +308,7 @@ function StudentDialog({
             {enrollmentText[created.enrollment] ?? ""}{" "}
             {created.emailSent ? "A welcome email with these details went to them." : "The welcome email couldn't be sent, so pass these details on yourself."} They must change the password when they first log in.
           </p>
-          <Credentials email={created.email} password={created.password} title={`PCMB login for ${tuitionName}`} />
+          <Credentials email={created.email} password={created.password} title={`Quest login for ${tuitionName}`} />
         </div>
       ) : (
         <>

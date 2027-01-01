@@ -1,9 +1,10 @@
 import nodemailer, { type Transporter } from "nodemailer";
+import { appInfo } from "@/lib/app-info";
 import { HttpError } from "@/lib/http";
 
 // Sends email through the SMTP server in the environment:
 //   SMTP_HOST, SMTP_PORT (587), SMTP_SECURE ("true" only for port 465),
-//   SMTP_USER, SMTP_PASS (for Gmail, an app password), MAIL_FROM_NAME.
+//   SMTP_USER, SMTP_PASS (for Gmail, an app password), MAIL_FROM_NAME (default: APP_NAME).
 // Certificates are always checked: the login and codes travel over TLS.
 
 let transporter: Transporter | null = null;
@@ -44,7 +45,7 @@ export interface Mail {
 
 /** Sends one email, throwing the SMTP error as it is (the mail worker retries on it). */
 export async function deliverMail(mail: Mail) {
-  const from = `"${process.env.MAIL_FROM_NAME || "PCMB Paper"}" <${process.env.SMTP_USER}>`;
+  const from = `"${process.env.MAIL_FROM_NAME || appInfo().name}" <${process.env.SMTP_USER}>`;
   await getTransporter().sendMail({ from, ...mail });
 }
 
@@ -81,6 +82,7 @@ export function studentWelcomeEmail(opts: {
   batchName?: string;
 }): Mail {
   const { studentName, tuitionName, email: studentEmail, password, batchStatus, batchName } = opts;
+  const app = appInfo().name;
 
   const batchLine =
     batchStatus === "enrolled"
@@ -104,7 +106,7 @@ Welcome to ${tuitionName}!
 
 Your student account has been created successfully by the administration of ${tuitionName}.
 
-You can now sign in to TuitionApp using the following details:
+You can now sign in to the ${app} app using the following details:
 
 Login Email: ${studentEmail}
 Initial Password: ${password}
@@ -113,7 +115,7 @@ For your security, you will be asked to create a new password when you sign in f
 
 Getting Started:
 
-1. Open the TuitionApp application.
+1. Open the ${app} app.
 2. Sign in using the email and initial password above.
 3. Create your new password when prompted.
 4. Continue to your student dashboard.
@@ -159,7 +161,7 @@ Administration Team`;
         <tr><td style="padding:12px 28px;font-size:14px;line-height:1.55">
           <p style="margin:0 0 8px;font-weight:600">Getting Started</p>
           <ol style="margin:0;padding-left:20px">
-            <li>Open the TuitionApp application.</li>
+            <li>Open the ${escape(app)} app.</li>
             <li>Sign in using the email and initial password above.</li>
             <li>Create your new password when prompted.</li>
             <li>Continue to your student dashboard.</li>
@@ -183,7 +185,7 @@ Administration Team`;
 
 /** An email carrying a one-time code, in plain text and simple HTML. */
 export function codeEmail({ name, title, intro, code, minutes }: { name: string; title: string; intro: string; code: string; minutes: number }) {
-  const app = process.env.MAIL_FROM_NAME || "PCMB Paper";
+  const app = process.env.MAIL_FROM_NAME || appInfo().name;
   const text = `Hi ${name},\n\n${intro}\n\n${code}\n\nThe code works for ${minutes} minutes. If you didn't ask for it, ignore this email; nothing changes.\n\n${app}`;
   const html = `<!doctype html>
 <html><body style="margin:0;padding:0;background:#f6f7f9;font-family:Arial,Helvetica,sans-serif;color:#23262d">

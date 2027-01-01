@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
             <Bubble on={false} size={14} />
             <Bubble on={false} size={14} />
           </span>
-          <span className="text-sm font-semibold text-omr-lead">PCMB Admin</span>
+          <span className="text-sm font-semibold text-omr-lead">Quest Admin</span>
         </div>
         <h1 className="text-[28px] font-bold leading-tight">Log in to run your tuitions</h1>
         <p className="mb-8 mt-2 text-[15px] text-omr-lead">Onboard tuitions, see how the network is doing, and help anyone who&apos;s locked out.</p>

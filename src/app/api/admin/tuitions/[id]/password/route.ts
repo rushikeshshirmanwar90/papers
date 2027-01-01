@@ -16,6 +16,8 @@ export const POST = route<{ params: { id: string } }>(async (req, { params }) =>
   owner.tokenVersion += 1;
   owner.failedLogins = 0;
   owner.lockedUntil = null;
+  // An owner who hadn't set up their account yet now logs in with this password instead.
+  if (owner.accountStatus === "invited") owner.accountStatus = "active";
   await owner.save();
   await forgetSession(owner._id);
   return { ok: true, email: owner.email };

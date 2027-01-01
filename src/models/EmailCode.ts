@@ -1,6 +1,7 @@
 import { Schema, model, models, type Document } from "mongoose";
 
-export const CODE_PURPOSES = ["verify-email", "reset-password"] as const;
+/** setup-account: a registered tuition owner choosing their first password (/api/auth/setup). */
+export const CODE_PURPOSES = ["verify-email", "reset-password", "setup-account"] as const;
 export type CodePurpose = (typeof CODE_PURPOSES)[number];
 
 /**

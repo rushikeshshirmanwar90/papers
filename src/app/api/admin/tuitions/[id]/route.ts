@@ -2,6 +2,8 @@ import { Types } from "mongoose";
 import { requireAdmin } from "@/lib/admin";
 import { deleteTuition } from "@/lib/delete-tuition";
 import { badRequest, isObjectId, notFound, readJson, route, text } from "@/lib/http";
+import { planView } from "@/lib/plan-state";
+import { readTuitionProfile } from "@/lib/tuition-register";
 import { PROGRAM_INFO, programOf, type Program, type Track } from "@/lib/school";
 import { weeklyMinutes } from "@/lib/tuition";
 import { forgetTuition } from "@/lib/session-cache";
@@ -29,7 +31,7 @@ export const GET = route<Ctx>(async (req, { params }) => {
   const tuition = await find(params.id);
   const tid = tuition._id as Types.ObjectId;
   const [owner, people, batches, tests] = await Promise.all([
-    User.findOne({ tuitionId: tid, role: "tuition" }).select("name email lastLoginAt deletionRequestedAt").lean<{ _id: Types.ObjectId; name: string; email: string; lastLoginAt: Date | null; deletionRequestedAt?: Date | null }>(),
+    User.findOne({ tuitionId: tid, role: "tuition" }).select("name email phone lastLoginAt deletionRequestedAt accountStatus invitationStatus invitedAt").lean<{ _id: Types.ObjectId; name: string; email: string; phone: string; lastLoginAt: Date | null; deletionRequestedAt?: Date | null; accountStatus?: string; invitationStatus?: string; invitedAt?: Date }>(),
     User.find({ tuitionId: tid, role: { $in: ["teacher", "student"] } })
       .select("name email phone role active lastLoginAt program track standard batchId subjects createdAt")
       .sort({ name: 1 })
@@ -53,9 +55,22 @@ export const GET = route<Ctx>(async (req, { params }) => {
   const teacherName = (id: Types.ObjectId) => people.find((p) => String(p._id) === String(id))?.name ?? "Removed teacher";
 
   return {
-    tuition: { id: String(tid), name: tuition.name, address: tuition.address, phone: tuition.phone, email: tuition.email, active: tuition.active, createdAt: tuition.createdAt },
+    tuition: { id: String(tid), ...profileOf(tuition), createdAt: tuition.createdAt },
+    plan: planView(tuition),
     pending: { teachers: pendingTeachers, students: pendingStudents },
-    login: owner ? { userId: String(owner._id), name: owner.name, email: owner.email, lastLoginAt: owner.lastLoginAt, deletionRequestedAt: owner.deletionRequestedAt ?? null } : null,
+    login: owner
+      ? {
+          userId: String(owner._id),
+          name: owner.name,
+          email: owner.email,
+          phone: owner.phone,
+          lastLoginAt: owner.lastLoginAt,
+          deletionRequestedAt: owner.deletionRequestedAt ?? null,
+          /** false until the owner sets their password in the app. */
+          setUp: owner.accountStatus !== "invited",
+          welcomeEmail: owner.accountStatus === "invited" ? { status: owner.invitationStatus ?? null, sentAt: owner.invitedAt ?? null } : null,
+        }
+      : null,
     batches: batches.map((b) => ({
       id: String(b._id),
       name: b.name,
@@ -83,26 +98,45 @@ export const GET = route<Ctx>(async (req, { params }) => {
   };
 });
 
+/** The tuition's own details, as the console shows and edits them. */
+const profileOf = (t: TuitionDoc) => ({
+  name: t.name,
+  address: t.address,
+  phone: t.phone,
+  email: t.email,
+  active: t.active,
+  city: t.city ?? "",
+  state: t.state ?? "",
+  pincode: t.pincode ?? "",
+  website: t.website ?? "",
+  gstin: t.gstin ?? "",
+  programs: t.programs ?? [],
+  expectedStudents: t.expectedStudents ?? null,
+  expectedTeachers: t.expectedTeachers ?? null,
+  source: t.source ?? null,
+  notes: t.notes ?? "",
+});
+
 /**
- * Edits the tuition, or turns it off/on: { name?, adminName?, address?, phone?, email?, active? }.
- * Turned off, nobody in it can log in or use the app.
+ * Edits the tuition, or suspends it / lifts the suspension: any of its details
+ * (lib/tuition-register.ts readTuitionProfile), adminName?, ownerPhone?, active?.
+ * Suspended, nobody in it can log in or use the app, whatever its plan says.
+ * The plan has its own route (./plan).
  */
 export const PATCH = route<Ctx>(async (req, { params }) => {
   await requireAdmin(req);
   const tuition = await find(params.id);
   const body = await readJson(req);
-  if (body.name !== undefined) tuition.name = text(body, "name", { required: true, max: 120, label: "the tuition's name" })!;
-  if (body.address !== undefined) tuition.address = text(body, "address", { max: 300 }) ?? "";
-  if (body.phone !== undefined) tuition.phone = text(body, "phone", { max: 20 }) ?? "";
-  if (body.email !== undefined) tuition.email = (text(body, "email", { max: 200 }) ?? "").toLowerCase();
+  tuition.set(readTuitionProfile(body));
   if (body.active !== undefined) tuition.active = body.active === true;
   await tuition.save();
   await forgetTuition(tuition._id);
-  // The admin's own name is separate from the tuition's.
-  if (body.adminName !== undefined) {
-    await User.updateOne({ tuitionId: tuition._id, role: "tuition" }, { name: text(body, "adminName", { required: true, max: 100, label: "the admin's name" })! });
-  }
-  return { tuition: { id: String(tuition._id), name: tuition.name, address: tuition.address, phone: tuition.phone, email: tuition.email, active: tuition.active } };
+  // The owner's own name and mobile are separate from the tuition's.
+  const owner: Record<string, string> = {};
+  if (body.adminName !== undefined) owner.name = text(body, "adminName", { required: true, max: 100, label: "the admin's name" })!;
+  if (body.ownerPhone !== undefined) owner.phone = text(body, "ownerPhone", { max: 20, label: "the owner's mobile" }) ?? "";
+  if (Object.keys(owner).length) await User.updateOne({ tuitionId: tuition._id, role: "tuition" }, owner);
+  return { tuition: { id: String(tuition._id), ...profileOf(tuition) }, plan: planView(tuition) };
 });
 
 /**
