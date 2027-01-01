@@ -11,9 +11,12 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { networkInterfaces } from "node:os";
+import { reportMissingSettings } from "./check-env.mjs";
 const { loadEnvConfig } = createRequire(import.meta.url)('@next/env');
 
 loadEnvConfig(process.cwd(), true);
+// A pull may have added settings to .env.example: say which ones .env.local lacks.
+reportMissingSettings(process.cwd());
 const demo = process.env.AI_LEARNING_DEMO_ENABLED === 'true';
 const args = process.argv.slice(2);
 if (demo && args.some(arg => arg === '-H' || arg.startsWith('--hostname'))) {

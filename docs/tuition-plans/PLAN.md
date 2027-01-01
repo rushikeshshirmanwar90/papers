@@ -1,6 +1,6 @@
 # Tuition registration, first login and plans: plan
 
-Status: **built** (2027-01-01), not committed yet; both repos on `feature/integrate-syllabus`. What was built and where: [PROGRESS.md](PROGRESS.md). Payments (§8) are not built.
+Status: **built** (2027-01-01), on GitHub `main` since 2027-01-02. What was built and where: [PROGRESS.md](PROGRESS.md). Payments (§8) are not built.
 
 ## 1. The scenario
 

@@ -1,6 +1,6 @@
 # Tuition plans: progress (handoff)
 
-Plan: [PLAN.md](PLAN.md). Branch `feature/integrate-syllabus` in both repos. **All steps done; nothing is committed yet.**
+Plan: [PLAN.md](PLAN.md). **All steps done; on GitHub `main` since 2027-01-02** (papers `9380fdc`, pcmb-paper `bfbbc0f`). New settings are listed in `.env.example` (local) and `infra.env.example` (server).
 
 ## papers (API, admin console, worker)
 

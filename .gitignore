@@ -34,6 +34,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# The list of settings, with no values: committed so everyone knows what to add.
+!.env.example
 
 # vercel
 .vercel

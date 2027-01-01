@@ -1,4 +1,4 @@
-# PCMB Paper Reader — Web
+# Quest — API and web (papers)
 
 Next.js 14 (App Router) app for uploading JEE/NEET PDF question papers,
 auto-extracting questions, and reviewing/editing them. Also serves the REST
@@ -7,7 +7,9 @@ API used by the `/mobile` Expo app.
 ## Setup
 
 1. Have a MongoDB instance available (local `mongod`, Docker, or Atlas).
-2. Copy the connection string into `.env.local`:
+2. Copy `.env.example` to `.env.local` and fill it in. It lists every setting,
+   with what each one is for; ask the team for the secrets (never commit
+   `.env.local`). At least set the database:
 
    ```
    MONGODB_URI=mongodb://127.0.0.1:27017/pcmb_exam_reader
@@ -16,6 +18,12 @@ API used by the `/mobile` Expo app.
    The app uses the database named in that URI. If the URI names none, it uses
    `MONGODB_DB`, else `pcmb` — the database the Vedclass extractor
    (`../extractor`, "Load into database") fills with the question bank.
+
+   **After every pull:** `npm run dev` lists any setting in `.env.example` that
+   your `.env.local` doesn't have yet (or run `npm run env:check`). Add those
+   names to `.env.local` (an empty value keeps the default), fill them in when
+   you have the values, and restart. The live server's settings are in
+   `infra.env.example`.
 
 3. Install dependencies and run the dev server:
 
